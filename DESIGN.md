@@ -4,7 +4,7 @@ Website audit agent. Give it a business URL; it explores the site like a custome
 
 Built as an AI-engineer portfolio project. Goal: build it step by step and understand every decision.
 
-Status: design phase. Frontend (Next.js) exists; backend not built yet.
+Status: building. Done: background job system with live progress, URL safety gate (step 0), reachability check (step 1). Next: `open_page` + static checks.
 
 ---
 
@@ -265,6 +265,13 @@ Each step ends with something working and teaches one concept.
 | 10 | Abuse & cost controls | Rate limiting, budgets |
 | 11 | Free deployment | Docker, hosting |
 
+Progress (2026-11-12) — step 2 done:
+- Job system: `POST /api/scans` → `job_id`; live progress over SSE (`/api/scans/{id}/events`, resumes via `Last-Event-ID`); max 2 scans at once, 20 waiting, per-mode time limit.
+- URL safety gate: http/https on ports 80/443 only, no login details in URLs, every resolved IP must be public; checked before every redirect hop.
+- DNS pinning: connections go only to the IPs the gate approved (blocks DNS rebinding).
+- Reachability: up to 5 redirects recorded as evidence; retries for timeouts, dropped connections and 502/503/504; clear stop reasons (`not_found`, `unsafe_url`, `tls_error`, `unreachable`, `blocked`, `page_not_found`, `server_error`, `not_html`, `too_many_redirects`).
+- Login walls, CAPTCHAs, parked and "under construction" pages need page content → handled with the AI check in a later step.
+
 **Throughout (from step 4):** evals on a small labeled set of sites (finding accuracy, score stability, cost and time per scan) and tracing (every tool call, tokens, cost, latency).
 
 ---
@@ -273,6 +280,7 @@ Each step ends with something working and teaches one concept.
 
 - Exact size of the free 7-day allowance (only a percentage is exposed; estimate ~3M tokens) and whether MiMo tokens are weighted differently.
 - Real token cost per scan mode (measure once the agent loop exists).
+- Local dev port for the backend: 8000 (the frontend's default) is already used by another project on the dev machine.
 - Free anonymous scans per day.
 - Minimum coverage before showing a score.
 - Final page caps per mode.

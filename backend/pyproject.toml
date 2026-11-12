@@ -5,6 +5,7 @@ description = "Glass Box website audit agent - backend"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.162.5",
+    "httpcore2>=2.16.0",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -14,6 +15,7 @@ pythonpath = ["."]
 
 [dependency-groups]
 dev = [
+    "cryptography>=50.0.2",
     "httpx2>=2.16.0",
     "pytest>=9.2.0",
 ]

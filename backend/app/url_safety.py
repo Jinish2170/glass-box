@@ -10,13 +10,14 @@ import ipaddress
 import socket
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from .errors import ScanStopped
 
 ALLOWED_SCHEMES = ("http", "https")
 ALLOWED_PORTS = (80, 443)
 DNS_TIMEOUT_SECONDS = 5.0
+URL_SAFE_CHARS = "/%:@!$&'()*+,;=-._~"  # characters allowed unescaped in a path (RFC 3986)
 
 Resolver = Callable[[str, int], Awaitable[list[str]]]
 
@@ -89,4 +90,6 @@ def _normalize(raw: str) -> tuple[str, str, int]:
     netloc = f"[{host}]" if ":" in host else host
     if port != default_port:
         netloc += f":{port}"
-    return urlunsplit((scheme, netloc, parts.path or "/", parts.query, "")), host, port
+    path = quote(parts.path or "/", safe=URL_SAFE_CHARS)  # "/a b" -> "/a%20b"; existing %XX escapes are kept
+    query = quote(parts.query, safe=URL_SAFE_CHARS + "?")
+    return urlunsplit((scheme, netloc, path, query, "")), host, port

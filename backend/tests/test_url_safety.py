@@ -41,6 +41,8 @@ def stop_reason(raw: str, table: dict[str, list[str]] | None = None) -> str:
         ("https://example.com:443/", "https://example.com/"),
         ("http://example.com:443/", "http://example.com:443/"),
         ("café.com", "https://xn--caf-dma.com/"),
+        ("example.com/a b/café?q=x y", "https://example.com/a%20b/caf%C3%A9?q=x%20y"),
+        ("example.com/already%20encoded", "https://example.com/already%20encoded"),
     ],
 )
 def test_public_urls_are_normalized(raw, expected):
