@@ -11,6 +11,7 @@ import ssl
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urljoin
 
@@ -25,10 +26,11 @@ RETRY_DELAYS = (1.0, 2.0)  # seconds to wait before the 2nd and 3rd attempt (plu
 RETRY_STATUSES = (502, 503, 504)
 REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 TIMEOUTS = {"connect": 10.0, "read": 15.0, "write": 10.0, "pool": 10.0}
+SCANNER_TOKEN = "GlassBoxAudit/0.1"  # added to every user agent we send, so site owners can see who visited
 # A real mobile browser string, so sites answer as they would for a customer, plus our own token so we are honest.
 USER_AGENT = (
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/130.0.0.0 Mobile Safari/537.36 GlassBoxAudit/0.1"
+    f"Chrome/130.0.0.0 Mobile Safari/537.36 {SCANNER_TOKEN}"
 )
 TRANSIENT_ERRORS = (
     httpcore2.ConnectTimeout,
@@ -85,7 +87,7 @@ class PinnedBackend(httpcore2.AsyncNetworkBackend):
         if not addresses:
             raise httpcore2.ConnectError(f"{host}:{port} was not approved by the safety gate")
         error: Exception | None = None
-        for address in sorted(addresses, key=lambda a: ":" in a):  # IPv4 first, then IPv6
+        for address in addresses:  # in the resolver's order, which prefers what works best on this machine
             try:
                 return await self._inner.connect_tcp(
                     address, port, timeout=timeout, local_address=local_address, socket_options=socket_options
@@ -264,3 +266,32 @@ def _with_hops(stop: ScanStopped, hops: list[Hop]) -> ScanStopped:
 
 def hop_view(hop: Hop) -> dict[str, Any]:
     return {"url": hop.url, "status": hop.status, "elapsed_ms": hop.elapsed_ms}
+
+
+def html_word_count(body: bytes) -> int:
+    """Words in the raw HTML: roughly what a crawler that does not run JavaScript can read."""
+    parser = _TextCounter()
+    parser.feed(body.decode("utf-8", "replace"))
+    parser.close()
+    return parser.words
+
+
+class _TextCounter(HTMLParser):
+    HIDDEN = {"script", "style", "template", "svg"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.words = 0
+        self._hidden_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self.HIDDEN:
+            self._hidden_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.HIDDEN and self._hidden_depth:
+            self._hidden_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden_depth:
+            self.words += len(data.split())

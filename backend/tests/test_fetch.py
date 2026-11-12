@@ -337,3 +337,16 @@ def test_connection_reset_during_handshake_is_retried(resets_first_handshake):
     # Attempt 1 was reset; attempt 2 got far enough to see (and reject) the certificate.
     assert len(connections) == 2
     assert stop.reason == "tls_error"
+
+
+@pytest.mark.parametrize(
+    "html, words",
+    [
+        (b"<p>one two</p><script>var a = 'not words';</script><style>.x { color: red }</style>", 2),
+        (b"<template><p>hidden template</p></template><svg><text>chart label</text></svg><p>three</p>", 1),
+        (b"<p>caf\xc3\xa9 &amp; bar</p>", 3),
+        (b"", 0),
+    ],
+)
+def test_html_word_count_counts_readable_text_only(html, words):
+    assert fetch.html_word_count(html) == words

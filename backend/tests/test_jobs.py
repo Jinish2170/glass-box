@@ -123,7 +123,7 @@ def test_event_stream_resumes_after_last_event_id():
             assert [e["id"] for e in parse_sse(response.read().decode())] == ["2", "3"]
 
 
-def test_runner_limits_concurrency_and_rejects_when_line_is_full():
+def test_runner_limits_concurrency_and_rejects_when_line_is_full(tmp_path):
     async def scenario():
         gate = asyncio.Event()
         running = peak = 0
@@ -136,7 +136,7 @@ def test_runner_limits_concurrency_and_rejects_when_line_is_full():
             running -= 1
             return {}
 
-        runner = JobRunner(JobStore(), blocked, max_concurrent=2, max_waiting=2, limits=LONG_LIMITS)
+        runner = JobRunner(JobStore(tmp_path), blocked, max_concurrent=2, max_waiting=2, limits=LONG_LIMITS)
         jobs = [await runner.submit("example.com", ScanMode.QUICK) for _ in range(2)]
         await asyncio.sleep(0.01)  # first two take both slots
         jobs += [await runner.submit("example.com", ScanMode.QUICK) for _ in range(2)]
@@ -153,13 +153,13 @@ def test_runner_limits_concurrency_and_rejects_when_line_is_full():
     asyncio.run(scenario())
 
 
-def test_shutdown_fails_running_and_waiting_scans():
+def test_shutdown_fails_running_and_waiting_scans(tmp_path):
     async def scenario():
         async def forever(job: Job) -> dict:
             await asyncio.Event().wait()
             return {}
 
-        runner = JobRunner(JobStore(), forever, max_concurrent=1, limits=LONG_LIMITS)
+        runner = JobRunner(JobStore(tmp_path), forever, max_concurrent=1, limits=LONG_LIMITS)
         running = await runner.submit("example.com", ScanMode.QUICK)
         waiting = await runner.submit("example.com", ScanMode.QUICK)
         await asyncio.sleep(0.01)
@@ -171,13 +171,18 @@ def test_shutdown_fails_running_and_waiting_scans():
     asyncio.run(scenario())
 
 
-def test_store_evicts_only_oldest_finished_jobs():
-    store = JobStore(max_jobs=2)
+def test_store_evicts_only_oldest_finished_jobs(tmp_path):
+    store = JobStore(tmp_path, max_jobs=2)
     a = store.create("a.com", ScanMode.QUICK)
     a.status = JobStatus.DONE
     b = store.create("b.com", ScanMode.QUICK)
-    c = store.create("c.com", ScanMode.QUICK)  # over the cap: evicts finished "a"
+    for job in (a, b):
+        job.files_dir.mkdir()
+        (job.files_dir / "home-top.jpg").write_bytes(b"jpeg")
+    c = store.create("c.com", ScanMode.QUICK)  # over the cap: evicts finished "a", files included
     assert store.get(a.id) is None
+    assert not a.files_dir.exists()
     assert store.get(b.id) is b and store.get(c.id) is c
+    assert (b.files_dir / "home-top.jpg").exists()
     d = store.create("d.com", ScanMode.QUICK)  # nothing finished to evict: unfinished jobs are kept
     assert all(store.get(j.id) is j for j in (b, c, d))

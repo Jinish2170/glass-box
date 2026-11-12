@@ -2,11 +2,13 @@
 
 import asyncio
 import logging
+import shutil
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 
 from .modes import MODE_LIMITS, ModeLimits, ScanMode
@@ -35,6 +37,7 @@ class Job:
     id: str
     url: str
     mode: ScanMode
+    files_dir: Path  # screenshots and other evidence files; created when the first file is saved
     status: JobStatus = JobStatus.QUEUED
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     started_at: datetime | None = None
@@ -87,14 +90,16 @@ class Job:
 class JobStore:
     """In-memory only for now: jobs are lost on restart (a database comes later)."""
 
-    def __init__(self, max_jobs: int = 500) -> None:
+    def __init__(self, files_root: Path, max_jobs: int = 500) -> None:
         self._jobs: dict[str, Job] = {}
+        self._files_root = files_root
         self._max_jobs = max_jobs
 
     def create(self, url: str, mode: ScanMode) -> Job:
         self._evict_oldest_finished()
         # A random 128-bit id is unguessable, so knowing the id is what grants access to a report.
-        job = Job(id=uuid.uuid4().hex, url=url, mode=mode)
+        job_id = uuid.uuid4().hex
+        job = Job(id=job_id, url=url, mode=mode, files_dir=self._files_root / job_id)
         self._jobs[job.id] = job
         return job
 
@@ -108,6 +113,7 @@ class JobStore:
         finished = sorted((j for j in self._jobs.values() if j.finished), key=lambda j: j.created_at)
         for job in finished[:excess]:
             del self._jobs[job.id]
+            shutil.rmtree(job.files_dir, ignore_errors=True)
 
 
 Pipeline = Callable[[Job], Awaitable[dict[str, Any]]]

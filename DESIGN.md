@@ -4,7 +4,7 @@ Website audit agent. Give it a business URL; it explores the site like a custome
 
 Built as an AI-engineer portfolio project. Goal: build it step by step and understand every decision.
 
-Status: building. Done: background job system with live progress, URL safety gate (step 0), reachability check (step 1). Next: `open_page` + static checks.
+Status: building. Done: background job system with live progress, URL safety gate (step 0), reachability check (step 1), real-browser page visit with screenshots (`open_page`). Next: static checks.
 
 ---
 
@@ -223,7 +223,7 @@ Recent scans remembered in the browser's local storage. No invasive device finge
 | Part | Choice | Status |
 |---|---|---|
 | Frontend | Next.js 16 (existing) → Vercel free tier | Exists |
-| Backend | Python FastAPI + Playwright, Docker → Hugging Face Spaces free tier | To build; free-tier limits UNVERIFIED |
+| Backend | Python FastAPI + Playwright (Chromium headless shell), Docker → Hugging Face Spaces free tier | Building; free-tier limits UNVERIFIED |
 | LLM | `deepseek-v4.1-flash:free` via Token Harbor, OpenAI-compatible (`https://tokenharbor.ai/v1`) | Verified 2026-11-12: tool calling + image input work |
 
 Model probe results (2026-11-12):
@@ -272,6 +272,16 @@ Progress (2026-11-12) — step 2 done:
 - Reachability: up to 5 redirects recorded as evidence; retries for timeouts, dropped connections and 502/503/504; clear stop reasons (`not_found`, `unsafe_url`, `tls_error`, `unreachable`, `blocked`, `page_not_found`, `server_error`, `not_html`, `too_many_redirects`).
 - Login walls, CAPTCHAs, parked and "under construction" pages need page content → handled with the AI check in a later step.
 
+Progress (2026-11-12) — step 3, part 1 done: `open_page`
+- Real browser: Playwright 1.65.1 (Chromium 158 headless shell), Pixel 7 phone profile (412×839), one fresh browser per scan.
+- Why a browser: many sites build content with JavaScript. example.com: 27 words in the raw HTML, 133 in the browser. Every scan records both counts.
+- Browser safety: all browser traffic goes through our own SOCKS5 proxy (`gate_proxy.py`), which runs the same safety gate on every connection and connects only to the approved IPs. WebRTC is kept on the proxy and QUIC is off (both use UDP, which would go around it).
+- Proven by test: an attack page (img, css, iframe, fetch, beacon, WebSocket, WebRTC, script redirect, server redirect) reaches a private canary server from a plain browser, and nothing through the gate. Removing the WebRTC flag, opening the gate, or turning off Playwright's loopback routing each makes that test fail.
+- The browser's own private-network protection blocked subresources from a public page, but not redirects of the whole tab or WebRTC. Without our gate, a redirect showed the private server's content in the tab.
+- Facts per page: title, meta tags, headings (hidden ones kept, marked `visible: false`), links (internal or external, above the fold), buttons, forms, images (missing alt, broken), schema.org types, phone and email links, visible text, load timing (our measurement, not real visitors), console errors, failed requests, error responses, hosts contacted, bytes downloaded.
+- Screenshots: first impression (before scrolling) and full page (cut at 12,000 px), served at `/api/scans/{id}/files/{name}`.
+- Found while testing: trying IPv4 first made GitHub's page 6–9× slower on a network with a poor IPv4 path (ready at 10–15s instead of ~1.6s). Addresses are now tried in the system's preferred order (RFC 6724).
+
 **Throughout (from step 4):** evals on a small labeled set of sites (finding accuracy, score stability, cost and time per scan) and tracing (every tool call, tokens, cost, latency).
 
 ---
@@ -284,6 +294,9 @@ Progress (2026-11-12) — step 2 done:
 - Free anonymous scans per day.
 - Minimum coverage before showing a score.
 - Final page caps per mode.
+- Desktop screenshots as well as phone? Each needs its own page load.
+- Chromium sandbox is off (Playwright default; Docker on free hosting likely can't run it). A browser exploit from a malicious site would run as our server user, with our secrets in reach. Options: keep Chromium updated, run the browser in a separate container without secrets.
+- If a site's preferred address hangs instead of failing, the next address is tried only after 10s (no "Happy Eyeballs" racing yet).
 
 ---
 

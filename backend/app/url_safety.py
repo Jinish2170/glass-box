@@ -2,7 +2,8 @@
 
 Blocks server-side request forgery (SSRF): tricking our server into opening addresses only it can reach,
 such as services on localhost or the cloud metadata address 169.254.169.254.
-Call `check_url` before every request, including each redirect hop.
+Call `check_url` before every request, including each redirect hop. The browser proxy (gate_proxy.py) calls
+`check_host` for every connection the browser opens.
 """
 
 import asyncio
@@ -33,7 +34,8 @@ class SafeUrl:
 async def system_resolver(host: str, port: int) -> list[str]:
     loop = asyncio.get_running_loop()
     infos = await loop.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    return sorted({info[4][0] for info in infos})
+    # Keep the system's order: it puts the address family that works best on this machine first (RFC 6724).
+    return list(dict.fromkeys(info[4][0] for info in infos))
 
 
 def is_public_ip(address: str) -> bool:
@@ -45,18 +47,28 @@ def is_public_ip(address: str) -> bool:
 
 async def check_url(raw: str, resolve: Resolver = system_resolver) -> SafeUrl:
     url, host, port = _normalize(raw)
+    return SafeUrl(url, host, port, await check_host(host, port, resolve))
+
+
+async def check_host(host: str, port: int, resolve: Resolver = system_resolver) -> tuple[str, ...]:
+    """Return the public IPs to connect to for `host`, or stop if the port or any address is not allowed."""
+    if port not in ALLOWED_PORTS:
+        raise ScanStopped("unsafe_url", "Only standard web ports (80 and 443) can be scanned.")
     try:
-        async with asyncio.timeout(DNS_TIMEOUT_SECONDS):
-            addresses = await resolve(host, port)
-    except (socket.gaierror, UnicodeError, TimeoutError):
-        addresses = []
+        addresses = [str(ipaddress.ip_address(host))]  # already an IP address: nothing to look up
+    except ValueError:
+        try:
+            async with asyncio.timeout(DNS_TIMEOUT_SECONDS):
+                addresses = await resolve(host, port)
+        except (socket.gaierror, ValueError, TimeoutError):  # ValueError includes UnicodeError (bad names)
+            addresses = []
     if not addresses:
         raise ScanStopped("not_found", f"We couldn't find a website at {host}. Check the address and try again.")
     # Every address must be public: if a name points to both a public and a private IP,
     # the connection could end up on the private one.
     if not all(is_public_ip(address) for address in addresses):
         raise ScanStopped("unsafe_url", "This address points to a private network, so it can't be scanned.")
-    return SafeUrl(url, host, port, tuple(addresses))
+    return tuple(addresses)
 
 
 def _normalize(raw: str) -> tuple[str, str, int]:
@@ -83,10 +95,7 @@ def _normalize(raw: str) -> tuple[str, str, int]:
         raise invalid from None
 
     default_port = 443 if scheme == "https" else 80
-    port = explicit_port or default_port
-    if port not in ALLOWED_PORTS:
-        raise ScanStopped("unsafe_url", "Only standard web ports (80 and 443) can be scanned.")
-
+    port = explicit_port or default_port  # checked against ALLOWED_PORTS in check_host
     netloc = f"[{host}]" if ":" in host else host
     if port != default_port:
         netloc += f":{port}"

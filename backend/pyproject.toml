@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.162.5",
     "httpcore2>=2.16.0",
+    "playwright>=1.65.1",
     "uvicorn[standard]>=0.54.0",
 ]
 

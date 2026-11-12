@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app import url_safety
 from app.errors import ScanStopped
 from app.main import create_app
-from app.url_safety import check_url, is_public_ip
+from app.url_safety import check_host, check_url, is_public_ip
 
 PUBLIC_IP = "93.184.215.14"
 
@@ -135,3 +135,13 @@ def test_scan_of_localhost_stops_with_a_clear_reason():
     assert job["result"]["outcome"] == "stopped"
     assert job["result"]["reason"] == "unsafe_url"
     assert "private network" in job["events"][-2]["message"]
+
+
+def test_ip_addresses_are_checked_without_a_lookup():
+    async def must_not_resolve(host: str, port: int) -> list[str]:
+        raise AssertionError("an IP address needs no DNS lookup")
+
+    assert asyncio.run(check_host("8.8.8.8", 443, must_not_resolve)) == ("8.8.8.8",)
+    with pytest.raises(ScanStopped) as stopped:
+        asyncio.run(check_host("127.0.0.1", 80, must_not_resolve))
+    assert stopped.value.reason == "unsafe_url"

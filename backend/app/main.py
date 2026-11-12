@@ -1,17 +1,23 @@
 import os
+import re
+import tempfile
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, ConfigDict, Field
 
 from .jobs import Job, JobRunner, JobStatus, JobStore, Pipeline, QueueFull
 from .modes import MODE_LIMITS, ModeLimits, ScanMode
 from .pipeline import run_scan
+
+FILE_NAME = re.compile(r"[a-z0-9-]+\.jpg")  # names the pipeline gives evidence files; no slashes, no "..".
 
 
 class ScanRequest(BaseModel):
@@ -52,11 +58,13 @@ class JobView(BaseModel):
 def create_app(pipeline: Pipeline = run_scan, limits: Mapping[ScanMode, ModeLimits] = MODE_LIMITS) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        store = JobStore()
-        app.state.store = store
-        app.state.runner = JobRunner(store, pipeline, limits=limits)
-        yield
-        await app.state.runner.shutdown()
+        # Jobs live in memory, so their files only need to last as long as this process.
+        with tempfile.TemporaryDirectory(prefix="glassbox-scans-") as files_root:
+            store = JobStore(Path(files_root))
+            app.state.store = store
+            app.state.runner = JobRunner(store, pipeline, limits=limits)
+            yield
+            await app.state.runner.shutdown()
 
     app = FastAPI(title="Glass Box API", lifespan=lifespan)
     app.add_middleware(
@@ -91,6 +99,13 @@ def create_app(pipeline: Pipeline = run_scan, limits: Mapping[ScanMode, ModeLimi
     @app.get("/api/scans/{job_id}")
     async def get_scan(job: Annotated[Job, Depends(get_job)]) -> JobView:
         return JobView.model_validate(job)
+
+    @app.get("/api/scans/{job_id}/files/{name}")
+    async def scan_file(job: Annotated[Job, Depends(get_job)], name: str) -> FileResponse:
+        path = job.files_dir / name
+        if not FILE_NAME.fullmatch(name) or not path.is_file():
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "File not found")
+        return FileResponse(path)
 
     @app.get("/api/scans/{job_id}/events", response_class=EventSourceResponse)
     async def scan_events(
