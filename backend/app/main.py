@@ -72,7 +72,9 @@ def create_app(pipeline: Pipeline = run_scan, limits: Mapping[ScanMode, ModeLimi
     app = FastAPI(title="Glass Box API", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")],
+        allow_origins=[o.strip() for o in os.getenv("FRONTEND_ORIGIN", "http://localhost:3000").split(",") if o.strip()],
+        # Vercel preview deploys get a new origin each time, so they can only be allowed by pattern.
+        allow_origin_regex=os.getenv("FRONTEND_ORIGIN_REGEX") or None,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )

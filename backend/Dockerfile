@@ -13,15 +13,16 @@ RUN pip install --no-cache-dir uv==0.12.7
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project --no-cache
+# The cache mount keeps downloaded wheels between builds without adding them to the image.
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 
 FROM ${PYTHON_IMAGE}
 ENV PYTHONUNBUFFERED=1 \
     PATH=/app/.venv/bin:$PATH \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-# Lighthouse 13 needs Node >= 22.19; only the binary is needed at run time.
-COPY --from=lighthouse /usr/local/bin/node /usr/local/bin/node
 COPY --from=python-deps /app/.venv /app/.venv
+# Optional mirror for the browser downloads. Unset (the default), Playwright uses its own CDN.
+ARG PLAYWRIGHT_DOWNLOAD_HOST
 # Playwright's own bundled Node needs libatomic1, which the slim image lacks; without it the CLI can't even start.
 # Then both builds: the headless shell for page visits, full Chromium for Lighthouse (the shell doesn't paint for it).
 RUN apt-get update \
@@ -29,6 +30,8 @@ RUN apt-get update \
     && playwright install --with-deps chromium \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
     && useradd --create-home --uid 1000 user
+# Lighthouse 13 needs Node >= 22.19; only the binary is needed at run time.
+COPY --from=lighthouse /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 COPY --from=lighthouse /lighthouse/node_modules lighthouse/node_modules
 COPY app app
