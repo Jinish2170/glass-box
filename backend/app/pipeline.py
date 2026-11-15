@@ -2,19 +2,24 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from typing import Any
 
+from . import llm
+from .agent import run_agent
 from .browser import BrowserSession
 from .errors import ScanStopped
 from .fetch import PinnedBackend, fetch_page, hop_view, html_word_count
 from .gate_proxy import Connector, open_connection
 from .jobs import Job
 from .links import check_links
+from .modes import MODE_LIMITS
 from .seo import check_seo
 from .speed import check_speed
 from .url_safety import Resolver, system_resolver
 
 SpeedCheck = Callable[[str], Awaitable[dict[str, Any]]]
+WRAP_UP_SECONDS = 5.0
 
 
 async def run_scan(
@@ -24,6 +29,7 @@ async def run_scan(
     backend: PinnedBackend | None = None,
     connect: Connector = open_connection,
     speed_check: SpeedCheck = check_speed,
+    model: llm.Model = llm.call,
 ) -> dict[str, Any]:
     try:
         # Steps 0 + 1: safety gate on every hop, then reachability.
@@ -48,6 +54,20 @@ async def run_scan(
             await _report_speed(job, speed)
         finally:
             speed_task.cancel()  # no-op when finished; stops it when the scan ends early
+
+        # Step 4: the AI review, with whatever time the scan has left (minus a moment to save the result).
+        await job.emit("Reviewing the evidence with the AI auditor")
+        limits = MODE_LIMITS[job.mode]
+        elapsed = (datetime.now(UTC) - job.started_at).total_seconds() if job.started_at else 0.0
+        review = await run_agent(
+            {"home": home, "links": links, "seo": seo, "speed": speed},
+            limits,
+            job.emit,
+            deadline=asyncio.get_running_loop().time() + limits.max_seconds - elapsed - WRAP_UP_SECONDS,
+            model=model,
+            open_browser=lambda: BrowserSession(job.files_dir, resolve=resolve, connect=connect),
+        )
+        await _report_review(job, review["agent"], len(review["findings"]))
     except ScanStopped as stop:
         await job.emit(stop.message, {"reason": stop.reason})
         return {"outcome": "stopped", "reason": stop.reason, "message": stop.message, "evidence": stop.evidence}
@@ -67,8 +87,19 @@ async def run_scan(
         "speed": speed,
         "links": links,
         "seo": seo,
+        "findings": review["findings"],
+        "pages": review["pages"],
+        "agent": review["agent"],
         "note": "Later scan steps not built yet",
     }
+
+
+async def _report_review(job: Job, agent: dict[str, Any], findings: int) -> None:
+    await job.emit(
+        f"AI review: {findings} findings in {agent['steps']} steps, {agent['tokens']['total']} tokens "
+        f"(stopped: {agent['stop_reason']})",
+        {key: agent[key] for key in ("stop_reason", "steps", "tokens", "models", "free_allowance")},
+    )
 
 
 async def _report_visit(job: Job, home: dict[str, Any], network: dict[str, Any]) -> None:
