@@ -4,7 +4,7 @@ Website audit agent. Give it a business URL; it explores the site like a custome
 
 Built as an AI-engineer portfolio project. Goal: build it step by step and understand every decision.
 
-Status: building. Done: background job system with live progress, URL safety gate (step 0), reachability check (step 1), real-browser page visit with screenshots (`open_page`). Next: static checks.
+Status: building. Done: background job system with live progress, URL safety gate (step 0), reachability check (step 1), real-browser page visit with screenshots (`open_page`), static checks (links, technical SEO, speed via PageSpeed Insights). Next: first agent loop (step 4).
 
 ---
 
@@ -281,6 +281,12 @@ Progress (2026-11-12) — step 3, part 1 done: `open_page`
 - Facts per page: title, meta tags, headings (hidden ones kept, marked `visible: false`), links (internal or external, above the fold), buttons, forms, images (missing alt, broken), schema.org types, phone and email links, visible text, load timing (our measurement, not real visitors), console errors, failed requests, error responses, hosts contacted, bytes downloaded.
 - Screenshots: first impression (before scrolling) and full page (cut at 12,000 px), served at `/api/scans/{id}/files/{name}`.
 - Found while testing: trying IPv4 first made GitHub's page 6–9× slower on a network with a poor IPv4 path (ready at 10–15s instead of ~1.6s). Addresses are now tried in the system's preferred order (RFC 6724).
+
+Progress (2026-11-15) — step 3, part 2: static checks
+- Links: up to 40 links per page (internal first), each through the safety gate. Results: ok, broken (404/410), server_error, domain_not_found, tls_error, unsafe_url, blocked (401/403/429, which means "can't tell" and isn't counted as broken).
+- Technical SEO: robots.txt (search and AI crawler access for the homepage), sitemap (from robots.txt, else /sitemap.xml), noindex (meta tag and X-Robots-Tag header), canonical, title and description length, h1 count (visible and total), lang, viewport tag, schema.org types, images missing alt.
+- Speed: PageSpeed Insights, mobile. Real-visitor data (CrUX, 75th percentile, page or whole-site) is kept apart from Google's lab run; every result has a verify link. Runs in parallel with the browser visit. Key in `backend/.env` as `PAGESPEED_API_KEY`; without a key, speed is `not_checked`.
+- Verified on python.org: 40 links OK, robots.txt found, no sitemap (confirmed: /sitemap.xml is 404 and robots.txt names none).
 
 **Throughout (from step 4):** evals on a small labeled set of sites (finding accuracy, score stability, cost and time per scan) and tracing (every tool call, tokens, cost, latency).
 

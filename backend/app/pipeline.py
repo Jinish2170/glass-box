@@ -1,5 +1,7 @@
 """The scan pipeline (DESIGN.md section 4). Steps are added one at a time."""
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from .browser import BrowserSession
@@ -7,7 +9,12 @@ from .errors import ScanStopped
 from .fetch import PinnedBackend, fetch_page, hop_view, html_word_count
 from .gate_proxy import Connector, open_connection
 from .jobs import Job
+from .links import check_links
+from .seo import check_seo
+from .speed import check_speed
 from .url_safety import Resolver, system_resolver
+
+SpeedCheck = Callable[[str], Awaitable[dict[str, Any]]]
 
 
 async def run_scan(
@@ -16,27 +23,36 @@ async def run_scan(
     resolve: Resolver = system_resolver,
     backend: PinnedBackend | None = None,
     connect: Connector = open_connection,
+    speed_check: SpeedCheck = check_speed,
 ) -> dict[str, Any]:
     try:
         # Steps 0 + 1: safety gate on every hop, then reachability.
         page = await fetch_page(job.url, job.emit, resolve, backend)
-        # The page in a real browser: what a visitor sees, with screenshots as proof.
-        await job.emit("Opening the page in a real browser, on a phone-sized screen")
-        async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
-            home = await browser.open_page(page.final_url, "home")
-            network = browser.network()
+        # Step 2: Google's speed test takes 10-60 s, so it runs while the browser works.
+        speed_task = asyncio.create_task(speed_check(page.final_url))
+        try:
+            # The page in a real browser: what a visitor sees, with screenshots as proof.
+            await job.emit("Opening the page in a real browser, on a phone-sized screen")
+            async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
+                home = await browser.open_page(page.final_url, "home")
+                network = browser.network()
+            await _report_visit(job, home, network)
+
+            await job.emit("Checking links and technical SEO")
+            links, seo = await asyncio.gather(
+                check_links(home["facts"]["links"], resolve, backend), check_seo(page, home, resolve, backend)
+            )
+            await _report_checks(job, links, seo)
+            if not speed_task.done():
+                await job.emit("Waiting for Google PageSpeed Insights")
+            speed = await speed_task
+            await _report_speed(job, speed)
+        finally:
+            speed_task.cancel()  # no-op when finished; stops it when the scan ends early
     except ScanStopped as stop:
         await job.emit(stop.message, {"reason": stop.reason})
         return {"outcome": "stopped", "reason": stop.reason, "message": stop.message, "evidence": stop.evidence}
 
-    facts = home["facts"]
-    await job.emit(
-        f"Read {home['url']}: {facts['word_count']} words, {len(facts['links'])} links, screenshots saved",
-        {"screenshots": home["screenshots"]},
-    )
-    unsafe = sorted({r["host"] for r in network["refused"] if r["reason"] == "unsafe_url"})
-    if unsafe:
-        await job.emit(f"Blocked the page from connecting to {len(unsafe)} private or non-web address(es)", {"hosts": unsafe})
     return {
         "outcome": "incomplete",
         "final_url": page.final_url,
@@ -48,6 +64,45 @@ async def run_scan(
         "home": home,
         "network": network,
         # A big gap means the content is built by JavaScript, which crawlers that skip JavaScript cannot read.
-        "words": {"raw_html": html_word_count(page.body), "in_browser": facts["word_count"]},
+        "words": {"raw_html": html_word_count(page.body), "in_browser": home["facts"]["word_count"]},
+        "speed": speed,
+        "links": links,
+        "seo": seo,
         "note": "Later scan steps not built yet",
     }
+
+
+async def _report_visit(job: Job, home: dict[str, Any], network: dict[str, Any]) -> None:
+    facts = home["facts"]
+    await job.emit(
+        f"Read {home['url']}: {facts['word_count']} words, {len(facts['links'])} links, screenshots saved",
+        {"screenshots": home["screenshots"]},
+    )
+    unsafe = sorted({r["host"] for r in network["refused"] if r["reason"] == "unsafe_url"})
+    if unsafe:
+        await job.emit(f"Blocked the page from connecting to {len(unsafe)} private or non-web address(es)", {"hosts": unsafe})
+
+
+async def _report_checks(job: Job, links: dict[str, Any], seo: dict[str, Any]) -> None:
+    await job.emit(f"Checked {links['checked']} links: {len(links['problems'])} problem(s)", {"counts": links["counts"]})
+    robots, sitemap = seo["robots_txt"], seo["sitemap"]
+    blocked_ai = [bot for bot, allowed in robots["ai_crawlers_allowed"].items() if not allowed]
+    await job.emit(
+        f"robots.txt {'found' if robots['found'] else 'missing'}, sitemap {'found' if sitemap['found'] else 'missing'}"
+        + (f", AI crawlers blocked: {', '.join(blocked_ai)}" if blocked_ai else "")
+        + (", page is set to noindex" if seo["indexing"]["noindex"] else "")
+    )
+
+
+async def _report_speed(job: Job, speed: dict[str, Any]) -> None:
+    if speed["status"] != "checked":
+        await job.emit(f"Speed not checked: {speed['reason']}")
+        return
+    field = speed["field"]
+    lcp = field["metrics"].get("lcp_ms")
+    real_users = (
+        f"real visitors ({field['scope']}): main content shown by {lcp['p75'] / 1000:.1f}s for 75% of loads"
+        if field["scope"] and lcp
+        else "Google has no real-visitor data for this site"
+    )
+    await job.emit(f"Speed: {real_users}; lab score {speed['lab']['performance_score']}/100")

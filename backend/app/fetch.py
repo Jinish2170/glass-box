@@ -107,6 +107,24 @@ async def fetch_page(
     resolve: Resolver = system_resolver,
     backend: PinnedBackend | None = None,
 ) -> FetchResult:
+    """Fetch the page to audit; stop the scan if it is not a working web page."""
+    result = await fetch(raw_url, emit, resolve, backend)
+    try:
+        _raise_if_unusable(result)
+    except ScanStopped as stop:
+        raise _with_hops(stop, list(result.hops)) from None
+    return result
+
+
+async def fetch(
+    raw_url: str,
+    emit: Emit,
+    resolve: Resolver = system_resolver,
+    backend: PinnedBackend | None = None,
+    *,
+    max_body_bytes: int | None = None,  # default: MAX_BODY_BYTES
+) -> FetchResult:
+    """Follow redirects through the safety gate and return whatever the final URL answers, any status."""
     backend = backend or PinnedBackend()
     hops: list[Hop] = []
     url = raw_url
@@ -120,7 +138,9 @@ async def fetch_page(
                 raise _with_hops(stop, hops) from None
             backend.pin(safe)
             try:
-                status, headers, body, truncated, elapsed_ms = await _get_with_retries(pool, safe.url)
+                status, headers, body, truncated, elapsed_ms = await _get_with_retries(
+                    pool, safe.url, MAX_BODY_BYTES if max_body_bytes is None else max_body_bytes
+                )
             except ScanStopped as stop:
                 raise _with_hops(stop, hops) from None
             hops.append(Hop(safe.url, status, elapsed_ms))
@@ -131,12 +151,7 @@ async def fetch_page(
                 await emit(f"{safe.url} redirects to {url} ({status}, {elapsed_ms} ms)", None)
                 continue
             await emit(f"{safe.url} answered {status} ({elapsed_ms} ms)", None)
-            result = FetchResult(safe.url, status, headers, body, truncated, tuple(hops))
-            try:
-                _raise_if_unusable(result)
-            except ScanStopped as stop:
-                raise _with_hops(stop, hops) from None
-            return result
+            return FetchResult(safe.url, status, headers, body, truncated, tuple(hops))
     raise _with_hops(
         ScanStopped(
             "too_many_redirects",
@@ -147,7 +162,7 @@ async def fetch_page(
 
 
 async def _get_with_retries(
-    pool: httpcore2.AsyncConnectionPool, url: str
+    pool: httpcore2.AsyncConnectionPool, url: str, max_body_bytes: int
 ) -> tuple[int, dict[str, str], bytes, bool, int]:
     """Retry only problems that may go away by themselves (timeouts, dropped connections, 502/503/504)."""
     for attempt, delay in enumerate((0.0, *RETRY_DELAYS)):
@@ -155,7 +170,7 @@ async def _get_with_retries(
         if delay:
             await asyncio.sleep(delay + random.uniform(0, delay / 2))
         try:
-            response = await _get(pool, url)
+            response = await _get(pool, url, max_body_bytes)
         except TRANSIENT_ERRORS:
             if last_try:
                 raise ScanStopped(
@@ -172,7 +187,9 @@ async def _get_with_retries(
     raise AssertionError("unreachable")
 
 
-async def _get(pool: httpcore2.AsyncConnectionPool, url: str) -> tuple[int, dict[str, str], bytes, bool, int]:
+async def _get(
+    pool: httpcore2.AsyncConnectionPool, url: str, max_body_bytes: int
+) -> tuple[int, dict[str, str], bytes, bool, int]:
     started = time.monotonic()
     headers = [
         (b"User-Agent", USER_AGENT.encode()),
@@ -185,8 +202,8 @@ async def _get(pool: httpcore2.AsyncConnectionPool, url: str) -> tuple[int, dict
         if response.status not in REDIRECT_STATUSES:
             async for chunk in response.aiter_stream():
                 body += chunk
-                if len(body) > MAX_BODY_BYTES:
-                    del body[MAX_BODY_BYTES:]
+                if len(body) > max_body_bytes:
+                    del body[max_body_bytes:]
                     truncated = True
                     break
     response_headers = {name.decode("latin-1").lower(): value.decode("latin-1") for name, value in response.headers}

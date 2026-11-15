@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -16,6 +17,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .jobs import Job, JobRunner, JobStatus, JobStore, Pipeline, QueueFull
 from .modes import MODE_LIMITS, ModeLimits, ScanMode
 from .pipeline import run_scan
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # API keys; real environment variables win
 
 FILE_NAME = re.compile(r"[a-z0-9-]+\.jpg")  # names the pipeline gives evidence files; no slashes, no "..".
 

@@ -225,6 +225,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "httpcore2" },
     { name = "playwright" },
+    { name = "python-dotenv" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -240,6 +241,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.162.5" },
     { name = "httpcore2", specifier = ">=2.16.0" },
     { name = "playwright", specifier = ">=1.65.1" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]
 

@@ -237,8 +237,15 @@ def test_navigation_to_a_private_address_stops_the_scan(path, site_port, tmp_pat
 
 def test_scan_saves_screenshots_and_serves_them(site_port):
     network = LocalNetwork(site_port)
+    async def no_speed_check(url: str) -> dict:
+        return {"status": "not_checked", "reason": "test"}
+
     pipeline = functools.partial(
-        run_scan, resolve=resolve, backend=PinnedBackend(LocalSiteBackend(site_port)), connect=network.connect
+        run_scan,
+        resolve=resolve,
+        backend=PinnedBackend(LocalSiteBackend(site_port)),
+        connect=network.connect,
+        speed_check=no_speed_check,
     )
     with TestClient(create_app(pipeline=pipeline)) as client:
         job_id = client.post("/api/scans", json={"url": "http://site.example/"}).json()["job_id"]
@@ -250,6 +257,10 @@ def test_scan_saves_screenshots_and_serves_them(site_port):
         assert job["status"] == "done", job
         assert result["home"]["facts"]["title"] == "Rosa's Kitchen"
         assert result["words"]["raw_html"] < result["words"]["in_browser"]  # the page's script added content
+        assert result["links"]["counts"] == {"broken": 1, "domain_not_found": 1}  # /about is 404, other.example unknown
+        assert result["seo"]["robots_txt"]["found"] is False
+        assert result["seo"]["page"]["h1_count"] == 1
+        assert result["speed"] == {"status": "not_checked", "reason": "test"}
         image = client.get(f"/api/scans/{job_id}/files/home-top.jpg")
         assert image.status_code == 200
         assert image.headers["content-type"] == "image/jpeg"
