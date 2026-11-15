@@ -1,0 +1,3762 @@
+{
+ "label": "harness-8e7e32cddd0d",
+ "tier": "quick",
+ "commit": "e2e9f55",
+ "started_at": "2026-11-15T11:36:41+00:00",
+ "seconds": 1115.8,
+ "sites": [
+  {
+   "name": "chipotle",
+   "url": "https://www.chipotle.com",
+   "expected_type": "restaurant",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 78.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.chipotle.com"
+    ],
+    [
+     2.5,
+     "https://www.chipotle.com/ answered 200 (2481 ms)"
+    ],
+    [
+     2.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     42.7,
+     "Read https://www.chipotle.com/: 477 words, 50 links, screenshots saved"
+    ],
+    [
+     42.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     61.8,
+     "Checked 36 links: 1 problem(s)"
+    ],
+    [
+     61.8,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     78.2,
+     "Speed: no result we can stand behind (Lighthouse failed: Runtime error encountered: Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Details)"
+    ]
+   ],
+   "final_url": "https://www.chipotle.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 638,
+    "in_browser": 477
+   },
+   "links": {
+    "checked": 36,
+    "problems": 1,
+    "counts": {
+     "ok": 35,
+     "http_error": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": null,
+    "lab_score": null,
+    "reason": "Lighthouse failed: Runtime error encountered: Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Details"
+   }
+  },
+  {
+   "name": "sweetgreen",
+   "url": "https://www.sweetgreen.com",
+   "expected_type": "restaurant",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 49.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.sweetgreen.com"
+    ],
+    [
+     1.4,
+     "https://www.sweetgreen.com/ answered 200 (1330 ms)"
+    ],
+    [
+     1.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     10.0,
+     "Read https://www.sweetgreen.com/: 504 words, 60 links, screenshots saved"
+    ],
+    [
+     10.0,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     49.8,
+     "Checked 37 links: 3 problem(s)"
+    ],
+    [
+     49.8,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     49.8,
+     "Speed: no real-visitor data; lab score 47/100"
+    ]
+   ],
+   "final_url": "https://www.sweetgreen.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 472,
+    "in_browser": 504
+   },
+   "links": {
+    "checked": 37,
+    "problems": 3,
+    "counts": {
+     "ok": 33,
+     "unsafe_url": 1,
+     "unreachable": 1,
+     "blocked": 1,
+     "http_error": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 47,
+    "reason": null
+   }
+  },
+  {
+   "name": "joes-pizza",
+   "url": "https://www.joespizzanyc.com",
+   "expected_type": "restaurant",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 87.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.joespizzanyc.com"
+    ],
+    [
+     2.2,
+     "https://www.joespizzanyc.com/ answered 200 (2177 ms)"
+    ],
+    [
+     2.2,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     39.1,
+     "Read https://www.joespizzanyc.com/: 117 words, 13 links, screenshots saved"
+    ],
+    [
+     39.1,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     40.1,
+     "Checked 4 links: 0 problem(s)"
+    ],
+    [
+     40.1,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     87.6,
+     "Speed: no real-visitor data; lab score 49/100"
+    ]
+   ],
+   "final_url": "https://www.joespizzanyc.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 127,
+    "in_browser": 117
+   },
+   "links": {
+    "checked": 4,
+    "problems": 0,
+    "counts": {
+     "ok": 4
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 49,
+    "reason": null
+   }
+  },
+  {
+   "name": "katzs-deli",
+   "url": "https://www.katzsdelicatessen.com",
+   "expected_type": "restaurant",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 95.5,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.katzsdelicatessen.com"
+    ],
+    [
+     1.3,
+     "https://www.katzsdelicatessen.com/ redirects to https://katzsdelicatessen.com/ (301, 1254 ms)"
+    ],
+    [
+     3.7,
+     "https://katzsdelicatessen.com/ answered 200 (2430 ms)"
+    ],
+    [
+     3.7,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     27.2,
+     "Read https://katzsdelicatessen.com/: 251 words, 243 links, screenshots saved"
+    ],
+    [
+     27.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     43.7,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     43.7,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     95.5,
+     "Speed: no result we can stand behind (The page never finished loading during the test)"
+    ]
+   ],
+   "final_url": "https://katzsdelicatessen.com/",
+   "hops": 2,
+   "words": {
+    "raw_html": 841,
+    "in_browser": 251
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": "lighthouse",
+    "lab_score": 40,
+    "reason": "The page never finished loading during the test"
+   }
+  },
+  {
+   "name": "boston-market",
+   "url": "https://www.bostonmarket.com",
+   "expected_type": "restaurant",
+   "condition": "spa",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 41.4,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.bostonmarket.com"
+    ],
+    [
+     0.3,
+     "https://www.bostonmarket.com/ answered 200 (274 ms)"
+    ],
+    [
+     0.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     6.7,
+     "Read https://www.bostonmarket.com/: 179 words, 36 links, screenshots saved"
+    ],
+    [
+     6.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     41.4,
+     "Checked 11 links: 2 problem(s)"
+    ],
+    [
+     41.4,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     41.4,
+     "Speed: no real-visitor data; lab score 40/100"
+    ]
+   ],
+   "final_url": "https://www.bostonmarket.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 4,
+    "in_browser": 179
+   },
+   "links": {
+    "checked": 11,
+    "problems": 2,
+    "counts": {
+     "ok": 9,
+     "http_error": 1,
+     "unreachable": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 40,
+    "reason": null
+   }
+  },
+  {
+   "name": "mcdonalds-jp",
+   "url": "https://www.mcdonalds.co.jp",
+   "expected_type": "restaurant",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 38.5,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.mcdonalds.co.jp"
+    ],
+    [
+     0.6,
+     "https://www.mcdonalds.co.jp/ answered 200 (314 ms)"
+    ],
+    [
+     0.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     14.9,
+     "Read https://www.mcdonalds.co.jp/: 197 words, 168 links, screenshots saved"
+    ],
+    [
+     14.9,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     19.2,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     19.2,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     38.5,
+     "Speed: no real-visitor data; lab score 26/100"
+    ]
+   ],
+   "final_url": "https://www.mcdonalds.co.jp/",
+   "hops": 1,
+   "words": {
+    "raw_html": 306,
+    "in_browser": 197
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 26,
+    "reason": null
+   }
+  },
+  {
+   "name": "ichiran",
+   "url": "https://www.ichiran.com",
+   "expected_type": "restaurant",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 88.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.ichiran.com"
+    ],
+    [
+     0.9,
+     "https://www.ichiran.com/ redirects to http://ichiran.com/ (301, 547 ms)"
+    ],
+    [
+     1.4,
+     "http://ichiran.com/ redirects to https://ichiran.com/ (301, 386 ms)"
+    ],
+    [
+     2.0,
+     "https://ichiran.com/ redirects to https://en.ichiran.com/index.php (301, 581 ms)"
+    ],
+    [
+     10.4,
+     "https://en.ichiran.com/index.php answered 200 (8198 ms)"
+    ],
+    [
+     10.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     21.7,
+     "Read https://en.ichiran.com/index_en.html: 12 words, 97 links, screenshots saved"
+    ],
+    [
+     21.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     31.6,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     31.6,
+     "robots.txt missing, sitemap found"
+    ],
+    [
+     88.3,
+     "Speed: no result we can stand behind (The page never finished loading during the test)"
+    ]
+   ],
+   "final_url": "https://en.ichiran.com/index.php",
+   "hops": 4,
+   "words": {
+    "raw_html": 177,
+    "in_browser": 12
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": false,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": "lighthouse",
+    "lab_score": 26,
+    "reason": "The page never finished loading during the test"
+   }
+  },
+  {
+   "name": "in-n-out",
+   "url": "https://www.in-n-out.com",
+   "expected_type": "restaurant",
+   "condition": "bot_challenge",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "incomplete",
+   "match": false,
+   "seconds": 22.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.in-n-out.com"
+    ],
+    [
+     0.2,
+     "https://www.in-n-out.com/ answered 200 (171 ms)"
+    ],
+    [
+     0.2,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     6.6,
+     "Read https://www.in-n-out.com/: 138 words, 39 links, screenshots saved"
+    ],
+    [
+     6.6,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     12.4,
+     "Checked 22 links: 2 problem(s)"
+    ],
+    [
+     12.4,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     22.6,
+     "Speed: no real-visitor data; lab score 55/100"
+    ]
+   ],
+   "final_url": "https://www.in-n-out.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 0,
+    "in_browser": 138
+   },
+   "links": {
+    "checked": 22,
+    "problems": 2,
+    "counts": {
+     "ok": 20,
+     "http_error": 1,
+     "domain_not_found": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 55,
+    "reason": null
+   }
+  },
+  {
+   "name": "shake-shack",
+   "url": "https://shakeshack.com",
+   "expected_type": "restaurant",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "incomplete",
+   "match": false,
+   "seconds": 113.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://shakeshack.com"
+    ],
+    [
+     0.8,
+     "https://shakeshack.com/ answered 200 (757 ms)"
+    ],
+    [
+     0.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     36.4,
+     "Read https://shakeshack.com/#/: 581 words, 86 links, screenshots saved"
+    ],
+    [
+     36.4,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     75.1,
+     "Checked 36 links: 2 problem(s)"
+    ],
+    [
+     75.1,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     113.0,
+     "Speed: no result we can stand behind (The page never finished loading during the test)"
+    ]
+   ],
+   "final_url": "https://shakeshack.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 280,
+    "in_browser": 581
+   },
+   "links": {
+    "checked": 36,
+    "problems": 2,
+    "counts": {
+     "ok": 34,
+     "http_error": 1,
+     "unreachable": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": "lighthouse",
+    "lab_score": 8,
+    "reason": "The page never finished loading during the test"
+   }
+  },
+  {
+   "name": "linear",
+   "url": "https://linear.app",
+   "expected_type": "saas",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 33.4,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://linear.app"
+    ],
+    [
+     1.2,
+     "https://linear.app/ answered 200 (1194 ms)"
+    ],
+    [
+     1.2,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     8.8,
+     "Read https://linear.app/: 602 words, 78 links, screenshots saved"
+    ],
+    [
+     8.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     13.8,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     13.8,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     33.3,
+     "Speed: no real-visitor data; lab score 34/100"
+    ]
+   ],
+   "final_url": "https://linear.app/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1635,
+    "in_browser": 602
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 34,
+    "reason": null
+   }
+  },
+  {
+   "name": "basecamp",
+   "url": "https://basecamp.com",
+   "expected_type": "saas",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 35.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://basecamp.com"
+    ],
+    [
+     0.5,
+     "https://basecamp.com/ answered 200 (448 ms)"
+    ],
+    [
+     0.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     7.7,
+     "Read https://basecamp.com/: 1259 words, 153 links, screenshots saved"
+    ],
+    [
+     7.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     11.9,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     11.9,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     35.2,
+     "Speed: no real-visitor data; lab score 53/100"
+    ]
+   ],
+   "final_url": "https://basecamp.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1202,
+    "in_browser": 1259
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 53,
+    "reason": null
+   }
+  },
+  {
+   "name": "plausible",
+   "url": "https://plausible.io",
+   "expected_type": "saas",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 19.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://plausible.io"
+    ],
+    [
+     0.3,
+     "https://plausible.io/ answered 200 (219 ms)"
+    ],
+    [
+     0.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     6.4,
+     "Read https://plausible.io/: 1092 words, 124 links, screenshots saved"
+    ],
+    [
+     6.4,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     8.1,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     8.1,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     19.7,
+     "Speed: no real-visitor data; lab score 97/100"
+    ]
+   ],
+   "final_url": "https://plausible.io/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1363,
+    "in_browser": 1092
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 97,
+    "reason": null
+   }
+  },
+  {
+   "name": "shopify",
+   "url": "https://www.shopify.com",
+   "expected_type": "saas",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 46.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.shopify.com"
+    ],
+    [
+     0.2,
+     "https://www.shopify.com/ redirects to https://www.shopify.com/in (302, 196 ms)"
+    ],
+    [
+     0.6,
+     "https://www.shopify.com/in answered 200 (351 ms)"
+    ],
+    [
+     0.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     15.5,
+     "Read https://www.shopify.com/in: 741 words, 198 links, screenshots saved"
+    ],
+    [
+     15.5,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     19.1,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     19.1,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     46.9,
+     "Speed: no real-visitor data; lab score 43/100"
+    ]
+   ],
+   "final_url": "https://www.shopify.com/in",
+   "hops": 2,
+   "words": {
+    "raw_html": 1074,
+    "in_browser": 741
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 39,
+     "blocked": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 43,
+    "reason": null
+   }
+  },
+  {
+   "name": "sentry",
+   "url": "https://sentry.io",
+   "expected_type": "saas",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 40.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://sentry.io"
+    ],
+    [
+     0.5,
+     "https://sentry.io/ redirects to https://sentry.io/welcome/ (302, 436 ms)"
+    ],
+    [
+     1.9,
+     "https://sentry.io/welcome/ answered 200 (1388 ms)"
+    ],
+    [
+     1.9,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     12.9,
+     "Read https://sentry.io/welcome/: 2118 words, 212 links, screenshots saved"
+    ],
+    [
+     12.9,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     16.8,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     16.8,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     40.2,
+     "Speed: no real-visitor data; lab score 40/100"
+    ]
+   ],
+   "final_url": "https://sentry.io/welcome/",
+   "hops": 2,
+   "words": {
+    "raw_html": 2819,
+    "in_browser": 2118
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 40,
+    "reason": null
+   }
+  },
+  {
+   "name": "stripe",
+   "url": "https://stripe.com",
+   "expected_type": "saas",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:unreachable",
+   "match": false,
+   "seconds": 32.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://stripe.com"
+    ],
+    [
+     0.6,
+     "https://stripe.com/ redirects to https://stripe.com/in (307, 579 ms)"
+    ],
+    [
+     1.5,
+     "https://stripe.com/in answered 200 (881 ms)"
+    ],
+    [
+     1.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     32.1,
+     "The page didn't open in a real browser within 30 seconds."
+    ]
+   ],
+   "stop": {
+    "message": "The page didn't open in a real browser within 30 seconds.",
+    "evidence": {
+     "url": "https://stripe.com/in"
+    }
+   }
+  },
+  {
+   "name": "github-http",
+   "url": "http://github.com",
+   "expected_type": "saas",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:unreachable",
+   "match": false,
+   "seconds": 31.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning http://github.com"
+    ],
+    [
+     0.1,
+     "http://github.com/ redirects to https://github.com/ (301, 115 ms)"
+    ],
+    [
+     1.0,
+     "https://github.com/ answered 200 (922 ms)"
+    ],
+    [
+     1.0,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     31.7,
+     "The page didn't open in a real browser within 30 seconds."
+    ]
+   ],
+   "stop": {
+    "message": "The page didn't open in a real browser within 30 seconds.",
+    "evidence": {
+     "url": "https://github.com/"
+    }
+   }
+  },
+  {
+   "name": "excalidraw",
+   "url": "https://excalidraw.com",
+   "expected_type": "saas",
+   "condition": "spa",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 20.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://excalidraw.com"
+    ],
+    [
+     0.2,
+     "https://excalidraw.com/ answered 200 (170 ms)"
+    ],
+    [
+     0.2,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     3.7,
+     "Read https://excalidraw.com/: 32 words, 1 links, screenshots saved"
+    ],
+    [
+     3.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     4.0,
+     "Checked 1 links: 0 problem(s)"
+    ],
+    [
+     4.0,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     20.1,
+     "Speed: no real-visitor data; lab score 68/100"
+    ]
+   ],
+   "final_url": "https://excalidraw.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 12,
+    "in_browser": 32
+   },
+   "links": {
+    "checked": 1,
+    "problems": 0,
+    "counts": {
+     "ok": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 68,
+    "reason": null
+   }
+  },
+  {
+   "name": "tldraw",
+   "url": "https://www.tldraw.com",
+   "expected_type": "saas",
+   "condition": "spa",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 25.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.tldraw.com"
+    ],
+    [
+     0.6,
+     "https://www.tldraw.com/ answered 200 (322 ms)"
+    ],
+    [
+     0.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     6.1,
+     "Read https://www.tldraw.com/: 15 words, 1 links, screenshots saved"
+    ],
+    [
+     6.1,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     6.6,
+     "Checked 1 links: 0 problem(s)"
+    ],
+    [
+     6.6,
+     "robots.txt found, sitemap found, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Applebot-Extended"
+    ],
+    [
+     25.0,
+     "Speed: no real-visitor data; lab score 47/100"
+    ]
+   ],
+   "final_url": "https://www.tldraw.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 22,
+    "in_browser": 15
+   },
+   "links": {
+    "checked": 1,
+    "problems": 0,
+    "counts": {
+     "ok": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 47,
+    "reason": null
+   }
+  },
+  {
+   "name": "squoosh",
+   "url": "https://squoosh.app",
+   "expected_type": "saas",
+   "condition": "no_robots_sitemap",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 13.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://squoosh.app"
+    ],
+    [
+     1.0,
+     "https://squoosh.app/ answered 200 (864 ms)"
+    ],
+    [
+     1.0,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     3.8,
+     "Read https://squoosh.app/: 66 words, 2 links, screenshots saved"
+    ],
+    [
+     3.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     4.9,
+     "Checked 2 links: 0 problem(s)"
+    ],
+    [
+     4.9,
+     "robots.txt missing, sitemap missing"
+    ],
+    [
+     13.8,
+     "Speed: no result we can stand behind (Lighthouse failed: Runtime error encountered: Something went wrong with recording the trace over your page load. Please run Lighthouse again. (NO_NAVSTART))"
+    ]
+   ],
+   "final_url": "https://squoosh.app/",
+   "hops": 1,
+   "words": {
+    "raw_html": 81,
+    "in_browser": 66
+   },
+   "links": {
+    "checked": 2,
+    "problems": 0,
+    "counts": {
+     "ok": 2
+    }
+   },
+   "robots_found": false,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": null,
+    "lab_score": null,
+    "reason": "Lighthouse failed: Runtime error encountered: Something went wrong with recording the trace over your page load. Please run Lighthouse again. (NO_NAVSTART)"
+   }
+  },
+  {
+   "name": "g2",
+   "url": "https://www.g2.com",
+   "expected_type": "saas",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 0.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.g2.com"
+    ],
+    [
+     0.3,
+     "https://www.g2.com/ answered 403 (208 ms)"
+    ],
+    [
+     0.3,
+     "The site refused our visit (status 403). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 403). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://www.g2.com/",
+     "status": 403,
+     "hops": [
+      {
+       "url": "https://www.g2.com/",
+       "status": 403,
+       "elapsed_ms": 208
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "roto-rooter",
+   "url": "https://www.rotorooter.com",
+   "expected_type": "local_service",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 39.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.rotorooter.com"
+    ],
+    [
+     1.8,
+     "https://www.rotorooter.com/ answered 200 (1768 ms)"
+    ],
+    [
+     1.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     11.0,
+     "Read https://www.rotorooter.com/: 473 words, 108 links, screenshots saved"
+    ],
+    [
+     11.0,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     23.2,
+     "Checked 40 links: 1 problem(s)"
+    ],
+    [
+     23.2,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     39.6,
+     "Speed: no real-visitor data; lab score 42/100"
+    ]
+   ],
+   "final_url": "https://www.rotorooter.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 499,
+    "in_browser": 473
+   },
+   "links": {
+    "checked": 40,
+    "problems": 1,
+    "counts": {
+     "ok": 39,
+     "domain_not_found": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 42,
+    "reason": null
+   }
+  },
+  {
+   "name": "mr-rooter",
+   "url": "https://www.mrrooter.com",
+   "expected_type": "local_service",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 101.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.mrrooter.com"
+    ],
+    [
+     1.0,
+     "https://www.mrrooter.com/ answered 200 (916 ms)"
+    ],
+    [
+     1.0,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     38.8,
+     "Read https://www.mrrooter.com/: 2063 words, 300 links, screenshots saved"
+    ],
+    [
+     38.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     41.7,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     41.7,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     101.8,
+     "Speed: no result we can stand behind (The page never finished loading during the test)"
+    ]
+   ],
+   "final_url": "https://www.mrrooter.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1977,
+    "in_browser": 2063
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": "lighthouse",
+    "lab_score": 37,
+    "reason": "The page never finished loading during the test"
+   }
+  },
+  {
+   "name": "two-men-and-a-truck",
+   "url": "https://twomenandatruck.com",
+   "expected_type": "local_service",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 37.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://twomenandatruck.com"
+    ],
+    [
+     1.4,
+     "https://twomenandatruck.com/ answered 200 (1179 ms)"
+    ],
+    [
+     1.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     19.2,
+     "Read https://twomenandatruck.com/: 623 words, 105 links, screenshots saved"
+    ],
+    [
+     19.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     22.3,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     22.3,
+     "robots.txt missing, sitemap missing"
+    ],
+    [
+     37.5,
+     "Speed: no real-visitor data; lab score 68/100"
+    ]
+   ],
+   "final_url": "https://twomenandatruck.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 2735,
+    "in_browser": 623
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": false,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 68,
+    "reason": null
+   }
+  },
+  {
+   "name": "servpro",
+   "url": "https://www.servpro.com",
+   "expected_type": "local_service",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 49.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.servpro.com"
+    ],
+    [
+     1.1,
+     "https://www.servpro.com/ answered 200 (878 ms)"
+    ],
+    [
+     1.1,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     18.2,
+     "Read https://www.servpro.com/: 2758 words, 105 links, screenshots saved"
+    ],
+    [
+     18.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     23.8,
+     "Checked 40 links: 1 problem(s)"
+    ],
+    [
+     23.8,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     49.6,
+     "Speed: no real-visitor data; lab score 45/100"
+    ]
+   ],
+   "final_url": "https://www.servpro.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 3958,
+    "in_browser": 2758
+   },
+   "links": {
+    "checked": 40,
+    "problems": 1,
+    "counts": {
+     "ok": 39,
+     "broken": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 45,
+    "reason": null
+   }
+  },
+  {
+   "name": "molly-maid",
+   "url": "https://www.mollymaid.com",
+   "expected_type": "local_service",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 51.5,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.mollymaid.com"
+    ],
+    [
+     0.5,
+     "https://www.mollymaid.com/ answered 200 (450 ms)"
+    ],
+    [
+     0.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     15.9,
+     "Read https://www.mollymaid.com/: 2560 words, 211 links, screenshots saved"
+    ],
+    [
+     15.9,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     18.2,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     18.2,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     51.5,
+     "Speed: no real-visitor data; lab score 26/100"
+    ]
+   ],
+   "final_url": "https://www.mollymaid.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 672,
+    "in_browser": 2560
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 26,
+    "reason": null
+   }
+  },
+  {
+   "name": "angi",
+   "url": "https://www.angi.com",
+   "expected_type": "local_service",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 0.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.angi.com"
+    ],
+    [
+     0.2,
+     "https://www.angi.com/ answered 403 (134 ms)"
+    ],
+    [
+     0.2,
+     "The site refused our visit (status 403). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 403). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://www.angi.com/",
+     "status": 403,
+     "hops": [
+      {
+       "url": "https://www.angi.com/",
+       "status": 403,
+       "elapsed_ms": 134
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "allbirds",
+   "url": "https://www.allbirds.com",
+   "expected_type": "ecommerce",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 54.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.allbirds.com"
+    ],
+    [
+     0.5,
+     "https://www.allbirds.com/ answered 200 (438 ms)"
+    ],
+    [
+     0.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     18.8,
+     "Read https://www.allbirds.com/: 439 words, 193 links, screenshots saved"
+    ],
+    [
+     18.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     21.9,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     21.9,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     54.2,
+     "Speed: no real-visitor data; lab score 36/100"
+    ]
+   ],
+   "final_url": "https://www.allbirds.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 14714,
+    "in_browser": 439
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 26,
+     "blocked": 14
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 36,
+    "reason": null
+   }
+  },
+  {
+   "name": "ikea-us",
+   "url": "https://www.ikea.com/us/en/",
+   "expected_type": "ecommerce",
+   "condition": "huge_page",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 55.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.ikea.com/us/en/"
+    ],
+    [
+     4.6,
+     "https://www.ikea.com/us/en/ answered 200 (4586 ms)"
+    ],
+    [
+     4.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     16.8,
+     "Read https://www.ikea.com/us/en/: 1841 words, 222 links, screenshots saved"
+    ],
+    [
+     16.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     20.5,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     20.5,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     55.0,
+     "Speed: no real-visitor data; lab score 36/100"
+    ]
+   ],
+   "final_url": "https://www.ikea.com/us/en/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1591,
+    "in_browser": 1841
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 36,
+    "reason": null
+   }
+  },
+  {
+   "name": "apple-iphone",
+   "url": "https://www.apple.com/iphone/",
+   "expected_type": "ecommerce",
+   "condition": "heavy_media",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 30.4,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.apple.com/iphone/"
+    ],
+    [
+     0.4,
+     "https://www.apple.com/iphone/ answered 200 (326 ms)"
+    ],
+    [
+     0.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     9.2,
+     "Read https://www.apple.com/iphone/: 14169 words, 300 links, screenshots saved"
+    ],
+    [
+     9.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     17.3,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     17.3,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     30.4,
+     "Speed: no real-visitor data; lab score 34/100"
+    ]
+   ],
+   "final_url": "https://www.apple.com/iphone/",
+   "hops": 1,
+   "words": {
+    "raw_html": 15230,
+    "in_browser": 14169
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 34,
+    "reason": null
+   }
+  },
+  {
+   "name": "mercadolibre-ar",
+   "url": "https://www.mercadolibre.com.ar",
+   "expected_type": "ecommerce",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 38.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.mercadolibre.com.ar"
+    ],
+    [
+     1.5,
+     "https://www.mercadolibre.com.ar/ answered 200 (1389 ms)"
+    ],
+    [
+     1.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     12.8,
+     "Read https://www.mercadolibre.com.ar/: 676 words, 277 links, screenshots saved"
+    ],
+    [
+     12.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     27.9,
+     "Checked 40 links: 1 problem(s)"
+    ],
+    [
+     27.9,
+     "robots.txt found, sitemap missing, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot"
+    ],
+    [
+     38.1,
+     "Speed: no real-visitor data; lab score 49/100"
+    ]
+   ],
+   "final_url": "https://www.mercadolibre.com.ar/",
+   "hops": 1,
+   "words": {
+    "raw_html": 980,
+    "in_browser": 676
+   },
+   "links": {
+    "checked": 40,
+    "problems": 1,
+    "counts": {
+     "ok": 39,
+     "server_error": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 49,
+    "reason": null
+   }
+  },
+  {
+   "name": "etsy",
+   "url": "https://www.etsy.com",
+   "expected_type": "ecommerce",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 11.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.etsy.com"
+    ],
+    [
+     11.9,
+     "https://www.etsy.com/ answered 403 (540 ms)"
+    ],
+    [
+     11.9,
+     "The site refused our visit (status 403). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 403). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://www.etsy.com/",
+     "status": 403,
+     "hops": [
+      {
+       "url": "https://www.etsy.com/",
+       "status": 403,
+       "elapsed_ms": 540
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ebay",
+   "url": "https://www.ebay.com",
+   "expected_type": "ecommerce",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 0.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.ebay.com"
+    ],
+    [
+     0.3,
+     "https://www.ebay.com/ answered 403 (204 ms)"
+    ],
+    [
+     0.3,
+     "The site refused our visit (status 403). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 403). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://www.ebay.com/",
+     "status": 403,
+     "hops": [
+      {
+       "url": "https://www.ebay.com/",
+       "status": 403,
+       "elapsed_ms": 204
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "zalando-de",
+   "url": "https://www.zalando.de",
+   "expected_type": "ecommerce",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 1.5,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.zalando.de"
+    ],
+    [
+     1.5,
+     "https://www.zalando.de/ answered 403 (1306 ms)"
+    ],
+    [
+     1.5,
+     "The site refused our visit (status 403). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 403). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://www.zalando.de/",
+     "status": 403,
+     "hops": [
+      {
+       "url": "https://www.zalando.de/",
+       "status": 403,
+       "elapsed_ms": 1306
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "amazon",
+   "url": "https://www.amazon.com",
+   "expected_type": "ecommerce",
+   "condition": "bot_challenge",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "incomplete",
+   "match": false,
+   "seconds": 56.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.amazon.com"
+    ],
+    [
+     0.2,
+     "https://www.amazon.com/ answered 202 (170 ms)"
+    ],
+    [
+     0.2,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     12.8,
+     "Read https://www.amazon.com/: 557 words, 167 links, screenshots saved"
+    ],
+    [
+     12.8,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     35.2,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     35.2,
+     "robots.txt found, sitemap missing, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot"
+    ],
+    [
+     56.7,
+     "Speed: no real-visitor data; lab score 50/100"
+    ]
+   ],
+   "final_url": "https://www.amazon.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 26,
+    "in_browser": 557
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 50,
+    "reason": null
+   }
+  },
+  {
+   "name": "rakuten-jp",
+   "url": "https://www.rakuten.co.jp",
+   "expected_type": "ecommerce",
+   "condition": "bot_challenge",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "incomplete",
+   "match": false,
+   "seconds": 113.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.rakuten.co.jp"
+    ],
+    [
+     10.4,
+     "https://www.rakuten.co.jp/ answered 200 (10187 ms)"
+    ],
+    [
+     10.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     36.2,
+     "Read https://www.rakuten.co.jp/: 372 words, 249 links, screenshots saved"
+    ],
+    [
+     36.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     109.5,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     109.5,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     113.1,
+     "Speed: no real-visitor data; lab score 10/100"
+    ]
+   ],
+   "final_url": "https://www.rakuten.co.jp/",
+   "hops": 1,
+   "words": {
+    "raw_html": 2,
+    "in_browser": 372
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 10,
+    "reason": null
+   }
+  },
+  {
+   "name": "info-cern",
+   "url": "https://info.cern.ch",
+   "expected_type": "general",
+   "condition": "no_robots_sitemap",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 16.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://info.cern.ch"
+    ],
+    [
+     0.8,
+     "https://info.cern.ch/ answered 200 (525 ms)"
+    ],
+    [
+     0.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     3.4,
+     "Read https://info.cern.ch/: 42 words, 4 links, screenshots saved"
+    ],
+    [
+     3.4,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     7.3,
+     "Checked 4 links: 1 problem(s)"
+    ],
+    [
+     7.3,
+     "robots.txt missing, sitemap missing"
+    ],
+    [
+     16.7,
+     "Speed: no real-visitor data; lab score 100/100"
+    ]
+   ],
+   "final_url": "https://info.cern.ch/",
+   "hops": 1,
+   "words": {
+    "raw_html": 43,
+    "in_browser": 42
+   },
+   "links": {
+    "checked": 4,
+    "problems": 1,
+    "counts": {
+     "ok": 3,
+     "broken": 1
+    }
+   },
+   "robots_found": false,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 100,
+    "reason": null
+   }
+  },
+  {
+   "name": "paul-graham",
+   "url": "https://paulgraham.com",
+   "expected_type": "general",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 28.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://paulgraham.com"
+    ],
+    [
+     2.5,
+     "https://paulgraham.com/ answered 200 (2284 ms)"
+    ],
+    [
+     2.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     12.9,
+     "Read https://paulgraham.com/: 35 words, 300 links, screenshots saved"
+    ],
+    [
+     12.9,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     24.2,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     24.2,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     28.7,
+     "Speed: no real-visitor data; lab score 89/100"
+    ]
+   ],
+   "final_url": "https://paulgraham.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1299,
+    "in_browser": 35
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 89,
+    "reason": null
+   }
+  },
+  {
+   "name": "dan-luu",
+   "url": "https://danluu.com",
+   "expected_type": "general",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 21.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://danluu.com"
+    ],
+    [
+     0.5,
+     "https://danluu.com/ answered 200 (474 ms)"
+    ],
+    [
+     0.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     6.3,
+     "Read https://danluu.com/: 1454 words, 212 links, screenshots saved"
+    ],
+    [
+     6.3,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     12.5,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     12.5,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     21.0,
+     "Speed: no real-visitor data; lab score 100/100"
+    ]
+   ],
+   "final_url": "https://danluu.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1454,
+    "in_browser": 1454
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 100,
+    "reason": null
+   }
+  },
+  {
+   "name": "simon-willison",
+   "url": "https://simonwillison.net",
+   "expected_type": "general",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:unreachable",
+   "match": false,
+   "seconds": 1.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://simonwillison.net"
+    ],
+    [
+     0.8,
+     "https://simonwillison.net/ answered 200 (612 ms)"
+    ],
+    [
+     0.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     1.7,
+     "The page couldn't be opened in a real browser."
+    ]
+   ],
+   "stop": {
+    "message": "The page couldn't be opened in a real browser.",
+    "evidence": {
+     "url": "https://simonwillison.net/"
+    }
+   }
+  },
+  {
+   "name": "hacker-news",
+   "url": "https://news.ycombinator.com",
+   "expected_type": "general",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 18.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://news.ycombinator.com"
+    ],
+    [
+     1.1,
+     "https://news.ycombinator.com/ answered 200 (1026 ms)"
+    ],
+    [
+     1.1,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     5.1,
+     "Read https://news.ycombinator.com/: 710 words, 229 links, screenshots saved"
+    ],
+    [
+     5.1,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     11.2,
+     "Checked 40 links: 36 problem(s)"
+    ],
+    [
+     11.2,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     18.7,
+     "Speed: no real-visitor data; lab score 100/100"
+    ]
+   ],
+   "final_url": "https://news.ycombinator.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 772,
+    "in_browser": 710
+   },
+   "links": {
+    "checked": 40,
+    "problems": 36,
+    "counts": {
+     "ok": 4,
+     "http_error": 36
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 100,
+    "reason": null
+   }
+  },
+  {
+   "name": "hn-login",
+   "url": "https://news.ycombinator.com/login",
+   "expected_type": "general",
+   "condition": "noindex",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 15.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://news.ycombinator.com/login"
+    ],
+    [
+     0.8,
+     "https://news.ycombinator.com/login answered 200 (771 ms)"
+    ],
+    [
+     0.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     3.4,
+     "Read https://news.ycombinator.com/login: 10 words, 1 links, screenshots saved"
+    ],
+    [
+     3.4,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     5.1,
+     "Checked 1 links: 1 problem(s)"
+    ],
+    [
+     5.1,
+     "robots.txt found, sitemap missing, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Applebot-Extended, page is set to noindex"
+    ],
+    [
+     15.9,
+     "Speed: no real-visitor data; lab score 100/100"
+    ]
+   ],
+   "final_url": "https://news.ycombinator.com/login",
+   "hops": 1,
+   "words": {
+    "raw_html": 10,
+    "in_browser": 10
+   },
+   "links": {
+    "checked": 1,
+    "problems": 1,
+    "counts": {
+     "http_error": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": true,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 100,
+    "reason": null
+   }
+  },
+  {
+   "name": "duckduckgo-search",
+   "url": "https://duckduckgo.com/?q=glass+box",
+   "expected_type": "general",
+   "condition": "noindex",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 21.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://duckduckgo.com/?q=glass+box"
+    ],
+    [
+     0.3,
+     "https://duckduckgo.com/?q=glass+box answered 200 (281 ms)"
+    ],
+    [
+     0.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     3.0,
+     "Read https://duckduckgo.com/static-pages/home-error/418.html?bno=84f2&is_tor=0&is_ar=0&is_netp=0: 82 words, 26 links, screenshots saved"
+    ],
+    [
+     3.0,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     15.3,
+     "Checked 24 links: 0 problem(s)"
+    ],
+    [
+     15.3,
+     "robots.txt found, sitemap found, page is set to noindex"
+    ],
+    [
+     21.0,
+     "Speed: no real-visitor data; lab score 41/100"
+    ]
+   ],
+   "final_url": "https://duckduckgo.com/?q=glass+box",
+   "hops": 1,
+   "words": {
+    "raw_html": 20,
+    "in_browser": 82
+   },
+   "links": {
+    "checked": 24,
+    "problems": 0,
+    "counts": {
+     "ok": 24
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": true,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 41,
+    "reason": null
+   }
+  },
+  {
+   "name": "bbc-http",
+   "url": "http://bbc.co.uk",
+   "expected_type": "general",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 119.5,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning http://bbc.co.uk"
+    ],
+    [
+     0.4,
+     "http://bbc.co.uk/ redirects to https://bbc.co.uk/ (301, 150 ms)"
+    ],
+    [
+     2.4,
+     "https://bbc.co.uk/ redirects to https://www.bbc.co.uk/ (301, 2005 ms)"
+    ],
+    [
+     39.8,
+     "https://www.bbc.co.uk/ answered 200 (37387 ms)"
+    ],
+    [
+     39.8,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     63.2,
+     "Read https://www.bbc.com/: 1877 words, 235 links, screenshots saved"
+    ],
+    [
+     63.2,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     119.4,
+     "Checked 40 links: 1 problem(s)"
+    ],
+    [
+     119.4,
+     "robots.txt found, sitemap found, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Applebot-Extended"
+    ],
+    [
+     119.4,
+     "Speed: no result we can stand behind (Lighthouse failed: Runtime error encountered: Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Details)"
+    ]
+   ],
+   "final_url": "https://www.bbc.co.uk/",
+   "hops": 3,
+   "words": {
+    "raw_html": 2132,
+    "in_browser": 1877
+   },
+   "links": {
+    "checked": 40,
+    "problems": 1,
+    "counts": {
+     "ok": 39,
+     "unreachable": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "unsure",
+    "source": null,
+    "lab_score": null,
+    "reason": "Lighthouse failed: Runtime error encountered: Lighthouse was unable to reliably load the page you requested. Make sure you are testing the correct URL and that the server is properly responding to all requests. (Details"
+   }
+  },
+  {
+   "name": "wikipedia-http",
+   "url": "http://wikipedia.org",
+   "expected_type": "general",
+   "condition": "redirect_chain",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 18.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning http://wikipedia.org"
+    ],
+    [
+     0.2,
+     "http://wikipedia.org/ redirects to https://wikipedia.org/ (301, 205 ms)"
+    ],
+    [
+     0.5,
+     "https://wikipedia.org/ redirects to https://www.wikipedia.org/ (301, 285 ms)"
+    ],
+    [
+     1.3,
+     "https://www.wikipedia.org/ answered 200 (643 ms)"
+    ],
+    [
+     1.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     4.6,
+     "Read https://www.wikipedia.org/: 271 words, 300 links, screenshots saved"
+    ],
+    [
+     4.6,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     10.2,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     10.2,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     18.7,
+     "Speed: no real-visitor data; lab score 96/100"
+    ]
+   ],
+   "final_url": "https://www.wikipedia.org/",
+   "hops": 3,
+   "words": {
+    "raw_html": 1319,
+    "in_browser": 271
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 96,
+    "reason": null
+   }
+  },
+  {
+   "name": "wikipedia-big-list",
+   "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
+   "expected_type": "general",
+   "condition": "huge_page",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 22.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population"
+    ],
+    [
+     0.9,
+     "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population answered 200 (930 ms)"
+    ],
+    [
+     0.9,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     5.7,
+     "Read https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population: 229 words, 300 links, screenshots saved"
+    ],
+    [
+     5.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     10.6,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     10.6,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     21.8,
+     "Speed: no real-visitor data; lab score 83/100"
+    ]
+   ],
+   "final_url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
+   "hops": 1,
+   "words": {
+    "raw_html": 10227,
+    "in_browser": 229
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 83,
+    "reason": null
+   }
+  },
+  {
+   "name": "whatwg-html-spec",
+   "url": "https://html.spec.whatwg.org/",
+   "expected_type": "general",
+   "condition": "huge_page",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:not_found",
+   "match": false,
+   "seconds": 5.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://html.spec.whatwg.org/"
+    ],
+    [
+     5.0,
+     "We couldn't find a website at html.spec.whatwg.org. Check the address and try again."
+    ]
+   ],
+   "stop": {
+    "message": "We couldn't find a website at html.spec.whatwg.org. Check the address and try again.",
+    "evidence": {
+     "hops": []
+    }
+   }
+  },
+  {
+   "name": "nasa",
+   "url": "https://www.nasa.gov",
+   "expected_type": "general",
+   "condition": "heavy_media",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 35.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.nasa.gov"
+    ],
+    [
+     0.6,
+     "https://www.nasa.gov/ answered 200 (554 ms)"
+    ],
+    [
+     0.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     14.1,
+     "Read https://www.nasa.gov/: 532 words, 284 links, screenshots saved"
+    ],
+    [
+     14.1,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     22.6,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     22.6,
+     "robots.txt found, sitemap found"
+    ],
+    [
+     35.3,
+     "Speed: no real-visitor data; lab score 57/100"
+    ]
+   ],
+   "final_url": "https://www.nasa.gov/",
+   "hops": 1,
+   "words": {
+    "raw_html": 1496,
+    "in_browser": 532
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": true,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 57,
+    "reason": null
+   }
+  },
+  {
+   "name": "awwwards",
+   "url": "https://www.awwwards.com",
+   "expected_type": "general",
+   "condition": "heavy_media",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 41.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.awwwards.com"
+    ],
+    [
+     2.5,
+     "https://www.awwwards.com/ answered 200 (2425 ms)"
+    ],
+    [
+     2.5,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     14.4,
+     "Read https://www.awwwards.com/: 411 words, 207 links, screenshots saved"
+    ],
+    [
+     14.4,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     22.7,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     22.7,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     41.9,
+     "Speed: no real-visitor data; lab score 20/100"
+    ]
+   ],
+   "final_url": "https://www.awwwards.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 716,
+    "in_browser": 411
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 20,
+     "blocked": 20
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 20,
+    "reason": null
+   }
+  },
+  {
+   "name": "unsplash",
+   "url": "https://unsplash.com",
+   "expected_type": "general",
+   "condition": "bot_blocked",
+   "expected_outcome": "stopped:blocked",
+   "outcome": "stopped:blocked",
+   "match": true,
+   "seconds": 28.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://unsplash.com"
+    ],
+    [
+     11.6,
+     "https://unsplash.com/ redirects to https://unsplash.com/.within.website?redir=%2F (307, 11458 ms)"
+    ],
+    [
+     28.8,
+     "https://unsplash.com/.within.website?redir=%2F answered 401 (783 ms)"
+    ],
+    [
+     28.8,
+     "The site refused our visit (status 401). It may need a login or block automated visitors."
+    ]
+   ],
+   "stop": {
+    "message": "The site refused our visit (status 401). It may need a login or block automated visitors.",
+    "evidence": {
+     "url": "https://unsplash.com/.within.website?redir=%2F",
+     "status": 401,
+     "hops": [
+      {
+       "url": "https://unsplash.com/",
+       "status": 307,
+       "elapsed_ms": 11458
+      },
+      {
+       "url": "https://unsplash.com/.within.website?redir=%2F",
+       "status": 401,
+       "elapsed_ms": 783
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "lemonde",
+   "url": "https://www.lemonde.fr",
+   "expected_type": "general",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:unreachable",
+   "match": false,
+   "seconds": 123.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.lemonde.fr"
+    ],
+    [
+     1.8,
+     "https://www.lemonde.fr/ redirects to https://www.lemonde.fr/en/ (307, 1729 ms)"
+    ],
+    [
+     92.4,
+     "https://www.lemonde.fr/en/ answered 200 (19523 ms)"
+    ],
+    [
+     92.4,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     123.2,
+     "The page didn't open in a real browser within 30 seconds."
+    ]
+   ],
+   "stop": {
+    "message": "The page didn't open in a real browser within 30 seconds.",
+    "evidence": {
+     "url": "https://www.lemonde.fr/en/"
+    }
+   }
+  },
+  {
+   "name": "spiegel",
+   "url": "https://www.spiegel.de",
+   "expected_type": "general",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "stopped:unreachable",
+   "match": false,
+   "seconds": 4.2,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.spiegel.de"
+    ],
+    [
+     3.3,
+     "https://www.spiegel.de/ answered 200 (3010 ms)"
+    ],
+    [
+     3.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     4.2,
+     "The page couldn't be opened in a real browser."
+    ]
+   ],
+   "stop": {
+    "message": "The page couldn't be opened in a real browser.",
+    "evidence": {
+     "url": "https://www.spiegel.de/"
+    }
+   }
+  },
+  {
+   "name": "elpais",
+   "url": "https://elpais.com",
+   "expected_type": "general",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 36.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://elpais.com"
+    ],
+    [
+     0.6,
+     "https://elpais.com/ answered 200 (517 ms)"
+    ],
+    [
+     0.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     12.5,
+     "Read https://elpais.com/: 4075 words, 300 links, screenshots saved"
+    ],
+    [
+     12.5,
+     "Blocked the page from connecting to 1 private or non-web address(es)"
+    ],
+    [
+     12.5,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     19.5,
+     "Checked 40 links: 0 problem(s)"
+    ],
+    [
+     19.5,
+     "robots.txt found, sitemap missing, AI crawlers blocked: ClaudeBot, PerplexityBot, CCBot"
+    ],
+    [
+     36.2,
+     "Speed: no real-visitor data; lab score 45/100"
+    ]
+   ],
+   "final_url": "https://elpais.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 4712,
+    "in_browser": 4075
+   },
+   "links": {
+    "checked": 40,
+    "problems": 0,
+    "counts": {
+     "ok": 40
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 45,
+    "reason": null
+   }
+  },
+  {
+   "name": "naver",
+   "url": "https://www.naver.com",
+   "expected_type": "general",
+   "condition": "non_english",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 41.0,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://www.naver.com"
+    ],
+    [
+     0.6,
+     "https://www.naver.com/ redirects to https://m.naver.com (302, 325 ms)"
+    ],
+    [
+     1.3,
+     "https://m.naver.com/ answered 200 (698 ms)"
+    ],
+    [
+     1.3,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     13.7,
+     "Read https://m.naver.com/: 1676 words, 300 links, screenshots saved"
+    ],
+    [
+     13.7,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     23.0,
+     "Checked 40 links: 1 problem(s)"
+    ],
+    [
+     23.0,
+     "robots.txt found, sitemap missing, AI crawlers blocked: GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Applebot-Extended"
+    ],
+    [
+     41.0,
+     "Speed: no real-visitor data; lab score 36/100"
+    ]
+   ],
+   "final_url": "https://m.naver.com/",
+   "hops": 2,
+   "words": {
+    "raw_html": 74,
+    "in_browser": 1676
+   },
+   "links": {
+    "checked": 40,
+    "problems": 1,
+    "counts": {
+     "ok": 39,
+     "domain_not_found": 1
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 36,
+    "reason": null
+   }
+  },
+  {
+   "name": "badssl-ok",
+   "url": "https://badssl.com",
+   "expected_type": "general",
+   "condition": "healthy",
+   "expected_outcome": "incomplete",
+   "outcome": "incomplete",
+   "match": true,
+   "seconds": 41.4,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://badssl.com"
+    ],
+    [
+     1.6,
+     "https://badssl.com/ answered 200 (1560 ms)"
+    ],
+    [
+     1.6,
+     "Opening the page in a real browser, on a phone-sized screen"
+    ],
+    [
+     10.3,
+     "Read https://badssl.com/: 118 words, 77 links, screenshots saved"
+    ],
+    [
+     10.3,
+     "Checking links, technical SEO and speed"
+    ],
+    [
+     41.4,
+     "Checked 40 links: 19 problem(s)"
+    ],
+    [
+     41.4,
+     "robots.txt found, sitemap missing"
+    ],
+    [
+     41.4,
+     "Speed: no real-visitor data; lab score 95/100"
+    ]
+   ],
+   "final_url": "https://badssl.com/",
+   "hops": 1,
+   "words": {
+    "raw_html": 134,
+    "in_browser": 118
+   },
+   "links": {
+    "checked": 40,
+    "problems": 19,
+    "counts": {
+     "ok": 21,
+     "tls_error": 16,
+     "unreachable": 1,
+     "http_error": 2
+    }
+   },
+   "robots_found": true,
+   "sitemap_found": false,
+   "noindex": false,
+   "speed": {
+    "status": "checked",
+    "source": "lighthouse",
+    "lab_score": 95,
+    "reason": null
+   }
+  },
+  {
+   "name": "tls-expired",
+   "url": "https://expired.badssl.com",
+   "expected_type": "general",
+   "condition": "bad_tls",
+   "expected_outcome": "stopped:tls_error",
+   "outcome": "stopped:tls_error",
+   "match": true,
+   "seconds": 1.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://expired.badssl.com"
+    ],
+    [
+     1.8,
+     "The site's security certificate is not valid, so browsers show visitors a security warning."
+    ]
+   ],
+   "stop": {
+    "message": "The site's security certificate is not valid, so browsers show visitors a security warning.",
+    "evidence": {
+     "url": "https://expired.badssl.com/",
+     "detail": "certificate has expired",
+     "hops": []
+    }
+   }
+  },
+  {
+   "name": "tls-self-signed",
+   "url": "https://self-signed.badssl.com",
+   "expected_type": "general",
+   "condition": "bad_tls",
+   "expected_outcome": "stopped:tls_error",
+   "outcome": "stopped:tls_error",
+   "match": true,
+   "seconds": 0.8,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://self-signed.badssl.com"
+    ],
+    [
+     0.8,
+     "The site's security certificate is not valid, so browsers show visitors a security warning."
+    ]
+   ],
+   "stop": {
+    "message": "The site's security certificate is not valid, so browsers show visitors a security warning.",
+    "evidence": {
+     "url": "https://self-signed.badssl.com/",
+     "detail": "self-signed certificate",
+     "hops": []
+    }
+   }
+  },
+  {
+   "name": "tls-wrong-host",
+   "url": "https://wrong.host.badssl.com",
+   "expected_type": "general",
+   "condition": "bad_tls",
+   "expected_outcome": "stopped:tls_error",
+   "outcome": "stopped:tls_error",
+   "match": true,
+   "seconds": 0.7,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://wrong.host.badssl.com"
+    ],
+    [
+     0.7,
+     "The site's security certificate is not valid, so browsers show visitors a security warning."
+    ]
+   ],
+   "stop": {
+    "message": "The site's security certificate is not valid, so browsers show visitors a security warning.",
+    "evidence": {
+     "url": "https://wrong.host.badssl.com/",
+     "detail": "Hostname mismatch, certificate is not valid for 'wrong.host.badssl.com'.",
+     "hops": []
+    }
+   }
+  },
+  {
+   "name": "tls-untrusted-root",
+   "url": "https://untrusted-root.badssl.com",
+   "expected_type": "general",
+   "condition": "bad_tls",
+   "expected_outcome": "stopped:tls_error",
+   "outcome": "stopped:tls_error",
+   "match": true,
+   "seconds": 4.1,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://untrusted-root.badssl.com"
+    ],
+    [
+     4.1,
+     "The site's security certificate is not valid, so browsers show visitors a security warning."
+    ]
+   ],
+   "stop": {
+    "message": "The site's security certificate is not valid, so browsers show visitors a security warning.",
+    "evidence": {
+     "url": "https://untrusted-root.badssl.com/",
+     "detail": "self-signed certificate in certificate chain",
+     "hops": []
+    }
+   }
+  },
+  {
+   "name": "redirect-loop",
+   "url": "http://httpbin.org/redirect/6",
+   "expected_type": "general",
+   "condition": "redirect_loop",
+   "expected_outcome": "stopped:too_many_redirects",
+   "outcome": "stopped:too_many_redirects",
+   "match": true,
+   "seconds": 3.6,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning http://httpbin.org/redirect/6"
+    ],
+    [
+     0.6,
+     "http://httpbin.org/redirect/6 redirects to http://httpbin.org/relative-redirect/5 (302, 589 ms)"
+    ],
+    [
+     1.2,
+     "http://httpbin.org/relative-redirect/5 redirects to http://httpbin.org/relative-redirect/4 (302, 551 ms)"
+    ],
+    [
+     1.8,
+     "http://httpbin.org/relative-redirect/4 redirects to http://httpbin.org/relative-redirect/3 (302, 578 ms)"
+    ],
+    [
+     2.4,
+     "http://httpbin.org/relative-redirect/3 redirects to http://httpbin.org/relative-redirect/2 (302, 602 ms)"
+    ],
+    [
+     3.0,
+     "http://httpbin.org/relative-redirect/2 redirects to http://httpbin.org/relative-redirect/1 (302, 597 ms)"
+    ],
+    [
+     3.6,
+     "http://httpbin.org/relative-redirect/1 redirects to http://httpbin.org/get (302, 573 ms)"
+    ],
+    [
+     3.6,
+     "The site redirects more than 5 times in a row, so visitors may never reach a page."
+    ]
+   ],
+   "stop": {
+    "message": "The site redirects more than 5 times in a row, so visitors may never reach a page.",
+    "evidence": {
+     "hops": [
+      {
+       "url": "http://httpbin.org/redirect/6",
+       "status": 302,
+       "elapsed_ms": 589
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/5",
+       "status": 302,
+       "elapsed_ms": 551
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/4",
+       "status": 302,
+       "elapsed_ms": 578
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/3",
+       "status": 302,
+       "elapsed_ms": 602
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/2",
+       "status": 302,
+       "elapsed_ms": 597
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/1",
+       "status": 302,
+       "elapsed_ms": 573
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "redirect-to-json",
+   "url": "http://httpbin.org/redirect/3",
+   "expected_type": "general",
+   "condition": "redirect_chain",
+   "expected_outcome": "stopped:not_html",
+   "outcome": "stopped:not_html",
+   "match": true,
+   "seconds": 2.4,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning http://httpbin.org/redirect/3"
+    ],
+    [
+     0.6,
+     "http://httpbin.org/redirect/3 redirects to http://httpbin.org/relative-redirect/2 (302, 575 ms)"
+    ],
+    [
+     1.2,
+     "http://httpbin.org/relative-redirect/2 redirects to http://httpbin.org/relative-redirect/1 (302, 571 ms)"
+    ],
+    [
+     1.8,
+     "http://httpbin.org/relative-redirect/1 redirects to http://httpbin.org/get (302, 610 ms)"
+    ],
+    [
+     2.4,
+     "http://httpbin.org/get answered 200 (602 ms)"
+    ],
+    [
+     2.4,
+     "This address returns a application/json file, not a web page."
+    ]
+   ],
+   "stop": {
+    "message": "This address returns a application/json file, not a web page.",
+    "evidence": {
+     "url": "http://httpbin.org/get",
+     "status": 200,
+     "content_type": "application/json",
+     "hops": [
+      {
+       "url": "http://httpbin.org/redirect/3",
+       "status": 302,
+       "elapsed_ms": 575
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/2",
+       "status": 302,
+       "elapsed_ms": 571
+      },
+      {
+       "url": "http://httpbin.org/relative-redirect/1",
+       "status": 302,
+       "elapsed_ms": 610
+      },
+      {
+       "url": "http://httpbin.org/get",
+       "status": 200,
+       "elapsed_ms": 602
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "slow-10s",
+   "url": "https://httpbin.org/delay/10",
+   "expected_type": "general",
+   "condition": "very_slow",
+   "expected_outcome": "stopped:not_html",
+   "outcome": "stopped:not_html",
+   "match": true,
+   "seconds": 10.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://httpbin.org/delay/10"
+    ],
+    [
+     10.9,
+     "https://httpbin.org/delay/10 answered 200 (10852 ms)"
+    ],
+    [
+     10.9,
+     "This address returns a application/json file, not a web page."
+    ]
+   ],
+   "stop": {
+    "message": "This address returns a application/json file, not a web page.",
+    "evidence": {
+     "url": "https://httpbin.org/delay/10",
+     "status": 200,
+     "content_type": "application/json",
+     "hops": [
+      {
+       "url": "https://httpbin.org/delay/10",
+       "status": 200,
+       "elapsed_ms": 10852
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "status-404",
+   "url": "https://httpbin.org/status/404",
+   "expected_type": "general",
+   "condition": "404_homepage",
+   "expected_outcome": "stopped:page_not_found",
+   "outcome": "stopped:page_not_found",
+   "match": true,
+   "seconds": 0.9,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://httpbin.org/status/404"
+    ],
+    [
+     0.9,
+     "https://httpbin.org/status/404 answered 404 (888 ms)"
+    ],
+    [
+     0.9,
+     "This page doesn't exist (status 404)."
+    ]
+   ],
+   "stop": {
+    "message": "This page doesn't exist (status 404).",
+    "evidence": {
+     "url": "https://httpbin.org/status/404",
+     "status": 404,
+     "hops": [
+      {
+       "url": "https://httpbin.org/status/404",
+       "status": 404,
+       "elapsed_ms": 888
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "github-pages-404",
+   "url": "https://glassbox-nonexistent-zz9.github.io",
+   "expected_type": "general",
+   "condition": "404_homepage",
+   "expected_outcome": "stopped:page_not_found",
+   "outcome": "stopped:page_not_found",
+   "match": true,
+   "seconds": 0.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://glassbox-nonexistent-zz9.github.io"
+    ],
+    [
+     0.3,
+     "https://glassbox-nonexistent-zz9.github.io/ answered 404 (252 ms)"
+    ],
+    [
+     0.3,
+     "This page doesn't exist (status 404)."
+    ]
+   ],
+   "stop": {
+    "message": "This page doesn't exist (status 404).",
+    "evidence": {
+     "url": "https://glassbox-nonexistent-zz9.github.io/",
+     "status": 404,
+     "hops": [
+      {
+       "url": "https://glassbox-nonexistent-zz9.github.io/",
+       "status": 404,
+       "elapsed_ms": 252
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "dead-domain",
+   "url": "https://this-domain-does-not-exist-glassbox-zz9.com",
+   "expected_type": "general",
+   "condition": "dead_domain",
+   "expected_outcome": "stopped:not_found",
+   "outcome": "stopped:not_found",
+   "match": true,
+   "seconds": 0.3,
+   "error": null,
+   "events": [
+    [
+     0.0,
+     "corpus: scanning https://this-domain-does-not-exist-glassbox-zz9.com"
+    ],
+    [
+     0.3,
+     "We couldn't find a website at this-domain-does-not-exist-glassbox-zz9.com. Check the address and try again."
+    ]
+   ],
+   "stop": {
+    "message": "We couldn't find a website at this-domain-does-not-exist-glassbox-zz9.com. Check the address and try again.",
+    "evidence": {
+     "hops": []
+    }
+   }
+  }
+ ]
+}
