@@ -68,6 +68,20 @@ def test_unknown_job_is_404():
         assert client.get("/api/scans/nope/events").status_code == 404
 
 
+def test_cors_allows_listed_origins_and_preview_pattern(monkeypatch):
+    monkeypatch.setenv("FRONTEND_ORIGIN", "https://glass-box.vercel.app, https://glassbox.dev")
+    monkeypatch.setenv("FRONTEND_ORIGIN_REGEX", r"https://glass-box-[a-z0-9]+-team\.vercel\.app")
+    with make_client() as client:
+        def allowed(origin: str) -> str | None:
+            return client.get("/api/health", headers={"Origin": origin}).headers.get("access-control-allow-origin")
+
+        assert allowed("https://glass-box.vercel.app") == "https://glass-box.vercel.app"
+        assert allowed("https://glassbox.dev") == "https://glassbox.dev"
+        assert allowed("https://glass-box-a1b2c3-team.vercel.app") == "https://glass-box-a1b2c3-team.vercel.app"
+        assert allowed("https://glass-box-a1b2c3-team.vercel.app.evil.com") is None
+        assert allowed("https://evil.com") is None
+
+
 @pytest.mark.parametrize("body", [{"url": ""}, {"url": "example.com", "mode": "turbo"}, {"mode": "quick"}])
 def test_invalid_requests_are_rejected(body):
     with make_client() as client:
