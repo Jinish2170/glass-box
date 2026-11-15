@@ -36,7 +36,7 @@ async def check_seo(
 
     facts = home["facts"]
     headings = facts["headings"]
-    meta_robots = (facts.get("meta_robots") or "").lower()
+    meta_robots = (facts["meta_robots"] or "").lower()
     header_robots = page.headers.get("x-robots-tag", "").lower()
     return {
         "robots_txt": {
@@ -50,10 +50,10 @@ async def check_seo(
         "sitemap": sitemap,
         "indexing": {
             "noindex": "noindex" in meta_robots or "noindex" in header_robots,
-            "meta_robots": facts.get("meta_robots"),
+            "meta_robots": facts["meta_robots"],
             "x_robots_tag": page.headers.get("x-robots-tag"),
-            "canonical": facts.get("canonical"),
-            "canonical_points_elsewhere": bool(facts.get("canonical"))
+            "canonical": facts["canonical"],
+            "canonical_points_elsewhere": bool(facts["canonical"])
             and facts["canonical"].rstrip("/") != home["url"].rstrip("/"),
         },
         "page": {

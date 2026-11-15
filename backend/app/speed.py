@@ -86,10 +86,16 @@ async def check_with_lighthouse(
         )
         try:
             process = await asyncio.create_subprocess_exec(
-                str(LIGHTHOUSE), url, f"--port={port}", "--output=json", "--only-categories=performance",
-                "--quiet", f"--max-wait-for-load={LIGHTHOUSE_MAX_LOAD_MS}",
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-            )  # fmt: skip
+                str(LIGHTHOUSE),
+                url,
+                f"--port={port}",
+                "--output=json",
+                "--only-categories=performance",
+                "--quiet",
+                f"--max-wait-for-load={LIGHTHOUSE_MAX_LOAD_MS}",
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
             try:
                 async with asyncio.timeout(LIGHTHOUSE_TIMEOUT_SECONDS):
                     out, err = await process.communicate()
@@ -109,8 +115,13 @@ async def check_with_lighthouse(
     warnings = report.get("runWarnings") or []
     if any(INCOMPLETE_WARNING in warning for warning in warnings):
         # Lighthouse says its own numbers may be wrong: keep them for debugging, claim nothing.
-        return {"status": "unsure", "reason": "The page never finished loading during the test", "source": "lighthouse",
-                "verify_link": verify, **summary}  # fmt: skip
+        return {
+            "status": "unsure",
+            "source": "lighthouse",
+            "reason": "The page never finished loading during the test",
+            "verify_link": verify,
+            **summary,
+        }
     return {
         "status": "checked",
         "source": "lighthouse",
@@ -136,7 +147,8 @@ async def check_with_pagespeed(url: str, api_key: str) -> dict[str, Any]:
                 status, data = await _get_json(pool, f"{PSI_ENDPOINT}?{query}")
             except (httpcore2.TimeoutException, httpcore2.NetworkError, json.JSONDecodeError):
                 status, data = 0, {}
-            if status == 200 or (status and status < 500 and status != 429) or attempt == 2:
+            temporary = status == 0 or status == 429 or status >= 500  # no answer, rate limit, server error
+            if not temporary or attempt == 2:
                 break
             await asyncio.sleep(RETRY_DELAY_SECONDS)
     if status != 200:
