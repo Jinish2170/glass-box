@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Python backend has its own tooling; its .venv and node_modules hold third-party JS.
+    "backend/**",
   ]),
 ]);
 

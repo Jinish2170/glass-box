@@ -309,13 +309,10 @@ Progress (2026-11-15) — step 3, part 2: static checks
 
 ---
 
-## 15. Existing frontend — known issues
+## 15. Frontend
 
-- Scripted "terminal" log messages, not real progress → replace with live job progress.
-- On error, shows "System Fallback Initiated" and never recovers.
-- `animate-scan` class is not defined.
-- Log timestamps recomputed on every render.
-- Page title still "Create Next App".
-- "Deploy Fix Agents" button has no handler.
-- Dockerfile runs dev mode.
-- Lint: unused `error` variable, `<img>` instead of `next/image`.
+Wired to the real API (2026-11-15). The home page posts the scan and opens `/report/{job_id}`, which is both the live progress view and the report, so a refresh or a shared link always lands in the right state. Progress streams over SSE; a dropped stream reconnects with `Last-Event-ID`, and a lost scan (server restarted) shows a clear message. The report shows final URL and redirects, both screenshots, key facts, links, technical SEO and speed (lab and real-visitor data labeled separately, with a PageSpeed verify link). Score and findings show "coming soon" until those steps exist. Backend address: `NEXT_PUBLIC_API_URL` (build time); the backend allows the origin in `FRONTEND_ORIGIN`.
+
+UI harness: `cd backend && uv run python ../scripts/ui_harness.py` starts both servers (ports 8813/3113 by default), runs every tier, an expired-certificate site, a mid-scan refresh, an unknown report, a backend crash mid-scan, and phone width, and saves screenshots to `/tmp/glassbox-ui`. `--extra-sites` adds more sites.
+
+Old known issues, all fixed: scripted fake log, unrecoverable error state, undefined `animate-scan`, timestamps recomputed per render, "Create Next App" title, dead "Deploy Fix Agents" button, Dockerfile in dev mode, the two lint warnings. ESLint and `tsc` now skip `backend/` (its `.venv` holds Playwright's bundled JS). The Dockerfile builds for production and `.dockerignore` keeps `backend/` (and its `.env`) out of the image.
