@@ -1,0 +1,8 @@
+{
+  "name": "glass-box-lighthouse",
+  "private": true,
+  "description": "Google Lighthouse, run by app/speed.py against our own gated browser",
+  "dependencies": {
+    "lighthouse": "13.6.0"
+  }
+}

@@ -28,23 +28,22 @@ async def run_scan(
     try:
         # Steps 0 + 1: safety gate on every hop, then reachability.
         page = await fetch_page(job.url, job.emit, resolve, backend)
-        # Step 2: Google's speed test takes 10-60 s, so it runs while the browser works.
+        # The page in a real browser: what a visitor sees, with screenshots as proof. It runs alone, so a busy
+        # machine can't slow down what we measure.
+        await job.emit("Opening the page in a real browser, on a phone-sized screen")
+        async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
+            home = await browser.open_page(page.final_url, "home")
+            network = browser.network()
+        await _report_visit(job, home, network)
+
+        # Step 2: static checks, side by side. The speed test is the slow one (30-90 s).
+        await job.emit("Checking links, technical SEO and speed")
         speed_task = asyncio.create_task(speed_check(page.final_url))
         try:
-            # The page in a real browser: what a visitor sees, with screenshots as proof.
-            await job.emit("Opening the page in a real browser, on a phone-sized screen")
-            async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
-                home = await browser.open_page(page.final_url, "home")
-                network = browser.network()
-            await _report_visit(job, home, network)
-
-            await job.emit("Checking links and technical SEO")
             links, seo = await asyncio.gather(
                 check_links(home["facts"]["links"], resolve, backend), check_seo(page, home, resolve, backend)
             )
             await _report_checks(job, links, seo)
-            if not speed_task.done():
-                await job.emit("Waiting for Google PageSpeed Insights")
             speed = await speed_task
             await _report_speed(job, speed)
         finally:
@@ -96,13 +95,13 @@ async def _report_checks(job: Job, links: dict[str, Any], seo: dict[str, Any]) -
 
 async def _report_speed(job: Job, speed: dict[str, Any]) -> None:
     if speed["status"] != "checked":
-        await job.emit(f"Speed not checked: {speed['reason']}")
+        await job.emit(f"Speed: no result we can stand behind ({speed['reason']})")
         return
     field = speed["field"]
     lcp = field["metrics"].get("lcp_ms")
     real_users = (
         f"real visitors ({field['scope']}): main content shown by {lcp['p75'] / 1000:.1f}s for 75% of loads"
         if field["scope"] and lcp
-        else "Google has no real-visitor data for this site"
+        else "no real-visitor data" + (" (Google has none for this site)" if speed["source"] != "lighthouse" else "")
     )
     await job.emit(f"Speed: {real_users}; lab score {speed['lab']['performance_score']}/100")

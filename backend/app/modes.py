@@ -16,7 +16,7 @@ class ModeLimits:
 
 # Starting guesses (DESIGN.md section 3) - tune after measuring real scans.
 MODE_LIMITS: dict[ScanMode, ModeLimits] = {
-    ScanMode.QUICK: ModeLimits(max_pages=1, max_seconds=120),
+    ScanMode.QUICK: ModeLimits(max_pages=1, max_seconds=180),
     ScanMode.STANDARD: ModeLimits(max_pages=5, max_seconds=300),
     ScanMode.DEEP: ModeLimits(max_pages=15, max_seconds=600),
 }

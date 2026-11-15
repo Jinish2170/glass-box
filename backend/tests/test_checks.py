@@ -71,7 +71,11 @@ def backend_factory():
             assert host == PUBLIC_IP, f"connection to an unapproved address: {host}"
             return await super().connect_tcp("127.0.0.1", port, timeout=timeout)
 
-    yield lambda: PinnedBackend(LocalSite())
+    def make() -> PinnedBackend:
+        return PinnedBackend(LocalSite())
+
+    make.port = port
+    yield make
     server.shutdown()
 
 
@@ -219,7 +223,22 @@ def test_speed_falls_back_to_site_data_or_reports_none():
     assert summarize(no_data)["field"] == {"scope": None, "overall": None, "metrics": {}}
 
 
-def test_speed_without_api_key_is_not_checked():
-    result = asyncio.run(check_speed("https://example.com/", api_key=""))
-    assert result["status"] == "not_checked"
-    assert result["verify_link"] == "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fexample.com%2F&form_factor=mobile"
+def test_without_api_key_lighthouse_runs_on_our_gated_browser(backend_factory):
+    # Real Lighthouse + Chromium. The site is reached only through the gate (DNS table + local connector).
+    asked: list[tuple[str, int]] = []
+    server_port = backend_factory.port
+
+    async def connect(address: str, port: int):
+        asked.append((address, port))
+        if (address, port) != (PUBLIC_IP, 80):
+            raise ConnectionRefusedError(address)
+        return await asyncio.open_connection("127.0.0.1", server_port)
+
+    result = asyncio.run(check_speed("http://site.example/ok", api_key="", resolve=resolve, connect=connect))
+    assert result["status"] == "checked", result
+    assert result["source"] == "lighthouse"
+    assert 0 <= result["lab"]["performance_score"] <= 100
+    assert "lcp_ms" in result["lab"]["metrics"]
+    assert result["field"]["scope"] is None  # no real-visitor data without Google's API
+    assert result["verify_link"] == "https://pagespeed.web.dev/analysis?url=http%3A%2F%2Fsite.example%2Fok&form_factor=mobile"
+    assert set(asked) == {(PUBLIC_IP, 80)}
