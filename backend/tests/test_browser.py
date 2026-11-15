@@ -17,6 +17,7 @@ from playwright.async_api import async_playwright
 from app.browser import BrowserSession
 from app.errors import ScanStopped
 from app.fetch import PinnedBackend
+from app.llm import Reply, ToolCall, Usage
 from app.main import create_app
 from app.pipeline import run_scan
 
@@ -240,12 +241,20 @@ def test_scan_saves_screenshots_and_serves_them(site_port):
     async def no_speed_check(url: str) -> dict:
         return {"status": "not_checked", "reason": "test"}
 
+    async def model(messages, tools):
+        assert '<page_content url="http://site.example/">' in messages[1]["content"]
+        finding = '{"area": "Clarity", "title": "The title names the business", "evidence_ref": "home.facts.title", ' \
+            '"impact": "Visitors know where they are.", "fix": "Keep it"}'  # fmt: skip
+        calls = (ToolCall("1", "record_finding", finding), ToolCall("2", "finish", "{}"))
+        return Reply("fake", None, calls, Usage(100, 20), None)
+
     pipeline = functools.partial(
         run_scan,
         resolve=resolve,
         backend=PinnedBackend(LocalSiteBackend(site_port)),
         connect=network.connect,
         speed_check=no_speed_check,
+        model=model,
     )
     with TestClient(create_app(pipeline=pipeline)) as client:
         job_id = client.post("/api/scans", json={"url": "http://site.example/"}).json()["job_id"]
@@ -261,6 +270,9 @@ def test_scan_saves_screenshots_and_serves_them(site_port):
         assert result["seo"]["robots_txt"]["found"] is False
         assert result["seo"]["page"]["h1_count"] == 1
         assert result["speed"] == {"status": "not_checked", "reason": "test"}
+        assert result["findings"][0]["evidence"] == {"ref": "home.facts.title", "value": "Rosa's Kitchen"}
+        assert result["agent"]["stop_reason"] == "finished"
+        assert result["agent"]["tokens"]["total"] == 120
         image = client.get(f"/api/scans/{job_id}/files/home-top.jpg")
         assert image.status_code == 200
         assert image.headers["content-type"] == "image/jpeg"
