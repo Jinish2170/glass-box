@@ -1,0 +1,152 @@
+"""One adapter for every model call (DESIGN.md sections 10 and 12), so the model can be swapped or fall back.
+
+Token Harbor speaks the OpenAI chat-completions format. Short outages and rate limits (timeouts, dropped connections,
+429, 5xx) are retried with backoff and jitter, then the same request goes to the fallback model. Anything else, such
+as a bad key or a malformed request, fails at once: retrying or switching models would not fix it.
+"""
+
+import asyncio
+import json
+import os
+import random
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Any
+
+import httpcore2
+
+MAIN_MODEL = "deepseek-v4.1-flash:free"
+FALLBACK_MODEL = "mimo-v2.5:free"  # works, but 20-60 s per call
+MAX_OUTPUT_TOKENS = 4_000
+RETRY_DELAYS = (1.0, 3.0)  # seconds before the 2nd and 3rd attempt on each model (plus random jitter)
+CALL_TIMEOUT_SECONDS = {MAIN_MODEL: 90.0, FALLBACK_MODEL: 150.0}  # whole request, start to last byte
+HTTP_TIMEOUTS = {"connect": 10.0, "read": 150.0, "write": 10.0, "pool": 10.0}
+ALLOWANCE_HEADERS = {"x-th-free-used-pct": "used_pct", "x-th-free-resets": "resets"}  # DeepSeek routes only
+
+# (url, json body, headers) -> (status, lowercase headers, body). The seam tests replace with a scripted server.
+Post = Callable[[str, dict[str, Any], dict[str, str]], Awaitable[tuple[int, dict[str, str], bytes]]]
+
+
+class LlmError(Exception):
+    """No model answered. The message is safe to show: it never holds the API key."""
+
+
+class _Transient(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: str  # JSON text exactly as the model wrote it; parsed (and checked) by whoever runs the tool
+
+
+@dataclass(frozen=True)
+class Usage:
+    prompt_tokens: int
+    completion_tokens: int
+
+    @property
+    def total(self) -> int:
+        return self.prompt_tokens + self.completion_tokens
+
+
+@dataclass(frozen=True)
+class Reply:
+    model: str
+    content: str | None
+    tool_calls: tuple[ToolCall, ...]
+    usage: Usage
+    # Share of the account-wide free weekly allowance used before this call, and when it resets. None on MiMo.
+    allowance: dict[str, str] | None
+
+    def as_message(self) -> dict[str, Any]:
+        """The assistant turn, ready to append to the conversation."""
+        message: dict[str, Any] = {"role": "assistant", "content": self.content}
+        if self.tool_calls:
+            message["tool_calls"] = [
+                {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": c.arguments}}
+                for c in self.tool_calls
+            ]
+        return message
+
+
+Model = Callable[[list[dict[str, Any]], list[dict[str, Any]] | None], Awaitable[Reply]]
+
+
+async def call(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None = None,
+    *,
+    max_tokens: int = MAX_OUTPUT_TOKENS,
+    post: Post | None = None,
+) -> Reply:
+    base_url, api_key = os.getenv("TOKEN_HARBOR_BASE_URL"), os.getenv("TOKEN_HARBOR_API_KEY")
+    if not base_url or not api_key:
+        raise LlmError("The AI model is not configured (TOKEN_HARBOR_BASE_URL / TOKEN_HARBOR_API_KEY)")
+    url = f"{base_url.rstrip('/')}/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    post = post or _post
+    problem = ""
+    for model in (MAIN_MODEL, FALLBACK_MODEL):
+        body: dict[str, Any] = {"model": model, "messages": messages, "max_tokens": max_tokens}
+        if tools:
+            body["tools"] = tools
+        for delay in (0.0, *RETRY_DELAYS):
+            if delay:
+                await asyncio.sleep(delay + random.uniform(0, delay / 2))
+            try:
+                async with asyncio.timeout(CALL_TIMEOUT_SECONDS[model]):
+                    status, response_headers, raw = await post(url, body, headers)
+                return _parse(model, status, response_headers, raw)
+            except (TimeoutError, httpcore2.TimeoutException, httpcore2.NetworkError):
+                problem = f"{model}: no answer in time"
+            except _Transient as exc:
+                problem = f"{model}: {exc}"
+    raise LlmError(f"No AI model answered after retries ({problem})")
+
+
+def _parse(model: str, status: int, headers: dict[str, str], raw: bytes) -> Reply:
+    if status == 429 or status >= 500:
+        raise _Transient(f"HTTP {status}")
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise _Transient(f"HTTP {status} with an unreadable body") from None
+    if status != 200:
+        message = data.get("error", {}).get("message", "") if isinstance(data, dict) else ""
+        raise LlmError(f"The AI model refused the request (HTTP {status}): {str(message)[:200]}")
+    try:
+        message = data["choices"][0]["message"]
+        calls = tuple(
+            ToolCall(c["id"], c["function"]["name"], c["function"].get("arguments") or "{}")
+            for c in message.get("tool_calls") or []
+        )
+        usage = data.get("usage") or {}
+        allowance = {ours: headers[name] for name, ours in ALLOWANCE_HEADERS.items() if name in headers}
+        return Reply(
+            model=model,
+            content=message.get("content"),
+            tool_calls=calls,
+            usage=Usage(int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))),
+            allowance=allowance or None,
+        )
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise _Transient("a reply in an unexpected shape") from None
+
+
+async def _post(url: str, body: dict[str, Any], headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:
+    async with httpcore2.AsyncConnectionPool() as pool:
+        response = await pool.request(
+            "POST",
+            url,
+            headers=[(name.encode(), value.encode()) for name, value in headers.items()],
+            content=json.dumps(body).encode(),
+            extensions={"timeout": HTTP_TIMEOUTS},
+        )
+    return (
+        response.status,
+        {name.decode("latin-1").lower(): value.decode("latin-1") for name, value in response.headers},
+        response.content,
+    )
