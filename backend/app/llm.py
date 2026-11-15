@@ -100,8 +100,12 @@ async def call(
                 async with asyncio.timeout(CALL_TIMEOUT_SECONDS[model]):
                     status, response_headers, raw = await post(url, body, headers)
                 return _parse(model, status, response_headers, raw)
-            except (TimeoutError, httpcore2.TimeoutException, httpcore2.NetworkError):
+            except (TimeoutError, httpcore2.TimeoutException):
                 problem = f"{model}: no answer in time"
+            except (httpcore2.NetworkError, httpcore2.RemoteProtocolError) as exc:
+                problem = f"{model}: connection failed ({type(exc).__name__})"
+            except (httpcore2.LocalProtocolError, httpcore2.UnsupportedProtocol) as exc:
+                raise LlmError(f"The request to the AI model could not be sent ({type(exc).__name__})") from None
             except _Transient as exc:
                 problem = f"{model}: {exc}"
     raise LlmError(f"No AI model answered after retries ({problem})")
@@ -110,14 +114,11 @@ async def call(
 def _parse(model: str, status: int, headers: dict[str, str], raw: bytes) -> Reply:
     if status == 429 or status >= 500:
         raise _Transient(f"HTTP {status}")
+    if status != 200:
+        reason = _error_message(raw)[:200]
+        raise LlmError(f"The AI model refused the request (HTTP {status})" + (f": {reason}" if reason else ""))
     try:
         data = json.loads(raw)
-    except (json.JSONDecodeError, UnicodeDecodeError):
-        raise _Transient(f"HTTP {status} with an unreadable body") from None
-    if status != 200:
-        message = data.get("error", {}).get("message", "") if isinstance(data, dict) else ""
-        raise LlmError(f"The AI model refused the request (HTTP {status}): {str(message)[:200]}")
-    try:
         message = data["choices"][0]["message"]
         calls = tuple(
             ToolCall(c["id"], c["function"]["name"], c["function"].get("arguments") or "{}")
@@ -132,8 +133,17 @@ def _parse(model: str, status: int, headers: dict[str, str], raw: bytes) -> Repl
             usage=Usage(int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))),
             allowance=allowance or None,
         )
-    except (KeyError, IndexError, TypeError, ValueError):
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):  # ValueError covers unreadable JSON
         raise _Transient("a reply in an unexpected shape") from None
+
+
+def _error_message(raw: bytes) -> str:
+    """The provider's reason for a refusal: {"error": {"message": ...}}, {"error": "..."}, or "" for anything else."""
+    try:
+        error = json.loads(raw).get("error")
+    except (ValueError, AttributeError):
+        return ""
+    return str(error.get("message", "") if isinstance(error, dict) else error or "")
 
 
 async def _post(url: str, body: dict[str, Any], headers: dict[str, str]) -> tuple[int, dict[str, str], bytes]:

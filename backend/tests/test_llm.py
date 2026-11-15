@@ -117,3 +117,37 @@ def test_missing_configuration_is_reported_before_any_request(monkeypatch):
     with pytest.raises(llm.LlmError, match="not configured"):
         call(server)
     assert server.requests == []
+
+
+def test_dropped_and_refused_connections_are_retried_then_fall_back():
+    dropped = httpcore2.RemoteProtocolError("Server disconnected without sending a response.")
+    server = Server(dropped, httpcore2.ConnectError("refused"), httpcore2.ReadError("reset"), answer(content="hi"))
+    assert call(server).model == llm.FALLBACK_MODEL
+    assert server.models == [llm.MAIN_MODEL] * 3 + [llm.FALLBACK_MODEL]
+
+
+def test_a_connection_that_keeps_failing_is_reported_as_such():
+    server = Server(*[httpcore2.ConnectError("refused")] * 6)
+    with pytest.raises(llm.LlmError, match="connection failed"):
+        call(server)
+
+
+def test_odd_error_bodies_fail_fast_with_a_readable_reason():
+    for reply, reason in [
+        ((401, {}, json.dumps({"error": "Unauthorized"}).encode()), "HTTP 401): Unauthorized"),
+        ((403, {}, b"<html>blocked by the CDN</html>"), "HTTP 403)"),
+    ]:
+        server = Server(reply)
+        with pytest.raises(llm.LlmError) as raised:
+            call(server)
+        assert reason in str(raised.value)
+        assert len(server.requests) == 1
+
+
+def test_a_reply_with_no_message_counts_as_a_failed_attempt():
+    function_not_object = {"choices": [{"message": {"tool_calls": [{"id": "c1", "function": "finish"}]}}]}
+    server = Server(
+        (200, {}, b'{"choices": [{"message": null}]}'), (200, {}, json.dumps(function_not_object).encode()), answer()
+    )
+    assert call(server).model == llm.MAIN_MODEL
+    assert len(server.requests) == 3
