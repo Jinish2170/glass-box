@@ -9,8 +9,8 @@ from app.jobs import Job, JobRunner, JobStatus, JobStore, QueueFull
 from app.main import create_app
 from app.modes import ModeLimits, ScanMode
 
-FAST_LIMITS = {mode: ModeLimits(max_pages=1, max_seconds=0.5) for mode in ScanMode}
-LONG_LIMITS = {mode: ModeLimits(max_pages=1, max_seconds=30) for mode in ScanMode}
+FAST_LIMITS = {mode: ModeLimits(max_pages=1, max_seconds=0.5, max_steps=1, max_tokens=1) for mode in ScanMode}
+LONG_LIMITS = {mode: ModeLimits(max_pages=1, max_seconds=30, max_steps=1, max_tokens=1) for mode in ScanMode}
 
 
 async def ok_pipeline(job: Job) -> dict:
