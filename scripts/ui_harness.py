@@ -14,8 +14,10 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 from playwright.sync_api import Browser, Page, sync_playwright
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,6 +85,14 @@ class Harness:
         page.screenshot(path=path, full_page=full_page)
         self.shots.append(str(path))
 
+    def shot_both(self, page: Page, name: str, full_page: bool = True) -> None:
+        self.shot(page, name, full_page)
+        page.emulate_media(color_scheme="dark")
+        try:
+            self.shot(page, f"{name}-dark", full_page)
+        finally:
+            page.emulate_media(color_scheme="light")
+
     def no_horizontal_scroll(self, page: Page, label: str) -> None:
         width = page.evaluate("document.scrollingElement.scrollWidth")
         self.check(f"{label}: no sideways scroll", width <= page.viewport_size["width"], f"scrollWidth={width}")
@@ -97,21 +107,76 @@ class Harness:
     def log_items(self, page: Page) -> list[str]:
         return page.locator("[data-testid=progress-log] > li").all_inner_texts()
 
+    def job(self, page: Page) -> dict[str, object]:
+        job_id = urlparse(page.url).path.rstrip("/").rsplit("/", 1)[-1]
+        with urllib.request.urlopen(f"{self.api}/api/scans/{job_id}", timeout=10) as response:
+            return json.load(response)
+
+    def watch_scan(self, page: Page, mode: str, tag: str) -> dict[str, object]:
+        """Polls a running scan: shoots each new set of active steps and records tips and the live preview."""
+        finished = "[data-testid=report], [data-testid=stop-card], [data-testid=scan-failed]"
+        read = """() => ({
+            active: [...document.querySelectorAll('[data-testid=scan-steps] li[data-state=active]')].map(l => l.dataset.step),
+            tip: document.querySelector('[data-testid=tip]')?.dataset.tipId ?? null,
+            preview: (() => {
+                const img = document.querySelector('[data-testid=live-preview] img');
+                return !!img && img.complete && img.naturalWidth > 0;
+            })(),
+            finished: [...document.querySelectorAll(%s)].some(e => e.getClientRects().length > 0),
+        })""" % json.dumps(finished)
+        started = time.time()
+        deadline = started + SCAN_TIMEOUT_MS[mode] / 1000
+        active: list[str] = []
+        tips: list[str] = []
+        tip_changes: list[str] = []
+        preview_loaded = False
+        while time.time() < deadline:
+            try:
+                state = page.evaluate(read)
+                if state["finished"]:
+                    break
+                preview_loaded = preview_loaded or state["preview"]
+                if state["tip"] and (not tip_changes or tip_changes[-1] != state["tip"]):
+                    tip_changes.append(state["tip"])
+                    if state["tip"] not in tips:
+                        tips.append(state["tip"])
+                if state["active"] and state["active"] != active:
+                    active = state["active"]
+                    self.shot_both(page, f"{tag}-progress-{'+'.join(active)}", full_page=False)
+            except PlaywrightError:
+                pass
+            page.wait_for_timeout(500)
+        page.locator(finished).first.wait_for(timeout=5_000)
+        return {"tips": tips, "tip_changes": tip_changes, "preview_loaded": preview_loaded, "seconds": time.time() - started}
+
     def scan_site(
         self, browser: Browser, site: str, mode: str, viewport: dict[str, int], tag: str, allow_stop: bool = False
     ) -> None:
-        page = browser.new_page(viewport=viewport)
+        page = browser.new_page(viewport=viewport, color_scheme="light")
         errors: list[str] = []
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         self.submit(page, site, mode)
-        page.locator("[data-testid=progress-log] li").first.wait_for(timeout=20_000)
-        self.check(f"{tag}: live progress shows", len(self.log_items(page)) >= 1, self.log_items(page)[0][:80])
-        self.shot(page, f"{tag}-progress", full_page=False)
-        page.locator("[data-testid=report], [data-testid=stop-card], [data-testid=scan-failed]").first.wait_for(
-            timeout=SCAN_TIMEOUT_MS[mode]
+        page.locator("[data-testid=scan-steps] li:not([data-state=pending])").first.wait_for(timeout=20_000)
+        steps = page.locator("[data-testid=scan-steps] li").evaluate_all("lis => lis.map(l => [l.dataset.step, l.dataset.state])")
+        current = next((step for step, state in steps if state in ("active", "stopped")), "")
+        self.check(
+            f"{tag}: live progress shows",
+            any(state in ("active", "done", "stopped") for _, state in steps),
+            current,
         )
+        watched = self.watch_scan(page, mode, tag)
         badge = page.get_by_test_id("status-badge").inner_text()
+        job = self.job(page)
+        result = job.get("result") or {}
+        outcome = result.get("outcome")
+        tip_changes = watched["tip_changes"]
+        if tip_changes:
+            self.check(f"{tag}: tips never repeat", len(tip_changes) == len(set(tip_changes)), f"{len(watched['tips'])} shown")
+        if watched["seconds"] > 20:
+            self.check(f"{tag}: tip shown while scanning", bool(watched["tips"]), f"{watched['seconds']:.0f}s")
+        if outcome == "incomplete":
+            self.check(f"{tag}: homepage screenshot shown during scan", bool(watched["preview_loaded"]))
         if page.get_by_test_id("report").count():
             images = page.locator("#screenshots img")
             page.locator("#screenshots").scroll_into_view_if_needed()  # the images load lazily, like a visitor scrolling
@@ -123,7 +188,16 @@ class Harness:
             except PlaywrightTimeoutError:
                 pass
             loaded = images.evaluate_all("imgs => imgs.map(i => i.complete && i.naturalWidth > 0)")
-            self.check(f"{tag}: report rendered", True, f"badge={badge}")
+            host = (urlparse(str(result.get("final_url") or "")).hostname or "").lower().removeprefix("www.")
+            self.check(
+                f"{tag}: report rendered",
+                page.get_by_test_id("report").is_visible()
+                and outcome == "incomplete"
+                and badge == "Done"
+                and bool(host)
+                and host in page.locator("h1").first.inner_text().lower(),
+                f"badge={badge} outcome={outcome}",
+            )
             self.check(f"{tag}: both screenshots loaded", len(loaded) == 2 and all(loaded), str(loaded))
             for section in ("findings", "facts", "links", "seo", "speed"):
                 self.check(f"{tag}: section #{section}", page.locator(f"#{section}").count() == 1)
@@ -132,17 +206,29 @@ class Harness:
             self.check(f"{tag}: speed labels lab vs real visitors", "Lab test" in speed and "Real visitors" in speed or "No speed result" in speed)
             self.check(f"{tag}: speed has verify link", page.locator("#speed a[href^='https://pagespeed.web.dev/']").count() == 1)
         elif allow_stop and page.get_by_test_id("stop-card").count():
-            card = page.get_by_test_id("stop-card").inner_text()
-            self.check(f"{tag}: stopped with a plain reason and evidence", "evidence" in card.lower(), card.splitlines()[0])
+            card = page.get_by_test_id("stop-card")
+            text = card.inner_text()
+            reason = str(result.get("reason") or "")
+            message = str(result.get("message") or "")
+            self.check(
+                f"{tag}: stopped with a plain reason and evidence",
+                outcome == "stopped"
+                and bool(reason)
+                and reason in text
+                and bool(message)
+                and message in text
+                and card.get_attribute("data-reason") == reason,
+                f"reason={reason} first line={text.splitlines()[0]}",
+            )
         else:
             self.check(f"{tag}: report rendered", False, f"badge={badge}")
         if viewport == PHONE:
             self.no_horizontal_scroll(page, tag)
-        self.shot(page, f"{tag}-report")
+        self.shot_both(page, f"{tag}-report")
         self.check(f"{tag}: no console errors", not errors, "; ".join(errors)[:300])
 
         page.reload()
-        page.locator("[data-testid=report], [data-testid=stop-card]").first.wait_for(timeout=20_000)
+        page.locator("[data-testid=report], [data-testid=stop-card], [data-testid=scan-failed]").first.wait_for(timeout=20_000)
         self.check(f"{tag}: refresh keeps the report", page.get_by_test_id("status-badge").inner_text() == badge)
         page.close()
 
@@ -162,15 +248,15 @@ class Harness:
         return 1 if failed else 0
 
     def scenarios(self, browser: Browser) -> None:
-        page = browser.new_page(viewport=DESKTOP)
+        page = browser.new_page(viewport=DESKTOP, color_scheme="light")
         page.goto(self.web)
         self.check("home: title", page.title() == "Glass Box · Website audit with proof", page.title())
-        self.shot(page, "home-desktop")
+        self.shot_both(page, "home-desktop")
         page.close()
-        page = browser.new_page(viewport=PHONE)
+        page = browser.new_page(viewport=PHONE, color_scheme="light")
         page.goto(self.web)
         self.no_horizontal_scroll(page, "home phone")
-        self.shot(page, "home-phone")
+        self.shot_both(page, "home-phone")
         page.close()
 
         for mode in self.args.modes:
@@ -187,7 +273,7 @@ class Harness:
 
     def error_case(self, browser: Browser) -> None:
         for tag, viewport in (("tls-error-desktop", DESKTOP), ("tls-error-phone", PHONE)):
-            page = browser.new_page(viewport=viewport)
+            page = browser.new_page(viewport=viewport, color_scheme="light")
             self.submit(page, self.args.error_site, "quick")
             card = page.get_by_test_id("stop-card")
             card.wait_for(timeout=60_000)
@@ -197,13 +283,19 @@ class Harness:
             self.check(f"{tag}: scan-again button", page.get_by_role("button", name="Scan again").count() == 1)
             if viewport == PHONE:
                 self.no_horizontal_scroll(page, tag)
-            self.shot(page, tag)
+            self.shot_both(page, tag)
             page.close()
 
     def mid_scan_refresh(self, browser: Browser) -> None:
-        page = browser.new_page(viewport=DESKTOP)
+        page = browser.new_page(viewport=DESKTOP, color_scheme="light", reduced_motion="reduce")
         self.submit(page, self.args.site, "quick")
-        page.locator("[data-testid=progress-log] li").nth(2).wait_for(timeout=30_000)
+        page.locator("[data-testid=scan-steps] li[data-step=visit][data-state=done]").wait_for(timeout=30_000)
+        page.wait_for_timeout(1000)
+        running = page.evaluate(
+            "document.getAnimations().filter(a => a.playState === 'running' && (a.effect?.getTiming().duration ?? 0) > 10).length"
+        )
+        self.check("scan page: honours reduced motion", running == 0, f"running animations={running}")
+        self.shot(page, "progress-reduced-motion", full_page=False)
         page.reload()
         page.get_by_test_id("report").wait_for(timeout=SCAN_TIMEOUT_MS["quick"])
         page.locator("[data-testid=progress-log]").evaluate("ol => ol.closest('details').open = true")
@@ -212,30 +304,30 @@ class Harness:
         page.close()
 
     def missing_report(self, browser: Browser) -> None:
-        page = browser.new_page(viewport=PHONE)
+        page = browser.new_page(viewport=PHONE, color_scheme="light")
         page.goto(f"{self.web}/report/0123456789abcdef0123456789abcdef")
         error = page.get_by_test_id("load-error")
         error.wait_for(timeout=20_000)
         self.check("unknown report: clear message", "doesn't exist" in error.inner_text())
         self.check("unknown report: link to new scan", page.get_by_role("link", name="Start a new scan").count() == 1)
-        self.shot(page, "missing-report-phone")
+        self.shot_both(page, "missing-report-phone")
         page.close()
 
     def backend_outage(self, browser: Browser) -> None:
-        page = browser.new_page(viewport=DESKTOP)
+        page = browser.new_page(viewport=DESKTOP, color_scheme="light")
         self.submit(page, self.args.site, "quick")
-        page.locator("[data-testid=progress-log] li").first.wait_for(timeout=20_000)
+        page.locator("[data-testid=scan-steps] li").first.wait_for(timeout=20_000)
         # A graceful stop waits for open event streams, i.e. for the scan to end, so crash it instead.
         self.stop("backend", crash=True)
         page.get_by_test_id("reconnecting").wait_for(timeout=20_000)
         badge = page.get_by_test_id("status-badge").inner_text()
         self.check("backend down mid-scan: reconnecting banner", badge == "Scanning", f"badge={badge}")
-        self.shot(page, "outage-reconnecting", full_page=False)
+        self.shot_both(page, "outage-reconnecting", full_page=False)
         self.start_backend()
         # Scans live in memory, so after a restart the page should land on a clear "doesn't exist" state.
         page.get_by_test_id("load-error").wait_for(timeout=30_000)
         self.check("backend back: page recovers to a clear state", "doesn't exist" in page.get_by_test_id("load-error").inner_text())
-        self.shot(page, "outage-recovered", full_page=False)
+        self.shot_both(page, "outage-recovered", full_page=False)
         self.stop("backend")
         page.goto(self.web)
         page.get_by_label("Website address").fill(self.args.site)
@@ -244,7 +336,7 @@ class Harness:
         alert.wait_for(timeout=20_000)
         self.check("backend down: form shows a recoverable error", "reach" in alert.inner_text(), alert.inner_text())
         self.check("backend down: form still usable", page.get_by_role("button", name="Scan site").is_enabled())
-        self.shot(page, "outage-form-error", full_page=False)
+        self.shot_both(page, "outage-form-error", full_page=False)
         page.close()
 
     def close(self) -> None:
