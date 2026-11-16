@@ -142,7 +142,7 @@ const STATE_TEXT: Record<Step["state"], string> = {
 
 function StepList({ steps }: { steps: Step[] }) {
   return (
-    <ol data-testid="scan-steps" className="relative">
+    <ol data-testid="scan-steps" className="relative lg:col-start-1">
       {steps.map((step, i) => (
         <li key={step.id} data-step={step.id} data-state={step.state} className="relative flex gap-4 pb-6 last:pb-0">
           {i < steps.length - 1 && (

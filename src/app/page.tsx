@@ -59,7 +59,7 @@ export default function Home() {
         </a>
       </SiteHeader>
 
-      <main>
+      <main className="flex-1">
         <section className="relative overflow-hidden border-b border-border">
           <div
             aria-hidden="true"
