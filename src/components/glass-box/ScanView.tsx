@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Check, Copy, Loader2, RotateCcw, Terminal, WifiOff, XCircle } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Check, Link2, Loader2, RotateCcw, WifiOff } from "lucide-react";
 import { MODE_INFO, type Job, type JobEvent } from "@/lib/api";
+import { scanProgress } from "@/lib/scan-steps";
 import { useScan, useStartScan } from "@/lib/use-scan";
 import { cn } from "@/lib/utils";
+import { SiteFooter, SiteHeader, buttonClass } from "./chrome";
 import { Hops, Report, StopCard } from "./Report";
+import ScanProgress from "./ScanProgress";
 
 export default function ScanView({ jobId }: { jobId: string }) {
   const { state, retry } = useScan(jobId);
@@ -14,8 +17,8 @@ export default function ScanView({ jobId }: { jobId: string }) {
   if (state.kind === "loading") {
     return (
       <Shell>
-        <p className="flex items-center gap-2 text-slate-400">
-          <Loader2 className="animate-spin" size={18} /> Loading scan…
+        <p className="flex items-center gap-2 py-24 text-muted" role="status">
+          <Loader2 className="animate-spin" size={18} aria-hidden="true" /> Loading scan
         </p>
       </Shell>
     );
@@ -24,18 +27,19 @@ export default function ScanView({ jobId }: { jobId: string }) {
     const missing = state.error.status === 404;
     return (
       <Shell>
-        <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 p-6 space-y-4" data-testid="load-error">
-          <p className="text-slate-200">{state.error.message}</p>
-          {!missing && <p className="text-sm text-slate-500">Retrying automatically every few seconds.</p>}
-          <div className="flex flex-wrap gap-3">
+        <div role="alert" className="mx-auto max-w-lg py-16 sm:py-24" data-testid="load-error">
+          <p className="text-sm font-medium text-muted">{missing ? "Report not found" : "Connection problem"}</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-balance">{state.error.message}</h1>
+          {!missing && <p className="mt-3 text-sm text-muted">Retrying automatically every few seconds.</p>}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/" className={buttonClass("primary")}>
+              Start a new scan
+            </Link>
             {!missing && (
-              <button onClick={retry} className="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white hover:bg-slate-700">
+              <button onClick={retry} className={buttonClass("secondary")}>
                 Retry now
               </button>
             )}
-            <Link href="/" className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-500">
-              Start a new scan
-            </Link>
           </div>
         </div>
       </Shell>
@@ -44,77 +48,109 @@ export default function ScanView({ jobId }: { jobId: string }) {
 
   const { job, reconnecting } = state;
   const result = job.result;
+  const progress = scanProgress(job);
+  const showSteps = !(job.status === "done" && result?.outcome === "incomplete");
   return (
-    <Shell>
+    <Shell actions={<CopyLinkButton />}>
       <Header job={job} />
+
       {reconnecting && (
-        <p role="status" className="flex items-center gap-2 rounded-lg border border-yellow-500/30 bg-yellow-500/10 px-4 py-2 text-sm text-yellow-200" data-testid="reconnecting">
-          <WifiOff size={16} /> Lost connection to the server. Reconnecting…
-          <button onClick={retry} className="ml-auto underline">
+        <p
+          role="status"
+          className="mb-8 flex flex-wrap items-center gap-2 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-sm text-foreground"
+          data-testid="reconnecting"
+        >
+          <WifiOff size={16} className="text-warn" aria-hidden="true" /> Lost connection to the server. Reconnecting.
+          <button onClick={retry} className="ml-auto font-medium underline underline-offset-4">
             Retry now
           </button>
         </p>
       )}
 
-      {job.status === "failed" && (
-        <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/5 p-4 sm:p-6 space-y-3" data-testid="scan-failed">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-red-300">
-            <XCircle size={20} /> The scan didn&apos;t finish
-          </h2>
-          <p className="text-slate-200">{job.error ?? "Something went wrong during the scan."}</p>
-          <RescanButton job={job} />
-        </div>
-      )}
+      <div className="space-y-12">
+        {job.status === "failed" && (
+          <Notice testId="scan-failed" title="The scan didn't finish">
+            <p>{job.error ?? "Something went wrong during the scan."}</p>
+            <RescanButton job={job} />
+          </Notice>
+        )}
 
-      {job.status === "done" && !result && (
-        <p className="flex items-center gap-2 text-slate-400">
-          <Loader2 className="animate-spin" size={18} /> Loading the report…
-        </p>
-      )}
+        {result?.outcome === "stopped" && <StopCard result={result} action={<RescanButton job={job} />} />}
 
-      {result?.outcome === "stopped" && (
-        <>
-          <StopCard result={result} />
-          <RescanButton job={job} />
-        </>
-      )}
-      {result?.outcome === "incomplete" && <Report jobId={job.id} result={result} />}
+        {showSteps && <ScanProgress job={job} progress={progress} />}
 
-      <ProgressLog job={job} />
+        {job.status === "done" && !result && (
+          <p className="flex items-center gap-2 text-muted" role="status">
+            <Loader2 className="animate-spin" size={18} aria-hidden="true" /> Loading the report
+          </p>
+        )}
+
+        {result?.outcome === "incomplete" && <Report jobId={job.id} result={result} />}
+
+        <TechnicalLog job={job} />
+      </div>
     </Shell>
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
-    <main className="min-h-screen bg-black px-4 py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-5xl space-y-6">
-        <Link href="/" className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600">
-          The Glass Box
+    <>
+      <SiteHeader>
+        {actions}
+        <Link href="/" className={buttonClass("secondary", "sm")}>
+          New scan
         </Link>
-        {children}
-      </div>
-    </main>
+      </SiteHeader>
+      <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">{children}</main>
+      <SiteFooter />
+    </>
   );
+}
+
+function Notice({ title, children, testId }: { title: string; children: ReactNode; testId: string }) {
+  return (
+    <section role="alert" data-testid={testId} className="rounded-2xl border border-bad/25 bg-bad-soft p-5 sm:p-7">
+      <h2 className="text-lg font-semibold text-bad">{title}</h2>
+      <div className="mt-2 space-y-5 text-foreground">{children}</div>
+    </section>
+  );
+}
+
+export function hostOf(url: string): string {
+  try {
+    return new URL(url.includes("://") ? url : `https://${url}`).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
 }
 
 function Header({ job }: { job: Job }) {
   const result = job.result;
   const finalUrl = result?.outcome === "incomplete" ? result.final_url : null;
   return (
-    <header className="space-y-3 border-b border-slate-800 pb-6">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+    <header className="mb-10 sm:mb-12">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-muted">
         <StatusBadge job={job} />
-        <span className="rounded bg-slate-800 px-2 py-0.5 text-slate-300">{MODE_INFO[job.mode].label} scan</span>
-        <span className="text-slate-500">Started {new Date(job.created_at).toLocaleString()}</span>
-        <CopyLinkButton />
+        <span>{MODE_INFO[job.mode].label} scan</span>
+        <span className="text-faint" aria-hidden="true">
+          ·
+        </span>
+        <time dateTime={job.created_at}>
+          {new Date(job.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+        </time>
       </div>
-      <h1 className="break-all text-2xl font-bold text-white sm:text-3xl">{finalUrl ?? job.url}</h1>
+      <h1 className="mt-3 break-words text-[32px] font-semibold leading-tight tracking-[-0.03em] sm:text-5xl">
+        {hostOf(finalUrl ?? job.url)}
+      </h1>
       {finalUrl && result?.outcome === "incomplete" && (
-        <div className="space-y-1">
-          <p className="text-xs text-slate-500">
-            You asked for <span className="break-all text-slate-400">{job.url}</span>
-            {result.hops.length > 1 ? `; the site redirected ${result.hops.length - 1} time(s):` : "; no redirects."}
+        <div className="mt-3 space-y-2 text-sm text-muted">
+          <p className="break-words">
+            You asked for <span className="font-mono text-[13px] text-foreground">{job.url}</span>
+            {result.hops.length > 1
+              ? `. The site redirected ${result.hops.length - 1} time${result.hops.length > 2 ? "s" : ""} before landing on `
+              : ". No redirects; we scanned "}
+            <span className="font-mono text-[13px] text-foreground">{finalUrl}</span>
           </p>
           {result.hops.length > 1 && <Hops hops={result.hops} />}
         </div>
@@ -124,18 +160,18 @@ function Header({ job }: { job: Job }) {
 }
 
 function StatusBadge({ job }: { job: Job }) {
-  const [label, style] =
+  const [label, tone] =
     job.status === "queued"
-      ? ["Waiting", "bg-slate-700 text-slate-200"]
+      ? ["Waiting", "bg-subtle text-muted"]
       : job.status === "running"
-        ? ["Scanning", "bg-blue-600/30 text-blue-200"]
+        ? ["Scanning", "bg-accent-soft text-accent"]
         : job.status === "failed"
-          ? ["Failed", "bg-red-600/30 text-red-200"]
+          ? ["Failed", "bg-bad-soft text-bad"]
           : job.result?.outcome === "stopped"
-            ? ["Stopped early", "bg-amber-600/30 text-amber-200"]
-            : ["Done", "bg-green-600/30 text-green-200"];
+            ? ["Stopped early", "bg-warn-soft text-warn"]
+            : ["Done", "bg-good-soft text-good"];
   return (
-    <span className={cn("rounded px-2 py-0.5 font-semibold", style)} data-testid="status-badge">
+    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", tone)} data-testid="status-badge">
       {label}
     </span>
   );
@@ -148,9 +184,11 @@ function CopyLinkButton() {
       onClick={() => {
         void navigator.clipboard?.writeText(window.location.href).then(() => setCopied(true));
       }}
-      className="ml-auto inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-0.5 text-slate-300 hover:border-slate-500"
+      className={buttonClass("ghost", "sm")}
     >
-      {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? "Link copied" : "Copy share link"}
+      {copied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+      <span className="hidden sm:inline">{copied ? "Link copied" : "Copy link"}</span>
+      <span className="sm:hidden">{copied ? "Copied" : "Share"}</span>
     </button>
   );
 }
@@ -159,15 +197,12 @@ function RescanButton({ job }: { job: Job }) {
   const { start, pending, error } = useStartScan();
   return (
     <div className="space-y-2">
-      <button
-        onClick={() => void start(job.url, job.mode)}
-        disabled={pending}
-        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-500 disabled:opacity-50"
-      >
-        {pending ? <Loader2 className="animate-spin" size={16} /> : <RotateCcw size={16} />} Scan again
+      <button onClick={() => void start(job.url, job.mode)} disabled={pending} className={buttonClass("primary")}>
+        {pending ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+        Scan again
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="text-sm text-bad">
           {error}
         </p>
       )}
@@ -180,57 +215,24 @@ function offset(event: JobEvent, job: Job): string {
   return `+${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-function ProgressLog({ job }: { job: Job }) {
-  const running = job.status === "queued" || job.status === "running";
-  const finished = !running;
-  const log = (
-    <ol className="space-y-2 p-4 font-mono text-sm" data-testid="progress-log">
-      {job.events.map((event) => (
-        <li key={event.seq} className="flex gap-3">
-          <span className="shrink-0 text-slate-600">{offset(event, job)}</span>
-          <span className={cn("min-w-0 break-words", event.type === "status" ? "text-blue-300" : "text-slate-300")}>{event.message}</span>
-        </li>
-      ))}
-      {running && (
-        <li className="flex items-center gap-2 text-blue-400">
-          <Loader2 className="animate-spin" size={14} /> <Elapsed since={job.started_at ?? job.created_at} /> ·{" "}
-          {MODE_INFO[job.mode].label} scans stop {MODE_INFO[job.mode].limit.replace("up to", "after")}
-        </li>
-      )}
-    </ol>
-  );
+function TechnicalLog({ job }: { job: Job }) {
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-950/80">
-      {finished ? (
-        <details>
-          <summary className="cursor-pointer px-4 py-3 text-sm text-slate-400">
-            <Terminal size={14} className="mr-2 inline" /> Scan log ({job.events.length} steps)
-          </summary>
-          {log}
-        </details>
-      ) : (
-        <>
-          <h2 className="flex items-center gap-2 border-b border-slate-800 px-4 py-3 text-sm text-slate-400">
-            <Terminal size={14} /> Live progress
-          </h2>
-          {log}
-        </>
-      )}
-    </section>
+    <details className="group rounded-xl border border-border">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm text-muted hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <span>
+          Technical log <span className="text-faint">({job.events.length} events)</span>
+        </span>
+        <span className="text-xs text-faint group-open:hidden">Show</span>
+        <span className="hidden text-xs text-faint group-open:inline">Hide</span>
+      </summary>
+      <ol className="space-y-1.5 border-t border-border px-4 py-4 font-mono text-xs" data-testid="progress-log">
+        {job.events.map((event) => (
+          <li key={event.seq} className="flex gap-3">
+            <span className="shrink-0 tabular-nums text-faint">{offset(event, job)}</span>
+            <span className={cn("min-w-0 break-words", event.type === "status" ? "text-accent" : "text-muted")}>{event.message}</span>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
-}
-
-function Elapsed({ since }: { since: string }) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const timer = setInterval(tick, 1000);
-    const first = setTimeout(tick, 0);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(first);
-    };
-  }, []);
-  if (now === null) return <span>Working</span>;
-  return <span>{Math.max(0, Math.round((now - Date.parse(since)) / 1000))}s elapsed</span>;
 }

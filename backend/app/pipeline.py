@@ -1,4 +1,8 @@
-"""The scan pipeline (DESIGN.md section 4). Steps are added one at a time."""
+"""The scan pipeline (DESIGN.md section 4). Steps are added one at a time.
+
+The frontend turns these progress messages into client-facing steps by their prefixes (src/lib/scan-steps.ts),
+so a reworded message needs the matching change there.
+"""
 
 import asyncio
 from collections.abc import Awaitable, Callable
