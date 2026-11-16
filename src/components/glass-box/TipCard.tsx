@@ -98,14 +98,17 @@ export default function TipCard({ jobId, topic }: { jobId: string; topic: TipTop
       className="relative overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
     >
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-xs font-medium text-muted">
-          While you wait <span className="text-faint">·</span> <span className="text-accent">{TOPIC_LABELS[current.topic]}</span>
+        <p className="min-w-0 text-xs font-medium text-muted">
+          <span className="hidden sm:inline">
+            While you wait <span className="text-faint">·</span>{" "}
+          </span>
+          <span className="text-accent">{TOPIC_LABELS[current.topic]}</span>
         </p>
-        <div className="-mr-2 flex items-center">
+        <div className="-mr-2 flex shrink-0 items-center">
           {remaining && (
             <button type="button" onClick={() => setPaused((p) => !p)} className={TIP_BUTTON}>
               {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-              {paused ? "Resume" : "Pause"}
+              <span className="sr-only sm:not-sr-only">{paused ? "Resume" : "Pause"}</span>
             </button>
           )}
           {remaining && (
