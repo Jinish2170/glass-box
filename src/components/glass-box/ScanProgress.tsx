@@ -59,14 +59,14 @@ function NowBlock({ job, steps, current }: { job: Job; steps: Step[]; current: S
         </span>
       </div>
       <div className="mt-4 grid min-h-[4.5rem] sm:min-h-[5rem]" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.h2
             key={headline}
             className="col-start-1 row-start-1 text-[26px] font-semibold leading-tight tracking-[-0.025em] text-balance sm:text-[32px]"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.5, ease: EASE }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
+            transition={{ duration: 0.45, ease: EASE }}
           >
             {headline}
           </motion.h2>

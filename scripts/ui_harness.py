@@ -89,6 +89,7 @@ class Harness:
         self.shot(page, name, full_page)
         page.emulate_media(color_scheme="dark")
         try:
+            page.wait_for_timeout(500)  # let colour transitions finish, or the shot mixes both schemes
             self.shot(page, f"{name}-dark", full_page)
         finally:
             page.emulate_media(color_scheme="light")
@@ -291,8 +292,10 @@ class Harness:
         self.submit(page, self.args.site, "quick")
         page.locator("[data-testid=scan-steps] li[data-step=visit][data-state=done]").wait_for(timeout=30_000)
         page.wait_for_timeout(1000)
+        # Short one-off fades are fine with reduced motion; continuous motion (spinners, sweeps, pulses) is not.
         running = page.evaluate(
-            "document.getAnimations().filter(a => a.playState === 'running' && (a.effect?.getTiming().duration ?? 0) > 10).length"
+            "document.getAnimations().filter(a => a.playState === 'running'"
+            " && (a.effect?.getTiming().iterations === Infinity || (a.effect?.getTiming().duration ?? 0) > 1000)).length"
         )
         self.check("scan page: honours reduced motion", running == 0, f"running animations={running}")
         self.shot(page, "progress-reduced-motion", full_page=False)

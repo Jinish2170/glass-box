@@ -116,13 +116,13 @@ export default function TipCard({ jobId, topic }: { jobId: string; topic: TipTop
         </div>
       </div>
       <div className="grid px-5 pb-5 pt-2" aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.id}
             className="col-start-1 row-start-1"
             initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+            exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.2 } }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             <h3 className="text-[17px] font-medium leading-snug tracking-[-0.01em] text-balance">{current.title}</h3>
