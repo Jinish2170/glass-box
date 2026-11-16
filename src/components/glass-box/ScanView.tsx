@@ -117,7 +117,7 @@ function Notice({ title, children, testId }: { title: string; children: ReactNod
   );
 }
 
-export function hostOf(url: string): string {
+function hostOf(url: string): string {
   try {
     return new URL(url.includes("://") ? url : `https://${url}`).hostname.replace(/^www\./, "");
   } catch {

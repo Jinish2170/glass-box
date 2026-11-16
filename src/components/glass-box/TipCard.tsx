@@ -103,7 +103,7 @@ export default function TipCard({ jobId, topic }: { jobId: string; topic: TipTop
         </p>
         <div className="-mr-2 flex items-center">
           {remaining && (
-            <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className={TIP_BUTTON}>
+            <button type="button" onClick={() => setPaused((p) => !p)} className={TIP_BUTTON}>
               {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
               {paused ? "Resume" : "Pause"}
             </button>
