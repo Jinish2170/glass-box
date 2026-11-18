@@ -9,6 +9,7 @@ import { useScan } from "@/lib/use-scan";
 import { GlassBox, activeStage } from "./GlassBox";
 import { Narration } from "./Narration";
 import { Results } from "./Results";
+import { Workspace } from "./Workspace";
 import { deriveBox, host } from "./box-state";
 import styles from "./preview.module.css";
 
@@ -171,7 +172,7 @@ function ScanScreen({ id }: { id: string }) {
       )}
       <div className="grid gap-10 lg:grid-cols-[55fr_45fr] lg:gap-16">
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <GlassBox jobId={job.id} host={siteHost} box={box} live={!finished} />
+          <Workspace job={job} box={box} host={siteHost} live={!finished} />
         </div>
         <div className="min-w-0">
           {finished ? (
