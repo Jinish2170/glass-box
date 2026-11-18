@@ -25,6 +25,18 @@ export interface Hop {
   to: string | null;
 }
 
+/** One page the browser captured: the homepage first, then the site's other pages in visit order. */
+export interface CapturedPage {
+  id: string; // "home" or "pageN", the same name findings use in their evidence refs
+  label: string;
+  url: string;
+  top: string;
+  /** The whole page, top to bottom, as one or more segment files. */
+  full: string[];
+  fullHeight: number | null;
+  cut: boolean;
+}
+
 export type SpeedState =
   | { kind: "score"; lab: number | null; realVisitors: boolean }
   | { kind: "unsure"; reason: string };
@@ -32,8 +44,8 @@ export type SpeedState =
 export interface BoxState {
   stages: Record<StageId, StageState>;
   hops: Hop[];
-  shot: { top: string; full: string } | null;
-  pagesOpened: { url: string; top: string }[];
+  captures: CapturedPage[];
+  pagesFailed: number;
   links: { checked: number; problems: number; counts: Record<string, number> } | null;
   seo: { robots: boolean; sitemap: boolean; aiBlocked: string[]; noindex: boolean } | null;
   speed: SpeedState | null;
@@ -50,6 +62,8 @@ const CHECKED_LINKS = /^Checked (\d+) links: (\d+) problem/;
 const ROBOTS = /^robots\.txt (found|missing), sitemap (found|missing)(?:, AI crawlers blocked: (.+?))?(, page is set to noindex)?$/;
 const SPEED_UNSURE = /^Speed: no result we can stand behind \((.+)\)$/;
 const SPEED = /^Speed: (.+); lab score (\S+)\/100$/;
+const VISITING = /^Visiting page (\d+) of (\d+): (.+) \((\S+)\)$/;
+const COULDNT_OPEN = /^Couldn't open page (\d+) of \d+ \(\S+\): (.+)$/;
 const REVIEW_STEP = /^AI review step \d+: (.+)$/;
 const REVIEW_STOPPED = /^AI review stopped: (.+)$/;
 const REVIEW_DONE = /^AI review: (\d+) findings in (\d+) steps/;
@@ -58,8 +72,8 @@ export function deriveBox(job: Job): BoxState {
   const box: BoxState = {
     stages: { arrive: "waiting", look: "waiting", links: "waiting", seo: "waiting", speed: "waiting", review: "waiting" },
     hops: [],
-    shot: null,
-    pagesOpened: [],
+    captures: [],
+    pagesFailed: 0,
     links: null,
     seo: null,
     speed: null,
@@ -69,11 +83,16 @@ export function deriveBox(job: Job): BoxState {
     stopped: null,
     lines: [],
   };
-  for (const event of job.events) apply(box, event);
+  const visiting: Visiting = { current: null };
+  for (const event of job.events) apply(box, event, visiting);
   return box;
 }
 
-function apply(box: BoxState, event: JobEvent): void {
+interface Visiting {
+  current: { id: string; label: string } | null;
+}
+
+function apply(box: BoxState, event: JobEvent, visiting: Visiting): void {
   const { message: m, data } = event;
   const say = (stage: StageId | null, text: string, tone: Tone = "neutral") =>
     box.lines.push({ seq: event.seq, at: event.at, stage, text, tone });
@@ -112,17 +131,38 @@ function apply(box: BoxState, event: JobEvent): void {
     set("arrive", "done");
     set("look", "working");
     say("look", "Opening your homepage in a real browser, the size of a phone screen, the way a customer would.");
+  } else if ((match = m.match(VISITING))) {
+    visiting.current = { id: `page${match[1]}`, label: match[3] };
+    say("look", `Walking to page ${match[1]} of ${match[2]}: ${match[3]}.`);
+  } else if ((match = m.match(COULDNT_OPEN))) {
+    box.pagesFailed += 1;
+    visiting.current = null;
+    say("look", `Couldn't open page ${match[1]}: ${match[2]}`, "warn");
+  } else if (m.startsWith("Visited ")) {
+    say("look", m.replace(/^Visited/, "Walked through") + ".");
   } else if (m.startsWith("Read ") && isShots(data?.screenshots)) {
-    box.shot = { top: data.screenshots.top, full: data.screenshots.full };
-    set("look", "done");
+    const shots = data.screenshots;
+    const page = visiting.current ?? { id: box.captures.length ? `page${box.captures.length + 1}` : "home", label: "Homepage" };
+    visiting.current = null;
+    box.captures.push({
+      id: page.id,
+      label: page.label,
+      url: m.match(/^Read (\S+):/)?.[1] ?? "",
+      top: shots.top,
+      full: Array.isArray(shots.full) ? shots.full : [shots.full],
+      fullHeight: typeof shots.full_height === "number" ? shots.full_height : null,
+      cut: shots.full_page_cut === true,
+    });
     const words = m.match(/(\d+) words, (\d+) links/);
+    const where = page.id === "home" ? "the page" : page.label;
     const read = words
-      ? `Read the page: ${plural(Number(words[1]), "word")} and ${plural(Number(words[2]), "link")}. Photographed what a visitor sees first.`
+      ? `Read ${where}: ${plural(Number(words[1]), "word")} and ${plural(Number(words[2]), "link")}. Photographed it top to bottom.`
       : m;
     say("look", read);
   } else if (m.startsWith("Blocked the page from connecting")) {
     say("look", "The page tried to reach private network addresses. We blocked it, as we always do.", "warn");
   } else if (m.startsWith("Checking links, technical SEO and speed")) {
+    set("look", "done");
     set("links", "working");
     set("seo", "working");
     set("speed", "working");
@@ -176,11 +216,7 @@ function apply(box: BoxState, event: JobEvent): void {
     if (!box.reviewNote) say("review", `Review finished with ${plural(Number(match[1]), "finding")}.`, "good");
   } else if ((match = m.match(REVIEW_STEP))) {
     const detail = match[1];
-    if (isShots(data?.screenshots)) {
-      const url = detail.replace(/^opened /, "");
-      box.pagesOpened.push({ url, top: data.screenshots.top });
-      say("review", `Opened another page: ${path(url)}.`);
-    } else if (typeof data?.area === "string") {
+    if (typeof data?.area === "string") {
       box.findings.push({ title: detail, area: data.area });
       say("review", detail);
     } else if (detail.startsWith("not accepted")) {
@@ -206,9 +242,16 @@ function seoSentence(seo: NonNullable<BoxState["seo"]>): string {
   return `Found ${parts.join(" and ")}.${ai}`;
 }
 
-function isShots(value: unknown): value is { top: string; full: string } {
+interface Shots {
+  top: string;
+  full: string | string[];
+  full_height?: unknown;
+  full_page_cut?: unknown;
+}
+
+function isShots(value: unknown): value is Shots {
   const v = value as { top?: unknown; full?: unknown } | null | undefined;
-  return typeof v?.top === "string" && typeof v?.full === "string";
+  return typeof v?.top === "string" && (typeof v?.full === "string" || Array.isArray(v?.full));
 }
 
 function isCounts(value: unknown): value is Record<string, number> {
@@ -223,13 +266,6 @@ export function host(url: string): string {
   }
 }
 
-function path(url: string): string {
-  try {
-    return new URL(url).pathname || "/";
-  } catch {
-    return url;
-  }
-}
 
 function seconds(ms: number): string {
   return `${(ms / 1000).toFixed(1)} seconds`;

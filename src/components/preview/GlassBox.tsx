@@ -43,7 +43,7 @@ export function GlassBox({ jobId, host: siteHost, box, live }: GlassBoxProps) {
   const reduced = useReducedMotion();
   const idle = !box;
   const working = (s: StageId) => box?.stages[s] === "working";
-  const shot = box?.shot && jobId ? fileUrl(jobId, box.shot.top) : null;
+  const shot = box?.captures[0] && jobId ? fileUrl(jobId, box.captures[0].top) : null;
 
   // Parallax is cosmetic: mouse only, and never under reduced motion.
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -74,7 +74,7 @@ export function GlassBox({ jobId, host: siteHost, box, live }: GlassBoxProps) {
         >
           <div className={styles.bench} />
           <div className={styles.box}>
-            {box?.pagesOpened.slice(0, 3).map((p, i) => (
+            {box?.captures.slice(1, 4).map((p, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={p.url}
