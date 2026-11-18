@@ -97,7 +97,8 @@ export interface PageVisit {
   status: number | null;
   captured_at: string;
   device: { name: string; viewport: { width: number; height: number } };
-  screenshots: { top: string; full: string; full_page_cut: boolean };
+  /** `full` is the whole page, top to bottom, in segments of FULL_PAGE_SEGMENT CSS pixels (the last one shorter). */
+  screenshots: { top: string; full: string[]; full_height: number; full_page_cut: boolean };
   facts: {
     title: string;
     lang: string | null;
@@ -114,6 +115,12 @@ export interface PageVisit {
   problems: { console_errors: unknown[]; failed_requests: unknown[]; error_responses: unknown[] };
 }
 
+// Matches FULL_PAGE_SEGMENT in backend/app/browser.py.
+export const FULL_PAGE_SEGMENT = 4000;
+
+/** A page the scan chose from the homepage's links (backend/app/pages.py): visited, or why it wasn't. */
+export type PageEntry = { name: string; url: string; label: string } & ({ page: PageVisit; error?: never } | { page?: never; error: string });
+
 export interface IncompleteResult {
   outcome: "incomplete";
   final_url: string;
@@ -123,6 +130,7 @@ export interface IncompleteResult {
   truncated: boolean;
   hops: Hop[];
   home: PageVisit;
+  pages: PageEntry[];
   network: {
     hosts: Record<string, number>;
     refused: { host: string; port: number; reason: string; attempts: number }[];

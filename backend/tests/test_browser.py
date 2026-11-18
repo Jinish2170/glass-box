@@ -11,6 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import httpcore2
 import pytest
+
+from app import browser as browser_module
 from fastapi.testclient import TestClient
 from playwright.async_api import async_playwright
 
@@ -36,6 +38,20 @@ HOME = b"""<!doctype html><html lang="en"><head><title>Rosa's Kitchen</title>
 <div id="menu"></div>
 <script>document.getElementById("menu").innerText = "Menu built by JavaScript: margherita pizza and more";</script>
 </body></html>"""
+
+
+# A long page: 9,500 CSS pixels in bands, the last one a footer.
+TALL = (
+    b'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0">'
+    + b"".join(f'<div style="height:1000px;background:hsl({n * 36},70%,60%)">Band {n}</div>'.encode() for n in range(9))
+    + b'<footer style="height:500px;background:#123">Footer</footer></body>'
+)
+
+# A small site for Standard scans: a homepage whose links lead to good, missing, unsafe and skipped pages.
+SMALL_SITE_HOME = b"""<!doctype html><title>Rosa's</title><nav><a href="/contact">Contact</a> <a href="/about">About</a>
+<a href="/to-private">Specials</a> <a href="/menu.pdf">Menu (PDF)</a> <a href="/login">Log in</a></nav>"""
+CONTACT = b"""<!doctype html><title>Contact Rosa's</title><a href="tel:+15550100">Call</a>
+<a href="/old-menu">Old menu</a>"""
 
 
 def attack_page(canary_port: int, udp_port: int) -> bytes:
@@ -91,6 +107,9 @@ def site_port(canary):
     routes = {
         "/": (200, {"Content-Type": "text/html"}, HOME),
         "/attack": (200, {"Content-Type": "text/html"}, attack),
+        "/tall": (200, {"Content-Type": "text/html"}, TALL),
+        "/rosa": (200, {"Content-Type": "text/html"}, SMALL_SITE_HOME),
+        "/contact": (200, {"Content-Type": "text/html"}, CONTACT),
         "/to-private": (302, {"Location": "http://evil.example/secret"}, b""),
         "/script-to-private": (
             200,
@@ -193,9 +212,11 @@ def test_page_is_read_as_a_visitor_on_a_phone_sees_it(site_port, tmp_path):
     assert facts["images"] == {"total": 1, "missing_alt": 1, "broken": 1}
     assert set(facts["structured_data_types"]) == {"Restaurant", "PostalAddress"}
     assert "404 http://site.example/missing.png" in page["problems"]["error_responses"]
-    for name in ("home-top.jpg", "home-full.jpg"):
+    for name in ("home-top.jpg", "home-full-1.jpg"):
         assert (tmp_path / name).read_bytes()[:3] == b"\xff\xd8\xff"  # JPEG
-    assert page["screenshots"] == {"top": "home-top.jpg", "full": "home-full.jpg", "full_page_cut": False}
+    assert page["screenshots"] == {
+        "top": "home-top.jpg", "full": ["home-full-1.jpg"], "full_height": facts["page_height"], "full_page_cut": False
+    }  # fmt: skip
     assert set(asked) == {(PUBLIC_IP, 80)}
     assert gate_log["refused"] == []
 
@@ -280,3 +301,75 @@ def test_scan_saves_screenshots_and_serves_them(site_port):
         for name in ("nothing.jpg", "home-top.png", "..%2F..%2Fetc%2Fpasswd", "HOME-TOP.JPG"):
             assert client.get(f"/api/scans/{job_id}/files/{name}").status_code == 404
         assert client.get(f"/api/scans/{'0' * 32}/files/home-top.jpg").status_code == 404
+
+
+def jpeg_size(data: bytes) -> tuple[int, int]:
+    """(width, height) from a JPEG's start-of-frame header."""
+    i = 2
+    while True:
+        marker, length = data[i + 1], int.from_bytes(data[i + 2 : i + 4])
+        if marker in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[i + 7 : i + 9]), int.from_bytes(data[i + 5 : i + 7])
+        i += 2 + length
+
+
+def test_long_pages_are_saved_whole_in_segments(site_port, tmp_path):
+    page, _, _ = visit("/tall", site_port, tmp_path)
+    shots = page["screenshots"]
+    assert page["facts"]["page_height"] == 9_500
+    assert shots == {
+        "top": "home-top.jpg", "full": ["home-full-1.jpg", "home-full-2.jpg", "home-full-3.jpg"],
+        "full_height": 9_500, "full_page_cut": False,
+    }  # fmt: skip
+    sizes = [jpeg_size((tmp_path / name).read_bytes()) for name in shots["full"]]
+    assert sizes == [(412, 4_000), (412, 4_000), (412, 1_500)]  # together: the whole page, footer included
+
+
+def test_pages_past_the_height_limit_say_where_they_were_cut(site_port, tmp_path, monkeypatch):
+    monkeypatch.setattr(browser_module, "MAX_FULL_PAGE_HEIGHT", 6_000)
+    page, _, _ = visit("/tall", site_port, tmp_path)
+    shots = page["screenshots"]
+    assert (shots["full"], shots["full_height"], shots["full_page_cut"]) == (["home-full-1.jpg", "home-full-2.jpg"], 6_000, True)
+    assert jpeg_size((tmp_path / "home-full-2.jpg").read_bytes()) == (412, 2_000)
+
+
+def test_standard_scan_visits_the_sites_main_pages_and_records_failures(site_port):
+    network = LocalNetwork(site_port)
+    prompts = []
+
+    async def no_speed_check(url: str) -> dict:
+        return {"status": "not_checked", "reason": "test"}
+
+    async def model(messages, tools):
+        prompts.append(messages[1]["content"])
+        return Reply("fake", None, (ToolCall("1", "finish", "{}"),), Usage(100, 20), None)
+
+    pipeline = functools.partial(
+        run_scan, resolve=resolve, backend=PinnedBackend(LocalSiteBackend(site_port)), connect=network.connect,
+        speed_check=no_speed_check, model=model,
+    )  # fmt: skip
+    with TestClient(create_app(pipeline=pipeline)) as client:
+        job_id = client.post("/api/scans", json={"url": "http://site.example/rosa", "mode": "standard"}).json()["job_id"]
+        deadline = time.monotonic() + 90
+        while (job := client.get(f"/api/scans/{job_id}").json())["status"] not in ("done", "failed"):
+            assert time.monotonic() < deadline
+            time.sleep(0.1)
+        assert job["status"] == "done", job
+        pages = job["result"]["pages"]
+        assert [(p["name"], p["url"], p["label"]) for p in pages] == [
+            ("page2", "http://site.example/contact", "Contact"),
+            ("page3", "http://site.example/about", "About"),
+            ("page4", "http://site.example/to-private", "To private"),
+        ]  # the PDF and the login page are not pages to audit
+        assert pages[0]["page"]["facts"]["title"] == "Contact Rosa's"
+        assert pages[0]["page"]["screenshots"]["full"] == ["page2-full-1.jpg"]
+        assert pages[1]["page"]["status"] == 404  # opened: a missing page is what a visitor would see
+        assert "private network" in pages[2]["error"] and "page" not in pages[2]
+        messages = [e["message"] for e in job["events"]]
+        assert "Visiting page 2 of 4: Contact (http://site.example/contact)" in messages
+        assert any(m.startswith("Couldn't open page 4 of 4 (http://site.example/to-private)") for m in messages)
+        assert "Visited 3 of 4 pages" in messages
+        links = {r["url"]: r["result"] for r in job["result"]["links"]["results"]}
+        assert links["http://site.example/old-menu"] == "broken"  # found on the contact page
+        assert '{"page2": ' in prompts[0] and '{"page3": ' in prompts[0] and "page4" not in prompts[0]
+        assert client.get(f"/api/scans/{job_id}/files/page2-full-1.jpg").status_code == 200

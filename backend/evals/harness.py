@@ -167,7 +167,7 @@ def run_api(args: argparse.Namespace, scope: Scope, checks: Checks) -> None:
         result = job["result"] or {}
         print(f"  outcome: {result.get('outcome')} {result.get('reason', '')}")
         shots = (result.get("home") or {}).get("screenshots") or {}
-        for name in (shots.get("top"), shots.get("full")):
+        for name in [shots.get("top"), *(shots.get("full") or [])]:
             if name:
                 status, headers, data = http(f"{base}/api/scans/{job_id}/files/{name}")
                 checks.check(status == 200 and headers.get("content-type") == "image/jpeg" and data[:2] == b"\xff\xd8",

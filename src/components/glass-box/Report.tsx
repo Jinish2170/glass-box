@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { fileUrl, type Hop, type IncompleteResult, type Speed, type StoppedResult } from "@/lib/api";
+import { FULL_PAGE_SEGMENT, fileUrl, type Hop, type IncompleteResult, type PageEntry, type PageVisit, type Speed, type StoppedResult } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const STOP_TITLES: Record<string, string> = {
@@ -59,11 +59,17 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 
 type Row = [label: string, value: ReactNode, tone?: Tone];
 
-function Facts({ rows }: { rows: Row[] }) {
+function Facts({ rows, compact }: { rows: Row[]; compact?: boolean }) {
   return (
     <dl className="divide-y divide-border rounded-xl border border-border bg-surface">
       {rows.map(([label, value, tone]) => (
-        <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-6">
+        <div
+          key={label}
+          className={cn(
+            "grid gap-1 px-4 py-3 sm:gap-6",
+            compact ? "sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]" : "sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
+          )}
+        >
           <dt className="text-sm text-muted">{label}</dt>
           <dd className={cn("flex min-w-0 items-baseline gap-2 break-words text-sm", tone ? TONE_TEXT[tone] : "text-foreground")}>
             {tone && tone !== "neutral" && <span aria-hidden="true" className={cn("relative top-[-1px] size-1.5 shrink-0 rounded-full", TONE_DOT[tone])} />}
@@ -158,6 +164,7 @@ const NAV = [
   ["overview", "At a glance"],
   ["findings", "Score and findings"],
   ["screenshots", "What a visitor sees"],
+  ["pages", "Other pages"],
   ["links", "Links"],
   ["seo", "Search engines"],
   ["speed", "Speed"],
@@ -165,10 +172,9 @@ const NAV = [
 ] as const;
 
 export function Report({ jobId, result }: { jobId: string; result: IncompleteResult }) {
-  const { home, seo, links, network, words, speed } = result;
+  const { home, pages, seo, links, network, words, speed } = result;
   const { facts } = home;
   const viewport = home.device.viewport;
-  const fullHeight = Math.min(facts.page_height, 12000);
   const privateBlocked = network.refused.filter((r) => r.reason === "unsafe_url");
   const blockedAi = Object.entries(seo.robots_txt.ai_crawlers_allowed).filter(([, ok]) => !ok).map(([bot]) => bot);
   const blockedSearch = Object.entries(seo.robots_txt.search_crawlers_allowed).filter(([, ok]) => !ok).map(([bot]) => bot);
@@ -180,7 +186,7 @@ export function Report({ jobId, result }: { jobId: string; result: IncompleteRes
     <div className="grid gap-10 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-14" data-testid="report">
       <nav aria-label="Report sections" className="hidden lg:block">
         <ul className="sticky top-24 space-y-1 text-sm">
-          {NAV.map(([id, label]) => (
+          {NAV.filter(([id]) => id !== "pages" || pages.length > 0).map(([id, label]) => (
             <li key={id}>
               <a href={`#${id}`} className="block rounded-md px-2 py-1 text-muted transition-colors hover:bg-subtle hover:text-foreground">
                 {label}
@@ -240,51 +246,32 @@ export function Report({ jobId, result }: { jobId: string; result: IncompleteRes
           intro={`Captured on a ${home.device.name}-sized screen (${viewport.width}×${viewport.height}), the way a customer on a phone first meets your site.`}
         >
           <div className="grid gap-8 sm:grid-cols-2">
-            <figure>
-              <a
-                href={fileUrl(jobId, home.screenshots.top)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mx-auto block max-w-[280px] rounded-[30px] border border-border-strong bg-surface p-1.5 shadow-card"
-              >
-                <Image
-                  unoptimized
-                  src={fileUrl(jobId, home.screenshots.top)}
-                  alt={`First screen of ${home.url} on a phone`}
-                  width={viewport.width}
-                  height={viewport.height}
-                  className="h-auto w-full rounded-[24px]"
-                />
-              </a>
-              <figcaption className="mt-3 text-center text-[13px] text-muted">First screen, before scrolling</figcaption>
-            </figure>
-            <figure>
-              <div className="mx-auto max-h-[560px] max-w-[280px] overflow-y-auto rounded-2xl border border-border-strong bg-surface shadow-card">
-                <Image
-                  unoptimized
-                  src={fileUrl(jobId, home.screenshots.full)}
-                  alt={`Full page of ${home.url} on a phone`}
-                  width={viewport.width}
-                  height={fullHeight}
-                  className="h-auto w-full"
-                />
-              </div>
-              <figcaption className="mt-3 text-center text-[13px] text-muted">
-                Full page, scroll inside the frame
-                {home.screenshots.full_page_cut ? ` (cut at ${fullHeight.toLocaleString("en-US")} px)` : ""}.{" "}
-                <Verify href={fileUrl(jobId, home.screenshots.full)}>Open full size</Verify>
-              </figcaption>
-            </figure>
+            <FirstScreen jobId={jobId} visit={home} />
+            <FullPage jobId={jobId} visit={home} />
           </div>
         </Section>
+
+        {pages.length > 0 && (
+          <Section
+            id="pages"
+            title="Other pages we visited"
+            intro="Chosen by fixed rules from your homepage's links: the pages customers look for first, like contact, services and about, opened on the same phone."
+          >
+            <div className="space-y-6">
+              {pages.map((entry) => (
+                <PageCard key={entry.name} jobId={jobId} entry={entry} />
+              ))}
+            </div>
+          </Section>
+        )}
 
         <Section
           id="links"
           title="Links"
           intro={
             <>
-              We opened {links.checked} of the {links.checked + links.skipped} links on your homepage (up to 40, your own pages
-              first) to see where each one leads.
+              We opened {links.checked} of the {links.checked + links.skipped} links on{" "}
+              {pages.length > 0 ? "the pages we visited" : "your homepage"} (your own pages first) to see where each one leads.
             </>
           }
         >
@@ -409,6 +396,129 @@ export function Report({ jobId, result }: { jobId: string; result: IncompleteRes
         </Section>
       </div>
     </div>
+  );
+}
+
+function FirstScreen({ jobId, visit, small }: { jobId: string; visit: PageVisit; small?: boolean }) {
+  const { width, height } = visit.device.viewport;
+  return (
+    <figure>
+      <a
+        href={fileUrl(jobId, visit.screenshots.top)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn("mx-auto block rounded-[30px] border border-border-strong bg-surface p-1.5 shadow-card", small ? "max-w-[200px]" : "max-w-[280px]")}
+      >
+        <Image
+          unoptimized
+          src={fileUrl(jobId, visit.screenshots.top)}
+          alt={`First screen of ${visit.url} on a phone`}
+          width={width}
+          height={height}
+          className="h-auto w-full rounded-[24px]"
+        />
+      </a>
+      <figcaption className="mt-3 text-center text-[13px] text-muted">First screen, before scrolling</figcaption>
+    </figure>
+  );
+}
+
+/** The whole page, saved in segments top to bottom, stacked back into one scrollable picture. */
+function FullPage({ jobId, visit, small }: { jobId: string; visit: PageVisit; small?: boolean }) {
+  const { full, full_height, full_page_cut } = visit.screenshots;
+  const px = (n: number) => `${n.toLocaleString("en-US")} px`;
+  return (
+    <figure>
+      <div
+        className={cn(
+          "mx-auto overflow-y-auto rounded-2xl border border-border-strong bg-surface shadow-card",
+          small ? "max-h-[420px] max-w-[200px]" : "max-h-[560px] max-w-[280px]",
+        )}
+        data-testid="full-page"
+      >
+        {full.map((name, i) => (
+          <Image
+            key={name}
+            unoptimized
+            src={fileUrl(jobId, name)}
+            alt={i === 0 ? `Full page of ${visit.url} on a phone` : ""}
+            width={visit.device.viewport.width}
+            height={Math.min(FULL_PAGE_SEGMENT, full_height - i * FULL_PAGE_SEGMENT)}
+            className="block h-auto w-full"
+          />
+        ))}
+      </div>
+      <figcaption className="mt-3 text-center text-[13px] text-muted text-balance">
+        {full_page_cut ? (
+          <span className="text-warn">
+            Cut at {px(full_height)}: the page is {px(visit.facts.page_height)} tall and we save up to {px(full_height)}.
+          </span>
+        ) : (
+          `Full page, all ${px(full_height)}; scroll inside the frame.`
+        )}{" "}
+        {full.length === 1 ? (
+          <Verify href={fileUrl(jobId, full[0])}>Open full size</Verify>
+        ) : (
+          <>
+            Full size, top to bottom:{" "}
+            {full.map((name, i) => (
+              <span key={name}>
+                {i > 0 && ", "}
+                <Verify href={fileUrl(jobId, name)}>{`part ${i + 1}`}</Verify>
+              </span>
+            ))}
+          </>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
+function PageCard({ jobId, entry }: { jobId: string; entry: PageEntry }) {
+  const visit = entry.page;
+  return (
+    <article className="rounded-2xl border border-border bg-surface p-5 sm:p-6" data-testid="visited-page" data-page={entry.name}>
+      <p className="text-[13px] font-medium text-accent">{entry.label}</p>
+      <h3 className="mt-1 font-semibold">{visit?.facts.title || entry.label}</h3>
+      <p className="mt-1 text-[13px] text-muted">
+        <Verify href={visit?.url ?? entry.url}>{visit?.url ?? entry.url}</Verify>
+      </p>
+      {!visit ? (
+        <p className="mt-4 text-sm text-warn">We couldn&apos;t open this page: {entry.error}</p>
+      ) : (
+        <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-[200px_200px_minmax(0,1fr)]">
+          <FirstScreen jobId={jobId} visit={visit} small />
+          <FullPage jobId={jobId} visit={visit} small />
+          <div className="sm:col-span-2 lg:col-span-1">
+            <PageFacts visit={visit} />
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function PageFacts({ visit }: { visit: PageVisit }) {
+  const { facts, problems, contact } = visit;
+  const failed = problems.failed_requests.length + problems.error_responses.length;
+  return (
+    <Facts
+      compact
+      rows={[
+        ["Answer", visit.status == null ? "Unknown" : String(visit.status), visit.status != null && visit.status >= 400 ? "bad" : undefined],
+        ["Words a visitor sees", facts.word_count.toLocaleString("en-US"), facts.word_count < 50 ? "warn" : undefined],
+        ["Links / forms / buttons", `${facts.links.length} / ${facts.forms.length} / ${facts.buttons.length}`],
+        ["Tap-to-call links", contact.phone_links.join(", ") || "None"],
+        ["Email links", contact.email_links.join(", ") || "None"],
+        [
+          "Images",
+          `${facts.images.total} total, ${facts.images.missing_alt} missing alt text, ${facts.images.broken} broken`,
+          facts.images.broken ? "bad" : facts.images.missing_alt ? "warn" : undefined,
+        ],
+        ["Console errors", String(problems.console_errors.length), problems.console_errors.length ? "warn" : undefined],
+        ["Failed requests", String(failed), failed ? "warn" : undefined],
+      ]}
+    />
   );
 }
 

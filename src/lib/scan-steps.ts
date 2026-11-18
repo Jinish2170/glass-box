@@ -16,7 +16,7 @@ interface StepInfo {
 export const STEPS: readonly StepInfo[] = [
   { id: "reach", label: "Finding your site", headline: "Making sure your address works and is safe to visit", topic: "visit" },
   { id: "visit", label: "Visiting on a phone", headline: "Opening your site the way a phone visitor would", topic: "visit" },
-  { id: "links", label: "Checking your links", headline: "Checking every link on your homepage still works", topic: "links" },
+  { id: "links", label: "Checking your links", headline: "Checking that the links on your pages still work", topic: "links" },
   { id: "seo", label: "Checking what search engines see", headline: "Checking what Google and other search engines can read", topic: "seo" },
   { id: "speed", label: "Timing your page", headline: "Timing how fast your page loads on a typical phone", topic: "speed" },
   { id: "review", label: "Reading it like a customer", headline: "Reading your page the way a first-time customer would", topic: "review" },
@@ -32,7 +32,7 @@ export interface ScanProgress {
   steps: Step[];
   /** The step the headline talks about: the first active (or stopped) one. Null while queued or once finished. */
   current: Step | null;
-  /** Screenshots in the order they arrived: the homepage first, then pages the reviewer opened. */
+  /** Screenshots in the order they arrived: the homepage first, then the site's other pages. */
   screenshots: { url: string; top: string }[];
 }
 
@@ -102,9 +102,15 @@ function apply(tally: Tally, event: JobEvent) {
   } else if (message.includes(" redirects to ")) {
     tally.redirects += 1;
   } else if (message.startsWith("Read ") && shots?.top) {
-    const read = /: ([\d,]+) words, ([\d,]+) links/.exec(message);
-    complete(draft, "visit", read ? `Read ${read[1]} words and found ${read[2]} link${read[2] === "1" ? "" : "s"}` : "Saved what a visitor sees");
+    if (screenshots.length === 0) {
+      const read = /: ([\d,]+) words, ([\d,]+) links/.exec(message);
+      draft.visit.detail = read ? `Read ${read[1]} words and found ${read[2]} link${read[2] === "1" ? "" : "s"}` : "Saved what a visitor sees";
+    }
     screenshots.push({ url: message.slice(5, message.indexOf(": ")), top: shots.top });
+  } else if (message.startsWith("Visiting page ") && typeof data?.label === "string") {
+    draft.visit.detail = `Visiting your ${data.label} page (${String(data.number)} of ${String(data.total)})`;
+  } else if (message.startsWith("Visited ") && typeof data?.visited === "number") {
+    draft.visit.detail = `Visited ${data.visited} of ${plural(Number(data.total), "page")}`;
   } else if (message.startsWith("Checking links, technical SEO and speed")) {
     activate(draft, ["links", "seo", "speed"]);
   } else if (message.startsWith("Checked ") && data?.counts) {
@@ -115,22 +121,9 @@ function apply(tally: Tally, event: JobEvent) {
     complete(draft, "speed", speedDetail(message));
   } else if (message.startsWith("Reviewing the evidence")) {
     activate(draft, ["review"]);
-  } else if (message.startsWith("AI review step") && shots?.top) {
-    const opened = message.slice(message.indexOf("opened ") + 7);
-    draft.review.detail = `Looked at ${pathOf(opened)}`;
-    screenshots.push({ url: opened, top: shots.top });
   } else if (message.startsWith("AI review:")) {
     complete(draft, "review", draft.review.detail);
     activate(draft, ["report"]);
-  }
-}
-
-function pathOf(url: string): string {
-  try {
-    const { pathname } = new URL(url);
-    return pathname === "/" ? "the homepage" : pathname;
-  } catch {
-    return url;
   }
 }
 
