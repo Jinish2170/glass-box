@@ -32,7 +32,10 @@ NAVIGATION_TIMEOUT_MS = 30_000
 LOAD_TIMEOUT_MS = 10_000  # one slow image should not stop the audit; visitors see the page anyway
 SETTLE_TIMEOUT_MS = 5_000  # wait for the network to go quiet; chat widgets and ads may never be quiet
 MAX_SCROLL_STEPS = 20  # one screen height each, to trigger lazy-loaded images and sections
-MAX_FULL_PAGE_HEIGHT = 12_000  # CSS pixels; longer pages are cut in the full-page screenshot
+# CSS pixels. The full page is saved as several images of FULL_PAGE_SEGMENT each, which keeps every file and every
+# capture small; pages longer than MAX_FULL_PAGE_HEIGHT (usually endless feeds) are cut there.
+FULL_PAGE_SEGMENT = 4_000
+MAX_FULL_PAGE_HEIGHT = 40_000
 MAX_TEXT_CHARS = 20_000
 MAX_LOG_ENTRIES = 30
 
@@ -162,7 +165,7 @@ class BrowserSession:
         await self._stack.aclose()
 
     async def open_page(self, url: str, name: str) -> dict[str, Any]:
-        """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full.jpg` as proof."""
+        """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full-<n>.jpg` as proof."""
         assert self._context is not None, "use BrowserSession as an async context manager"
         page = await self._context.new_page()
         watch = _PageWatch(page)
@@ -210,7 +213,7 @@ class BrowserSession:
     ) -> dict[str, Any]:
         self._ensure_web_page(page, watch)
         self.files_dir.mkdir(parents=True, exist_ok=True)
-        top, full = f"{name}-top.jpg", f"{name}-full.jpg"
+        top = f"{name}-top.jpg"
         # The first impression, before any scrolling (scrolling can change a page, e.g. open a pop-up),
         # at the phone's real pixel density.
         await page.screenshot(path=self.files_dir / top, type="jpeg", quality=80, animations="disabled")
@@ -220,16 +223,25 @@ class BrowserSession:
         facts = await page.evaluate(FACTS_JS, MAX_TEXT_CHARS)
         viewport = facts.pop("viewport")
         page_height = facts["page_height"]
-        await page.screenshot(
-            path=self.files_dir / full,
-            type="jpeg",
-            quality=70,
-            animations="disabled",
-            scale="css",  # one image pixel per CSS pixel keeps long pages a reasonable size
-            full_page=True,
-            clip={"x": 0, "y": 0, "width": viewport["width"], "height": min(page_height, MAX_FULL_PAGE_HEIGHT)},
-        )
-        screenshots = {"top": top, "full": full, "full_page_cut": page_height > MAX_FULL_PAGE_HEIGHT}
+        full_height = max(1, min(page_height, MAX_FULL_PAGE_HEIGHT))
+        full = [f"{name}-full-{n}.jpg" for n in range(1, -(-full_height // FULL_PAGE_SEGMENT) + 1)]
+        for n, file in enumerate(full):
+            top_y = n * FULL_PAGE_SEGMENT
+            await page.screenshot(
+                path=self.files_dir / file,
+                type="jpeg",
+                quality=70,
+                animations="disabled",
+                scale="css",  # one image pixel per CSS pixel keeps long pages a reasonable size
+                full_page=True,
+                clip={"x": 0, "y": top_y, "width": viewport["width"], "height": min(FULL_PAGE_SEGMENT, full_height - top_y)},
+            )
+        screenshots = {
+            "top": top,
+            "full": full,  # top to bottom; together they show the first `full_height` CSS pixels of the page
+            "full_height": full_height,
+            "full_page_cut": page_height > full_height,
+        }
         links = facts["links"]
         site = _site(page.url)
         for link in links:

@@ -12,16 +12,21 @@ from .errors import ScanStopped
 from .fetch import PinnedBackend, fetch
 from .url_safety import Resolver, system_resolver
 
-MAX_LINKS = 40  # internal links first; each costs a request
+MAX_LINKS = 40  # per scan when only the homepage is read; internal links first; each costs a request
+MAX_LINKS_PER_EXTRA_PAGE = 20
 CONCURRENCY = 6
 MAX_BODY_BYTES = 1  # only the status matters
 BROKEN_REASONS = {"not_found": "domain_not_found", "tls_error": "tls_error", "too_many_redirects": "redirect_loop"}
 
 
 async def check_links(
-    links: list[dict[str, Any]], resolve: Resolver = system_resolver, backend: PinnedBackend | None = None
+    links: list[dict[str, Any]],
+    resolve: Resolver = system_resolver,
+    backend: PinnedBackend | None = None,
+    max_links: int = MAX_LINKS,
 ) -> dict[str, Any]:
-    targets = _targets(links)
+    """Check `links` (from every page visited, homepage first), each address once."""
+    targets = _targets(links, max_links)
     slots = asyncio.Semaphore(CONCURRENCY)
 
     async def check(url: str) -> dict[str, Any]:
@@ -63,11 +68,11 @@ async def _check_one(url: str, resolve: Resolver, backend: PinnedBackend | None)
     return {"status": status, "result": result, "final_url": response.final_url}
 
 
-def _targets(links: list[dict[str, Any]]) -> list[str]:
+def _targets(links: list[dict[str, Any]], max_links: int) -> list[str]:
     unique = _unique_web_links(links)
     internal = [url for url, is_internal in unique.items() if is_internal]
     external = [url for url, is_internal in unique.items() if not is_internal]
-    return (internal + external)[:MAX_LINKS]
+    return (internal + external)[:max_links]
 
 
 def _unique_web_links(links: list[dict[str, Any]]) -> dict[str, bool]:

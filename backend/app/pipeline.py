@@ -1,9 +1,15 @@
-"""The scan pipeline (DESIGN.md section 4). Steps are added one at a time."""
+"""The scan pipeline (DESIGN.md section 4). Steps are added one at a time.
+
+The frontend turns these progress messages into client-facing steps by their prefixes (src/lib/scan-steps.ts),
+so a reworded message needs the matching change there.
+"""
 
 import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
+
+from playwright.async_api import Error as PlaywrightError
 
 from . import llm
 from .agent import run_agent
@@ -12,14 +18,17 @@ from .errors import ScanStopped
 from .fetch import PinnedBackend, fetch_page, hop_view, html_word_count
 from .gate_proxy import Connector, open_connection
 from .jobs import Job
-from .links import check_links
+from .links import MAX_LINKS, MAX_LINKS_PER_EXTRA_PAGE, check_links
 from .modes import MODE_LIMITS
+from .pages import PageChoice, choose_pages
 from .seo import check_seo
 from .speed import check_speed
 from .url_safety import Resolver, system_resolver
 
 SpeedCheck = Callable[[str], Awaitable[dict[str, Any]]]
 WRAP_UP_SECONDS = 5.0
+# Share of the tier's time limit the extra page visits may use; the checks and the AI review need the rest.
+PAGE_VISIT_SHARE = 0.5
 
 
 async def run_scan(
@@ -31,23 +40,32 @@ async def run_scan(
     speed_check: SpeedCheck = check_speed,
     model: llm.Model = llm.call,
 ) -> dict[str, Any]:
+    limits = MODE_LIMITS[job.mode]
+    started = asyncio.get_running_loop().time() - _elapsed(job)  # in event-loop time, for deadlines
     try:
         # Steps 0 + 1: safety gate on every hop, then reachability.
         page = await fetch_page(job.url, job.emit, resolve, backend)
-        # The page in a real browser: what a visitor sees, with screenshots as proof. It runs alone, so a busy
+        # The pages in a real browser: what a visitor sees, with screenshots as proof. They run alone, so a busy
         # machine can't slow down what we measure.
         await job.emit("Opening the page in a real browser, on a phone-sized screen")
         async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
             home = await browser.open_page(page.final_url, "home")
+            await _report_visit(job, home)
+            # Standard and Deep: the site's other main pages, chosen by rules from the homepage's links.
+            choices = choose_pages(home["url"], home["facts"]["links"], limits.max_pages - 1)
+            pages = await _visit_pages(job, browser, choices, started + limits.max_seconds * PAGE_VISIT_SHARE)
             network = browser.network()
-        await _report_visit(job, home, network)
+        await _report_network(job, network)
+        visited = {entry["name"]: entry["page"] for entry in pages if "page" in entry}
 
         # Step 2: static checks, side by side. The speed test is the slow one (30-90 s).
         await job.emit("Checking links, technical SEO and speed")
         speed_task = asyncio.create_task(speed_check(page.final_url))
+        all_links = home["facts"]["links"] + [link for p in visited.values() for link in p["facts"]["links"]]
+        max_links = MAX_LINKS + MAX_LINKS_PER_EXTRA_PAGE * len(visited)
         try:
             links, seo = await asyncio.gather(
-                check_links(home["facts"]["links"], resolve, backend), check_seo(page, home, resolve, backend)
+                check_links(all_links, resolve, backend, max_links), check_seo(page, home, resolve, backend)
             )
             await _report_checks(job, links, seo)
             speed = await speed_task
@@ -57,15 +75,12 @@ async def run_scan(
 
         # Step 4: the AI review, with whatever time the scan has left (minus a moment to save the result).
         await job.emit("Reviewing the evidence with the AI auditor")
-        limits = MODE_LIMITS[job.mode]
-        elapsed = (datetime.now(UTC) - job.started_at).total_seconds() if job.started_at else 0.0
         review = await run_agent(
-            {"home": home, "links": links, "seo": seo, "speed": speed},
+            {"home": home, **visited, "links": links, "seo": seo, "speed": speed},
             limits,
             job.emit,
-            deadline=asyncio.get_running_loop().time() + limits.max_seconds - elapsed - WRAP_UP_SECONDS,
+            deadline=started + limits.max_seconds - WRAP_UP_SECONDS,
             model=model,
-            open_browser=lambda: BrowserSession(job.files_dir, resolve=resolve, connect=connect),
         )
         await _report_review(job, review["agent"], len(review["findings"]))
     except ScanStopped as stop:
@@ -88,7 +103,7 @@ async def run_scan(
         "links": links,
         "seo": seo,
         "findings": review["findings"],
-        "pages": review["pages"],
+        "pages": pages,
         "agent": review["agent"],
         "note": "Later scan steps not built yet",
     }
@@ -102,12 +117,52 @@ async def _report_review(job: Job, agent: dict[str, Any], findings: int) -> None
     )
 
 
-async def _report_visit(job: Job, home: dict[str, Any], network: dict[str, Any]) -> None:
-    facts = home["facts"]
+def _elapsed(job: Job) -> float:
+    return (datetime.now(UTC) - job.started_at).total_seconds() if job.started_at else 0.0
+
+
+async def _visit_pages(
+    job: Job, browser: BrowserSession, choices: list[PageChoice], deadline: float
+) -> list[dict[str, Any]]:
+    """Open each chosen page in turn. A page that fails is recorded with the reason; it never stops the scan."""
+    total = len(choices) + 1  # the homepage is page 1
+    entries: list[dict[str, Any]] = []
+    for number, choice in enumerate(choices, start=2):
+        entry: dict[str, Any] = {"name": f"page{number}", "url": choice.url, "label": choice.label}
+        entries.append(entry)
+        if asyncio.get_running_loop().time() >= deadline:
+            entry["error"] = "Not opened: the time for page visits ran out"
+            continue
+        progress = {"url": choice.url, "label": choice.label, "number": number, "total": total}
+        await job.emit(f"Visiting page {number} of {total}: {choice.label} ({choice.url})", progress)
+        try:
+            async with asyncio.timeout_at(deadline):
+                entry["page"] = await browser.open_page(choice.url, entry["name"])
+        except TimeoutError:
+            entry["error"] = "Not finished: the time for page visits ran out"
+        except ScanStopped as stop:
+            entry["error"] = stop.message
+        except PlaywrightError as exc:  # e.g. the tab crashed
+            entry["error"] = str(exc).partition("\n")[0][:200]
+        if "page" in entry:
+            await _report_visit(job, entry["page"])
+        else:
+            await job.emit(f"Couldn't open page {number} of {total} ({choice.url}): {entry['error']}", progress)
+    if choices:
+        opened = sum("page" in entry for entry in entries)
+        await job.emit(f"Visited {opened + 1} of {total} pages", {"visited": opened + 1, "total": total})
+    return entries
+
+
+async def _report_visit(job: Job, visit: dict[str, Any]) -> None:
+    facts = visit["facts"]
     await job.emit(
-        f"Read {home['url']}: {facts['word_count']} words, {len(facts['links'])} links, screenshots saved",
-        {"screenshots": home["screenshots"]},
+        f"Read {visit['url']}: {facts['word_count']} words, {len(facts['links'])} links, screenshots saved",
+        {"screenshots": visit["screenshots"]},
     )
+
+
+async def _report_network(job: Job, network: dict[str, Any]) -> None:
     unsafe = sorted({r["host"] for r in network["refused"] if r["reason"] == "unsafe_url"})
     if unsafe:
         await job.emit(f"Blocked the page from connecting to {len(unsafe)} private or non-web address(es)", {"hosts": unsafe})
