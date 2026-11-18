@@ -34,7 +34,7 @@ export default function ScanProgress({ job, progress }: { job: Job; progress: Pr
             </div>
           </div>
         )}
-        <StepList steps={steps} />
+        <StepList steps={steps} findings={progress.findings} />
       </div>
     </MotionConfig>
   );
@@ -140,7 +140,7 @@ const STATE_TEXT: Record<Step["state"], string> = {
   stopped: "Stopped here",
 };
 
-function StepList({ steps }: { steps: Step[] }) {
+function StepList({ steps, findings }: { steps: Step[]; findings: Progress["findings"] }) {
   return (
     <ol data-testid="scan-steps" className="relative lg:col-start-1">
       {steps.map((step, i) => (
@@ -178,6 +178,24 @@ function StepList({ steps }: { steps: Step[] }) {
                 </motion.p>
               )}
             </AnimatePresence>
+            {step.id === "review" && findings.length > 0 && (
+              <ul data-testid="live-findings" className="mt-2 space-y-1.5" aria-live="polite">
+                <AnimatePresence initial={false}>
+                  {findings.slice(-3).map((f) => (
+                    <motion.li
+                      key={f.title}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, ease: EASE }}
+                      className="rounded-lg border border-border bg-surface px-3 py-2 text-[13px] leading-snug"
+                    >
+                      <span className="text-muted">{f.area} · </span>
+                      {f.title}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </ul>
+            )}
           </div>
         </li>
       ))}

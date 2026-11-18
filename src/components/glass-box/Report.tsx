@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { FULL_PAGE_SEGMENT, fileUrl, type Hop, type IncompleteResult, type PageEntry, type PageVisit, type Speed, type StoppedResult } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Findings } from "./Findings";
 
 const STOP_TITLES: Record<string, string> = {
   not_found: "This address doesn't exist",
@@ -81,7 +82,7 @@ function Facts({ rows, compact }: { rows: Row[]; compact?: boolean }) {
   );
 }
 
-function Verify({ href, children }: { href: string; children: ReactNode }) {
+export function Verify({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a
       href={href}
@@ -162,7 +163,7 @@ function Glance({ href, label, value, note, tone }: { href: string; label: strin
 
 const NAV = [
   ["overview", "At a glance"],
-  ["findings", "Score and findings"],
+  ["findings", "What to fix"],
   ["screenshots", "What a visitor sees"],
   ["pages", "Other pages"],
   ["links", "Links"],
@@ -230,14 +231,8 @@ export function Report({ jobId, result }: { jobId: string; result: IncompleteRes
           </div>
         </section>
 
-        <Section id="findings" title="Score and findings">
-          <div className="rounded-xl border border-dashed border-border-strong p-5">
-            <p className="text-sm font-medium">Coming soon</p>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
-              The step that scores the site and writes findings isn&apos;t built yet, so this report shows only what we measured. No
-              score is shown rather than a made-up one.
-            </p>
-          </div>
+        <Section id="findings" title="What to fix">
+          <Findings jobId={jobId} result={result} />
         </Section>
 
         <Section

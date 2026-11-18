@@ -34,6 +34,8 @@ export interface ScanProgress {
   current: Step | null;
   /** Screenshots in the order they arrived: the homepage first, then the site's other pages. */
   screenshots: { url: string; top: string }[];
+  /** Points the AI review has accepted so far, newest last. */
+  findings: { title: string; area: string }[];
 }
 
 type Draft = Record<StepId, { state: StepState; detail: string | null }>;
@@ -80,6 +82,7 @@ interface Tally {
   draft: Draft;
   redirects: number;
   screenshots: ScanProgress["screenshots"];
+  findings: ScanProgress["findings"];
 }
 
 function apply(tally: Tally, event: JobEvent) {
@@ -121,18 +124,26 @@ function apply(tally: Tally, event: JobEvent) {
     complete(draft, "speed", speedDetail(message));
   } else if (message.startsWith("Reviewing the evidence")) {
     activate(draft, ["review"]);
+    draft.review.detail = "Reading everything we measured";
+  } else if (message.startsWith("AI review step ") && typeof data?.area === "string") {
+    // Only accepted points carry an area; rejected attempts stay in the technical log.
+    tally.findings.push({ title: message.slice(message.indexOf(": ") + 2), area: data.area });
+    draft.review.detail = `${plural(tally.findings.length, "point")} to act on so far`;
+  } else if (message.startsWith("AI review stopped")) {
+    draft.review.detail = "The AI review couldn't run this time";
   } else if (message.startsWith("AI review:")) {
-    complete(draft, "review", draft.review.detail);
+    const n = tally.findings.length;
+    complete(draft, "review", n ? `${plural(n, "point")} to act on` : (draft.review.detail ?? "Nothing we could back up with evidence"));
     activate(draft, ["report"]);
   }
 }
 
 export function scanProgress(job: Job): ScanProgress {
   const draft = Object.fromEntries(ORDER.map((id) => [id, { state: "pending", detail: null }])) as Draft;
-  const tally: Tally = { draft, redirects: 0, screenshots: [] };
+  const tally: Tally = { draft, redirects: 0, screenshots: [], findings: [] };
   for (const event of job.events) apply(tally, event);
   if (job.status === "done" && job.result?.outcome === "incomplete") for (const id of ORDER) draft[id].state = "done";
   const steps = STEPS.map((info) => ({ ...info, ...draft[info.id] }));
   const current = steps.find((s) => s.state === "stopped") ?? steps.find((s) => s.state === "active") ?? null;
-  return { steps, current, screenshots: tally.screenshots };
+  return { steps, current, screenshots: tally.screenshots, findings: tally.findings };
 }

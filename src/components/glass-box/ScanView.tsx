@@ -193,14 +193,36 @@ function CopyLinkButton() {
   );
 }
 
+// An address that points at a file (robots.txt, a PDF...) can't be audited; its site's homepage can.
+function homepageInstead(job: Job): string | null {
+  if (job.result?.outcome !== "stopped" || job.result.reason !== "not_html") return null;
+  try {
+    const url = new URL(job.url);
+    return url.pathname === "/" && !url.search ? null : `${url.origin}/`;
+  } catch {
+    return null;
+  }
+}
+
 function RescanButton({ job }: { job: Job }) {
   const { start, pending, error } = useStartScan();
+  const homepage = homepageInstead(job);
+  const mode = MODE_INFO[job.mode].label;
   return (
     <div className="space-y-2">
-      <button onClick={() => void start(job.url, job.mode)} disabled={pending} className={buttonClass("primary")}>
-        {pending ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
-        Scan again
-      </button>
+      <div className="flex flex-wrap gap-2">
+        {homepage && (
+          <button onClick={() => void start(homepage, job.mode)} disabled={pending} className={buttonClass("primary")}>
+            {pending ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : null}
+            Scan the homepage instead ({mode})
+          </button>
+        )}
+        <button onClick={() => void start(job.url, job.mode)} disabled={pending} className={buttonClass(homepage ? "secondary" : "primary")}>
+          {pending && !homepage ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+          Scan again ({mode})
+        </button>
+      </div>
+      {homepage && <p className="text-sm text-muted">The homepage is {homepage}</p>}
       {error && (
         <p role="alert" className="text-sm text-bad">
           {error}

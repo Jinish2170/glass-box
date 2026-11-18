@@ -121,6 +121,27 @@ export const FULL_PAGE_SEGMENT = 4000;
 /** A page the scan chose from the homepage's links (backend/app/pages.py): visited, or why it wasn't. */
 export type PageEntry = { name: string; url: string; label: string } & ({ page: PageVisit; error?: never } | { page?: never; error: string });
 
+export const FINDING_AREAS = ["Clarity", "Offer", "Conversion", "Trust", "Experience", "Findability"] as const;
+export type FindingArea = (typeof FINDING_AREAS)[number];
+
+/** One point from the AI review (backend/app/agent.py), already checked against the evidence it cites. */
+export interface Finding {
+  area: FindingArea;
+  title: string;
+  evidence: { ref: string; value: unknown };
+  impact: string;
+  fix: string;
+}
+
+export interface AgentStats {
+  stop_reason: "finished" | "step_limit" | "token_limit" | "time_limit" | "model_unavailable" | string;
+  error: string | null;
+  steps: number;
+  rejected_calls: number;
+  tokens: { total: number; limit: number };
+  seconds: number;
+}
+
 export interface IncompleteResult {
   outcome: "incomplete";
   final_url: string;
@@ -141,6 +162,8 @@ export interface IncompleteResult {
   speed: Speed;
   links: { checked: number; skipped: number; counts: Record<string, number>; problems: LinkCheck[]; results: LinkCheck[] };
   seo: Seo;
+  findings: Finding[];
+  agent: AgentStats;
 }
 
 export type ScanResult = StoppedResult | IncompleteResult;
