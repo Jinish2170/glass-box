@@ -10,6 +10,7 @@ import type { BoxState, CapturedPage, Tone } from "./box-state";
 import type { Signal } from "./signals";
 import styles from "./preview.module.css";
 import { themeHex as c } from "./theme";
+import { shotsOf } from "./box-state";
 import { captureInView, type Workbench, type WorkbenchAction } from "./workbench";
 
 export interface StageProps {
@@ -30,7 +31,12 @@ export interface StageProps {
 
 // Box size in world units; the phone capture sits in the middle, signals hang in two columns either side.
 const BOX = { w: 5.4, h: 4.2, d: 1.8 };
-const PLANE_W = 1.7;
+// Phone captures are tall and narrow; a laptop capture is wide, so the case, the page and the panel columns widen.
+const LAYOUT = {
+  phone: { scale: 1, planeW: 1.7, panelX: 1.85, camera: 0 },
+  desktop: { scale: 1.3, planeW: 3.5, panelX: 2.75, camera: 1.6 },
+} as const;
+const PLANE_W = LAYOUT.phone.planeW;
 const PLANE_MAX_H = 3.6;
 const PER_SIDE = 5;
 const SEGMENT_PX = 4000; // FULL_PAGE_SEGMENT in backend/app/browser.py
@@ -62,6 +68,7 @@ export default function Stage3D(props: StageProps) {
         <planeGeometry args={[18, 10]} />
         <meshStandardMaterial color={c.raised} roughness={0.95} />
       </mesh>
+      <CameraRig z={(props.fullscreen ? 8.2 : 9.4) + LAYOUT[wideOf(props) ? "desktop" : "phone"].camera} />
       <PresentationControls global polar={[-0.25, 0.3]} azimuth={[-0.75, 0.75]} speed={1.4} damping={0.2} snap={false} cursor>
         <Scene {...props} portal={wrapper} />
       </PresentationControls>
@@ -71,8 +78,21 @@ export default function Stage3D(props: StageProps) {
   );
 }
 
+function wideOf({ captures, workbench }: Pick<StageProps, "captures" | "workbench">): boolean {
+  return workbench.view.device === "desktop" && !!captureInView(captures, workbench.view)?.desktop;
+}
+
+/** Eases the camera back when the case widens for a laptop capture, instead of jumping. */
+function CameraRig({ z }: { z: number }) {
+  useFrame(({ camera }, delta) => {
+    camera.position.z += (z - camera.position.z) * (1 - Math.exp(-delta * 4));
+  });
+  return null;
+}
+
 function Scene({ jobId, captures, signals, workbench, dispatch, live, portal, fullscreen, focused }: StageProps & { portal: React.RefObject<HTMLDivElement | null> }) {
   const capture = captureInView(captures, workbench.view);
+  const layout = LAYOUT[wideOf({ captures, workbench }) ? "desktop" : "phone"];
   const { left, right } = useMemo(() => {
     const shown = signals.slice(0, PER_SIDE * 2);
     return { left: shown.filter((_, i) => i % 2 === 0), right: shown.filter((_, i) => i % 2 === 1) };
@@ -80,21 +100,26 @@ function Scene({ jobId, captures, signals, workbench, dispatch, live, portal, fu
 
   return (
     <group>
-      <GlassCase />
-      {jobId && capture ? <Capture jobId={jobId} capture={capture} workbench={workbench} live={live} /> : <EmptyPage live={live} />}
+      <GlassCase scale={layout.scale} />
+      {jobId && capture ? <Capture jobId={jobId} capture={capture} workbench={workbench} live={live} planeW={layout.planeW} /> : <EmptyPage live={live} />}
       {!focused && left.map((s, i) => (
-        <SignalPanel key={s.id} signal={s} slot={[-1, i, left.length]} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
+        <SignalPanel key={s.id} signal={s} slot={[-1, i, left.length]} panelX={layout.panelX} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
       ))}
       {!focused && right.map((s, i) => (
-        <SignalPanel key={s.id} signal={s} slot={[1, i, right.length]} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
+        <SignalPanel key={s.id} signal={s} slot={[1, i, right.length]} panelX={layout.panelX} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
       ))}
     </group>
   );
 }
 
-function GlassCase() {
+function GlassCase({ scale }: { scale: number }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    const g = group.current;
+    if (g) g.scale.x += (scale - g.scale.x) * (1 - Math.exp(-delta * 5));
+  });
   return (
-    <group>
+    <group ref={group}>
       <RoundedBox args={[BOX.w, BOX.h, BOX.d]} radius={0.06} smoothness={4}>
         {/* Clear glass: environment reflections, clearcoat and lit edges, no refraction. Refraction blurred the
             screenshot the visitor needs to read and cost too much on integrated GPUs (29 fps at 1080p). */}
@@ -147,17 +172,18 @@ function useTexture(url: string | null): ImageTexture | null {
   return texture;
 }
 
-function Capture({ jobId, capture, workbench, live }: { jobId: string; capture: CapturedPage; workbench: Workbench; live: boolean }) {
-  const top = useTexture(fileUrl(jobId, capture.top));
+function Capture({ jobId, capture, workbench, live, planeW: PLANE_W }: { jobId: string; capture: CapturedPage; workbench: Workbench; live: boolean; planeW: number }) {
+  const shots = shotsOf(capture, workbench.view.device);
+  const top = useTexture(fileUrl(jobId, shots.top));
   const aspect = top ? top.image.height / top.image.width : 2;
   const planeH = Math.min(PLANE_W * aspect, PLANE_MAX_H);
 
   // Full-page mode: show a phone-screen-sized window of the full capture, moved by the scroll value.
-  const full = workbench.view.mode === "full" && capture.full.length > 0 && capture.fullHeight;
+  const full = workbench.view.mode === "full" && shots.full.length > 0 && shots.fullHeight;
   const windowPx = top ? (top.image.width * planeH) / PLANE_W : 840;
-  const y = full ? workbench.view.scroll * Math.max(0, (capture.fullHeight ?? 0) - windowPx) : 0;
-  const segment = Math.min(capture.full.length - 1, Math.floor(y / SEGMENT_PX));
-  const segmentTexture = useTexture(full ? fileUrl(jobId, capture.full[Math.max(0, segment)]) : null);
+  const y = full ? workbench.view.scroll * Math.max(0, (shots.fullHeight ?? 0) - windowPx) : 0;
+  const segment = Math.min(shots.full.length - 1, Math.floor(y / SEGMENT_PX));
+  const segmentTexture = useTexture(full ? fileUrl(jobId, shots.full[Math.max(0, segment)]) : null);
 
   const map = full && segmentTexture ? segmentTexture : top;
   if (full && segmentTexture) {
@@ -181,7 +207,7 @@ function Capture({ jobId, capture, workbench, live }: { jobId: string; capture: 
         {/* Keyed by texture: a material first compiled without a map ignores one added later. */}
         <meshBasicMaterial key={map?.uuid ?? "empty"} map={map ?? null} color={map ? c.screen : c.raised} toneMapped={false} />
       </mesh>
-      {live && <ScanBeam height={planeH} />}
+      {live && <ScanBeam height={planeH} width={PLANE_W} />}
     </group>
   );
 }
@@ -198,14 +224,14 @@ function EmptyPage({ live }: { live: boolean }) {
   );
 }
 
-function ScanBeam({ height }: { height: number }) {
+function ScanBeam({ height, width = PLANE_W }: { height: number; width?: number }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (ref.current) ref.current.position.y = height / 2 - ((clock.elapsedTime * 0.45) % 1) * height;
   });
   return (
     <mesh ref={ref} position={[0, 0, 0.02]}>
-      <planeGeometry args={[PLANE_W, 0.025]} />
+      <planeGeometry args={[width, 0.025]} />
       <meshBasicMaterial color={c.accent} transparent opacity={0.85} toneMapped={false} />
     </mesh>
   );
@@ -219,9 +245,11 @@ function SignalPanel({
   dispatch,
   portal,
   large,
+  panelX,
 }: {
   portal: React.RefObject<HTMLDivElement | null>;
   large: boolean;
+  panelX: number;
   signal: Signal;
   slot: [side: -1 | 1, index: number, count: number];
   workbench: Workbench;
@@ -231,11 +259,11 @@ function SignalPanel({
   const open = workbench.open === signal.id;
   const spacing = Math.min(0.78, (BOX.h - 0.6) / Math.max(1, count));
   const home = useMemo(
-    () => new THREE.Vector3(side * 1.85, (count - 1) * spacing * 0.5 - index * spacing, 0.15),
-    [side, index, count, spacing],
+    () => new THREE.Vector3(side * panelX, (count - 1) * spacing * 0.5 - index * spacing, 0.15),
+    [side, index, count, spacing, panelX],
   );
   // Pulled out: forward through the glass and towards the middle, turned to face the viewer.
-  const pulled = useMemo(() => new THREE.Vector3(side * 1.4, home.y * 0.6, BOX.d / 2 + 0.55), [side, home.y]);
+  const pulled = useMemo(() => new THREE.Vector3(side * (panelX - 0.45), home.y * 0.6, BOX.d / 2 + 0.55), [side, home.y, panelX]);
   const [offset, setOffset] = useState(0);
 
   useFrame((_, delta) => {

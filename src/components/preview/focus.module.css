@@ -247,3 +247,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sweep { display: none; }
 }
+
+.deviceSwitch { display: inline-flex; border: 1px solid var(--line-strong); }
+.deviceSwitch button { padding: 2px 8px; font-family: var(--font-geist-mono), monospace; font-size: 10.5px; color: var(--muted); }
+.deviceSwitch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.specimenHead { gap: 10px; }

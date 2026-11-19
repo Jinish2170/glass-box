@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { fileUrl } from "@/lib/api";
-import type { CapturedPage } from "./box-state";
+import { shotsOf, type CapturedPage, type Device } from "./box-state";
 import { EvidenceView } from "./evidence-views";
 import styles from "./focus.module.css";
-import { anchorOf, evidenceRoot, pageOf, type Box, type FullResult, type Signal } from "./signals";
+import { anchorOf, deviceOf, evidenceRoot, pageOf, type Box, type FullResult, type Signal } from "./signals";
 
 const SEGMENT_PX = 4000; // FULL_PAGE_SEGMENT in backend/app/browser.py
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -55,6 +55,19 @@ function focusFor(signal: Signal, result: FullResult, root: Record<string, unkno
   return { path, value, box: null, pageId: CHECK_PAGE[signal.id] ?? null, verdict: "measured", areaTitle: null, impact: null, fix: null, ref: null };
 }
 
+/** The same heading, link or button on the other screen, found by its text: the phone and laptop pages have
+ * separate element lists, so position N on one is not position N on the other. */
+function twinBox(root: Record<string, unknown>, path: string): { device: Device; box: Box } | null {
+  const m = /^(home|page\d+)(\.desktop)?\.facts\.(headings|links|buttons)\.\d+$/.exec(path);
+  if (!m) return null;
+  const item = anchorOf(root, path).value as { text?: string } | null;
+  const page = root[m[1]] as { facts?: Record<string, unknown>; desktop?: { facts?: Record<string, unknown> } } | undefined;
+  const other = m[2] ? page?.facts : page?.desktop?.facts;
+  const list = (other?.[m[3]] ?? []) as { text?: string; box?: Box | null }[];
+  const match = item?.text ? list.find((x) => x.text === item.text && x.box) : undefined;
+  return match?.box ? { device: m[2] ? "phone" : "desktop", box: match.box } : null;
+}
+
 /** "Do A. Then B." becomes two numbered steps; one sentence stays one step. */
 function steps(fix: string): string[] {
   return fix
@@ -82,6 +95,9 @@ export function FocusMode({ jobId, result, captures, order, signal, onOpen, onCl
   const capture = focus.pageId ? (captures.find((c) => c.id === focus.pageId) ?? null) : null;
   const page = focus.pageId ? (root[focus.pageId] as { url: string; device: { viewport: { width: number; height: number } }; facts: { page_height: number } } | undefined) : undefined;
   const viewport = page?.device.viewport ?? { width: 412, height: 839 };
+  const desktopView = (page as { desktop?: { device?: { viewport: Viewport } } } | undefined)?.desktop?.device?.viewport ?? null;
+  const evidenceDevice = deviceOf(focus.ref ?? "");
+  const twin = twinBox(root, focus.path);
   const related = order.filter((s) => s.id !== signal.id && s.kind === "finding" && focus.pageId && s.pageId === focus.pageId).slice(0, 4);
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = `focus-${signal.id}`;
@@ -147,7 +163,17 @@ export function FocusMode({ jobId, result, captures, order, signal, onOpen, onCl
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            <Specimen jobId={jobId} capture={capture} viewport={viewport} box={focus.box} anchorPath={focus.path} pageLabel={labelFor(focus.pageId, result)} />
+            <Specimen
+              key={`${signal.id}-${evidenceDevice}`}
+              jobId={jobId}
+              capture={capture}
+              viewports={{ phone: viewport, desktop: desktopView }}
+              evidenceDevice={evidenceDevice}
+              box={focus.box}
+              twin={twin}
+              anchorPath={focus.path}
+              pageLabel={labelFor(focus.pageId, result)}
+            />
             <Dossier focus={focus} signal={signal} result={result} viewport={viewport} pageHeight={page?.facts.page_height ?? 0} titleId={titleId} related={related} onOpen={onOpen} pageUrl={page?.url ?? null} />
           </motion.div>
         </AnimatePresence>
@@ -167,23 +193,31 @@ function kindOf(path: string): string {
   return m ? { headings: "Heading", links: "Link", buttons: "Button", forms: "Form" }[m[1]]! : "Element";
 }
 
+type Viewport = { width: number; height: number };
+
 function Specimen({
   jobId,
   capture,
-  viewport,
-  box,
+  viewports,
+  evidenceDevice,
+  box: boxOnEvidence,
+  twin,
   anchorPath,
   pageLabel,
 }: {
+  twin: { device: Device; box: Box } | null;
   jobId: string;
   capture: CapturedPage | null;
-  viewport: { width: number; height: number };
+  viewports: Record<Device, Viewport | null>;
+  /** The screen the claim was read on; the reticle only means something there. */
+  evidenceDevice: Device;
   box: Box | null;
   anchorPath: string;
   pageLabel: string;
 }) {
   const reduce = useReducedMotion();
   const frame = useRef<HTMLDivElement>(null);
+  const [device, setDevice] = useState<Device>(evidenceDevice);
   if (!capture) {
     return (
       <div className={styles.specimen}>
@@ -194,23 +228,40 @@ function Specimen({
       </div>
     );
   }
-  // Window and scale in CSS pixels: the capture is the phone's width; the frame is --w wide and --h tall.
-  const W = typeof window !== "undefined" && window.innerWidth < 900 ? Math.min(300, window.innerWidth * 0.78) : 320;
-  const H = typeof window !== "undefined" && window.innerWidth < 900 ? 440 : 560;
+  const shown: Device = device === "desktop" && capture.desktop ? "desktop" : "phone";
+  const shots = shotsOf(capture, shown);
+  const viewport = viewports[shown] ?? (shown === "desktop" ? { width: 1440, height: 900 } : { width: 412, height: 839 });
+  // On the claim's own screen, its element; on the other screen, the same element found by its text, if any.
+  const box = shown === evidenceDevice ? boxOnEvidence : twin?.device === shown ? twin.box : null;
+  // Window and scale in CSS pixels: the frame is W wide and H tall; a laptop capture gets a wider frame.
+  const narrow = typeof window !== "undefined" && window.innerWidth < 900;
+  const W = narrow ? Math.min(shown === "desktop" ? 340 : 300, window.innerWidth * 0.78) : shown === "desktop" ? 520 : 320;
+  const H = narrow ? 440 : 560;
   const s = W / viewport.width;
   const win = H / s;
-  const height = capture.fullHeight ?? viewport.height;
+  const height = shots.fullHeight ?? viewport.height;
   const top = box ? Math.max(0, Math.min(box[1] + box[3] / 2 - win * 0.42, Math.max(0, height - win))) : 0;
-  const segments = capture.full.length ? capture.full : [capture.top];
+  const segments = shots.full.length ? shots.full : [shots.top];
   const r = box ? { x: box[0] * s, y: (box[1] - top) * s, w: box[2] * s, h: box[3] * s } : null;
   const B = 12;
   const kind = kindOf(anchorPath);
   const tagBelow = r ? r.y < 30 : false;
 
   return (
-    <div className={styles.specimen} data-testid="specimen">
+    <div className={styles.specimen} data-testid="specimen" data-device={shown} style={{ "--w": `${W}px`, "--h": `${H}px` } as React.CSSProperties}>
       <div className={styles.specimenHead}>
         <strong>{pageLabel}</strong>
+        {capture.desktop ? (
+          <span className={styles.deviceSwitch} role="group" aria-label="Screen">
+            {(["phone", "desktop"] as const).map((d) => (
+              <button key={d} type="button" aria-pressed={shown === d} onClick={() => setDevice(d)}>
+                {d === "phone" ? "Phone" : "Laptop"}
+                {d === evidenceDevice && boxOnEvidence ? " ·" : ""}
+                {twin?.device === d ? " ◦" : ""}
+              </button>
+            ))}
+          </span>
+        ) : null}
         <span className={styles.mono}>{box ? `y ${box[1].toLocaleString("en-US")} px` : "first screen"}</span>
       </div>
       <div className={styles.window} ref={frame}>
@@ -364,6 +415,7 @@ function Dossier({
               {verdictLabel}
             </span>
             {focus.areaTitle && <span className={styles.tag}>{focus.areaTitle}</span>}
+            {focus.ref && deviceOf(focus.ref) === "desktop" && <span className={styles.tag}>On a laptop screen</span>}
             <span className={styles.tag}>{focus.pageId ? labelFor(focus.pageId, result) : "Whole site"}</span>
           </div>
           <h2 id={titleId} className={`${styles.serif} ${styles.claim}`}>

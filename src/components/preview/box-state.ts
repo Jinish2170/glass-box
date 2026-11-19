@@ -25,16 +25,36 @@ export interface Hop {
   to: string | null;
 }
 
-/** One page the browser captured: the homepage first, then the site's other pages in visit order. */
-export interface CapturedPage {
-  id: string; // "home" or "pageN", the same name findings use in their evidence refs
-  label: string;
-  url: string;
+export type Device = "phone" | "desktop";
+
+/** One device's proof of a page: the first screen and the whole page as segment files, top to bottom. */
+export interface Shots {
   top: string;
-  /** The whole page, top to bottom, as one or more segment files. */
   full: string[];
   fullHeight: number | null;
   cut: boolean;
+}
+
+/** One page the browser captured: the homepage first, then the site's other pages in visit order. The phone shots
+ * are the page's own fields; `desktop` is the same page on a laptop screen, once that visit is done. */
+export interface CapturedPage extends Shots {
+  id: string; // "home" or "pageN", the same name findings use in their evidence refs
+  label: string;
+  url: string;
+  desktop?: Shots;
+}
+
+export function shotsOf(capture: CapturedPage, device: Device): Shots {
+  return device === "desktop" && capture.desktop ? capture.desktop : capture;
+}
+
+function toShots(shots: RawShots): Shots {
+  return {
+    top: shots.top,
+    full: Array.isArray(shots.full) ? shots.full : [shots.full],
+    fullHeight: typeof shots.full_height === "number" ? shots.full_height : null,
+    cut: shots.full_page_cut === true,
+  };
 }
 
 export type SpeedState =
@@ -144,21 +164,18 @@ function apply(box: BoxState, event: JobEvent, visiting: Visiting): void {
     const shots = data.screenshots;
     const page = visiting.current ?? { id: box.captures.length ? `page${box.captures.length + 1}` : "home", label: "Homepage" };
     visiting.current = null;
-    box.captures.push({
-      id: page.id,
-      label: page.label,
-      url: m.match(/^Read (\S+):/)?.[1] ?? "",
-      top: shots.top,
-      full: Array.isArray(shots.full) ? shots.full : [shots.full],
-      fullHeight: typeof shots.full_height === "number" ? shots.full_height : null,
-      cut: shots.full_page_cut === true,
-    });
+    box.captures.push({ id: page.id, label: page.label, url: m.match(/^Read (\S+):/)?.[1] ?? "", ...toShots(shots) });
     const words = m.match(/(\d+) words, (\d+) links/);
     const where = page.id === "home" ? "the page" : page.label;
     const read = words
       ? `Read ${where}: ${plural(Number(words[1]), "word")} and ${plural(Number(words[2]), "link")}. Photographed it top to bottom.`
       : m;
     say("look", read);
+  } else if (m.startsWith("Desktop view of ") && isShots(data?.desktop_screenshots)) {
+    // The desktop visit follows the phone visit of the same page.
+    const last = box.captures.at(-1);
+    if (last) last.desktop = toShots(data.desktop_screenshots);
+    say("look", "Opened it on a laptop screen too, and photographed that.");
   } else if (m.startsWith("Blocked the page from connecting")) {
     say("look", "The page tried to reach private network addresses. We blocked it, as we always do.", "warn");
   } else if (m.startsWith("Checking links, technical SEO and speed")) {
@@ -242,14 +259,14 @@ function seoSentence(seo: NonNullable<BoxState["seo"]>): string {
   return `Found ${parts.join(" and ")}.${ai}`;
 }
 
-interface Shots {
+interface RawShots {
   top: string;
   full: string | string[];
   full_height?: unknown;
   full_page_cut?: unknown;
 }
 
-function isShots(value: unknown): value is Shots {
+function isShots(value: unknown): value is RawShots {
   const v = value as { top?: unknown; full?: unknown } | null | undefined;
   return typeof v?.top === "string" && (typeof v?.full === "string" || Array.isArray(v?.full));
 }

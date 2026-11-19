@@ -42,6 +42,8 @@ export interface Signal {
   tone: Tone;
   /** The captured page to show next to the proof ("home" or "pageN"), if the signal is about one page. */
   pageId: string | null;
+  /** Which screen the evidence was read on, for findings: a path through `.desktop.` is the laptop view. */
+  device?: "phone" | "desktop";
   proof: Proof | null;
 }
 
@@ -146,6 +148,7 @@ function fromResult(result: FullResult): Signal[] {
   const findings = (result.findings ?? []).map((f, i) => {
     const pageId = pageOf(f.evidence.ref);
     const signal = findingSignal(i, f.area, f.title, pageId);
+    signal.device = deviceOf(f.evidence.ref);
     signal.proof = {
       claim: f.title,
       impact: f.impact,
@@ -220,6 +223,10 @@ function contextOf(root: Record<string, unknown>, ref: string): EvidenceItem | n
   const value = resolveRef(root, parentRef);
   if (value === MISSING || typeof value !== "object" || value === null) return null;
   return JSON.stringify(value).length <= MAX_CONTEXT_CHARS ? { ref: parentRef, value } : null;
+}
+
+export function deviceOf(ref: string): "phone" | "desktop" {
+  return /^(home|page\d+)\.desktop\./.test(ref) ? "desktop" : "phone";
 }
 
 export function pageOf(ref: string): string | null {

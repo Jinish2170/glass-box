@@ -1,4 +1,4 @@
-import type { CapturedPage } from "./box-state";
+import type { CapturedPage, Device } from "./box-state";
 import type { Signal } from "./signals";
 
 // What the visitor is looking at in the box. Both renderers (the 3D stage and the CSS fallback) read this and
@@ -8,6 +8,7 @@ export type CaptureMode = "top" | "full";
 
 export interface View {
   pageId: string;
+  device: Device;
   mode: CaptureMode;
   /** How far down the full-page capture the window sits: 0 = top, 1 = bottom. */
   scroll: number;
@@ -29,18 +30,19 @@ export type WorkbenchAction =
   | { type: "restore" }
   | { type: "view"; view: Partial<View> };
 
-export const initialWorkbench: Workbench = { open: null, pulled: [], dismissed: [], view: { pageId: "home", mode: "top", scroll: 0 } };
+export const initialWorkbench: Workbench = { open: null, pulled: [], dismissed: [], view: { pageId: "home", device: "phone", mode: "top", scroll: 0 } };
 
 export function workbenchReducer(state: Workbench, action: WorkbenchAction): Workbench {
   switch (action.type) {
     case "open": {
-      const { id, pageId } = action.signal;
+      const { id, pageId, device } = action.signal;
+      const view = { ...state.view, device: device ?? state.view.device };
       return {
         ...state,
         open: id,
         pulled: [id, ...state.pulled.filter((p) => p !== id)],
         dismissed: state.dismissed.filter((d) => d !== id),
-        view: pageId && pageId !== state.view.pageId ? { pageId, mode: "top", scroll: 0 } : state.view,
+        view: pageId && (pageId !== view.pageId || view.device !== state.view.device) ? { ...view, pageId, mode: "top", scroll: 0 } : view,
       };
     }
     case "close":

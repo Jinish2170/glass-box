@@ -8,7 +8,8 @@ import type { BoxState } from "./box-state";
 import { FocusMode } from "./FocusMode";
 import { GlassBox } from "./GlassBox";
 import { signalsFor, type EvidenceItem, type FullResult, type Signal } from "./signals";
-import { captureInView, initialWorkbench, workbenchReducer } from "./workbench";
+import { shotsOf } from "./box-state";
+import { captureInView, initialWorkbench, workbenchReducer, type View } from "./workbench";
 import styles from "./preview.module.css";
 
 // three.js only runs in the browser; the CSS box stands in while it loads and wherever 3D is off.
@@ -176,13 +177,33 @@ function PageSwitcher({
 }: {
   job: Job;
   box: BoxState;
-  view: { pageId: string; mode: "top" | "full"; scroll: number };
-  onView: (v: Partial<{ pageId: string; mode: "top" | "full"; scroll: number }>) => void;
+  view: View;
+  onView: (v: Partial<View>) => void;
 }) {
   if (box.captures.length === 0) return null;
   const current = captureInView(box.captures, view);
+  const hasDesktop = box.captures.some((c) => c.desktop);
+  const device = view.device === "desktop" && current?.desktop ? "desktop" : "phone";
+  const shots = current ? shotsOf(current, device) : null;
   return (
     <div className="space-y-2" data-testid="page-switcher">
+      {hasDesktop && (
+        <div className={`${styles.mono} flex w-fit border border-[var(--line)] text-[11px]`} role="group" aria-label="Device">
+          {(["phone", "desktop"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              data-testid={`device-${d}`}
+              aria-pressed={device === d}
+              disabled={d === "desktop" && !current?.desktop}
+              onClick={() => onView({ device: d, scroll: 0 })}
+              className={`px-3 py-1 disabled:opacity-40 ${device === d ? "bg-[var(--text)] text-[var(--bg)]" : "text-[var(--muted)]"}`}
+            >
+              {d === "phone" ? "Phone" : "Laptop"}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Pages captured">
         {box.captures.map((c) => (
           <button
@@ -190,21 +211,21 @@ function PageSwitcher({
             type="button"
             aria-pressed={current?.id === c.id}
             onClick={() => onView({ pageId: c.id, scroll: 0 })}
-            className="w-[64px] shrink-0 text-left"
+            className={`${device === "desktop" ? "w-[120px]" : "w-[64px]"} shrink-0 text-left`}
             title={c.url}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- tiny thumbnails from the scan's own file server */}
             <img
-              src={fileUrl(job.id, c.top)}
+              src={fileUrl(job.id, shotsOf(c, device).top)}
               alt=""
-              className="h-[96px] w-full border object-cover object-top"
+              className={`${device === "desktop" ? "h-[75px]" : "h-[96px]"} w-full border object-cover object-top`}
               style={{ borderColor: current?.id === c.id ? "var(--accent)" : "var(--line)" }}
             />
             <span className={`${styles.mono} mt-1 block truncate text-[10px] text-[var(--muted)]`}>{c.label}</span>
           </button>
         ))}
       </div>
-      {current && current.full.length > 0 && (
+      {shots && shots.full.length > 0 && (
         <div className={`${styles.mono} flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted)]`}>
           <div className="flex border border-[var(--line)]" role="group" aria-label="Capture">
             {(["top", "full"] as const).map((mode) => (
@@ -233,7 +254,7 @@ function PageSwitcher({
               />
             </label>
           )}
-          {current.cut && <span className="text-[var(--warn)]">Page cut at {current.fullHeight?.toLocaleString("en-US")} px</span>}
+          {shots.cut && <span className="text-[var(--warn)]">Page cut at {shots.fullHeight?.toLocaleString("en-US")} px</span>}
         </div>
       )}
     </div>

@@ -53,6 +53,18 @@ def positioned(root: dict, ref: str) -> bool:
     return isinstance(node, list) and any(isinstance(i, dict) and isinstance(i.get("box"), list) for i in node)
 
 
+def has_twin(root: dict, ref: str) -> bool:
+    """A phone heading, link or button whose exact text also appears, positioned, on the laptop page."""
+    parts = ref.split(".")
+    if len(parts) < 4 or parts[1] != "facts" or parts[2] not in ("headings", "links", "buttons"):
+        return False
+    page = root.get(parts[0], {})
+    items = page.get("facts", {}).get(parts[2], [])
+    text = items[int(parts[3])].get("text") if parts[3].isdigit() and int(parts[3]) < len(items) else None
+    others = page.get("desktop", {}).get("facts", {}).get(parts[2], [])
+    return bool(text) and any(o.get("text") == text and o.get("box") for o in others)
+
+
 class Harness:
     def __init__(self) -> None:
         self.failures: list[str] = []
@@ -113,6 +125,23 @@ async def main(args: argparse.Namespace) -> int:
         h.check("Esc closes focus mode", await page.locator("[data-testid=focus-mode]").count() == 0)
         h.check("closing clears the address", "signal=" not in page.url)
         h.check("console stays clean", not errors, "; ".join(errors[:3]))
+
+        if job["result"]["home"].get("desktop", {}).get("facts"):
+            await page.goto(base, wait_until="networkidle")
+            await page.click("[data-testid=device-desktop]")
+            await page.wait_for_timeout(1_500)
+            pressed = await page.get_attribute("[data-testid=device-desktop]", "aria-pressed")
+            h.check("case view switches to the laptop capture", pressed == "true")
+            twin = next((sid for sid in sorted(with_element, key=lambda s: int(s[8:])) if has_twin(evidence_root(job["result"]), findings[int(sid[8:])]["evidence"]["ref"])), None)
+            if twin:
+                await page.goto(f"{base}&signal={twin}", wait_until="networkidle")
+                await page.wait_for_selector("[data-testid=focus-mode]")
+                await page.locator("[data-testid=specimen] button", has_text="Laptop").click()
+                await page.wait_for_timeout(1_900)
+                device = await page.get_attribute("[data-testid=specimen]", "data-device")
+                paths = await page.locator("[data-testid=specimen] svg path").count()
+                h.check(f"{twin}: the same element is found on the laptop page", device == "desktop" and paths == 4, f"{device}, {paths} paths")
+                await page.screenshot(path=out / f"{twin}-laptop.png")
 
         phone = await browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         await phone.goto(f"{base}&signal=finding-0", wait_until="networkidle")
