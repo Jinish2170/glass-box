@@ -5,8 +5,9 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { AnimatePresence, motion } from "motion/react";
 import { fileUrl, type Job } from "@/lib/api";
 import type { BoxState } from "./box-state";
+import { FocusMode } from "./FocusMode";
 import { GlassBox } from "./GlassBox";
-import { signalsFor, type EvidenceItem, type Signal } from "./signals";
+import { signalsFor, type EvidenceItem, type FullResult, type Signal } from "./signals";
 import { captureInView, initialWorkbench, workbenchReducer } from "./workbench";
 import styles from "./preview.module.css";
 
@@ -56,6 +57,29 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
   const all = useMemo(() => signalsFor(job, box), [job, box]);
   const signals = all.filter((s) => !workbench.dismissed.includes(s.id));
   const open = all.find((s) => s.id === workbench.open) ?? null;
+  const result = job.result?.outcome === "incomplete" ? (job.result as FullResult) : null;
+  // The audit read as a story: the findings first, then the site-wide checks.
+  const order = useMemo(() => [...all.filter((s) => s.kind === "finding"), ...all.filter((s) => s.kind !== "finding")], [all]);
+  const openSignal = useCallback((s: Signal) => dispatch({ type: "open", signal: s }), []);
+
+  // A shareable address for the point being read: ?signal=finding-4 opens straight to it.
+  const linked = useRef(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!linked.current) {
+      const wanted = url.searchParams.get("signal");
+      const target = wanted ? all.find((s) => s.id === wanted) : undefined;
+      if (wanted && !result) return; // wait for the finished result before opening a deep link
+      linked.current = true;
+      if (target) {
+        dispatch({ type: "open", signal: target });
+        return;
+      }
+    }
+    if (workbench.open) url.searchParams.set("signal", workbench.open);
+    else url.searchParams.delete("signal");
+    window.history.replaceState(window.history.state, "", url);
+  }, [workbench.open, all, result]);
   const capture = captureInView(box.captures, workbench.view);
   const threeD = use3D();
   const frame = useRef<HTMLDivElement>(null);
@@ -106,6 +130,7 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
               dispatch={dispatch}
               live={live}
               fullscreen={fullscreen.on}
+              focused={!!(open && result)}
             />
           </div>
         ) : (
@@ -116,9 +141,23 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
       <div className={fullscreen.on ? "min-h-0 space-y-4 overflow-auto lg:row-start-2 lg:col-start-2" : "space-y-4"}>
         <PageSwitcher job={job} box={box} view={workbench.view} onView={(view) => dispatch({ type: "view", view })} />
         <AnimatePresence initial={false}>
-          {open && <Inspector key={open.id} jobId={job.id} signal={open} pageTop={capture && open.pageId ? capture.top : null} onClose={() => dispatch({ type: "close" })} />}
+          {open && !result && <Inspector key={open.id} jobId={job.id} signal={open} pageTop={capture && open.pageId ? capture.top : null} onClose={() => dispatch({ type: "close" })} />}
         </AnimatePresence>
         <SignalList signals={signals} openId={workbench.open} onOpen={(s) => dispatch(workbench.open === s.id ? { type: "close" } : { type: "open", signal: s })} />
+        <AnimatePresence>
+          {open && result && (
+            <FocusMode
+              key="focus"
+              jobId={job.id}
+              result={result}
+              captures={box.captures}
+              order={order}
+              signal={open}
+              onOpen={openSignal}
+              onClose={() => dispatch({ type: "close" })}
+            />
+          )}
+        </AnimatePresence>
         {workbench.dismissed.length > 0 && (
           <button type="button" onClick={() => dispatch({ type: "restore" })} className={`${styles.mono} text-[11px] text-[var(--muted)] underline underline-offset-4`}>
             Bring back {workbench.dismissed.length} dismissed panel{workbench.dismissed.length === 1 ? "" : "s"}

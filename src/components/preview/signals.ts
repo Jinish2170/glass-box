@@ -161,7 +161,7 @@ function fromResult(result: FullResult): Signal[] {
 }
 
 /** The evidence tree the AI auditor cited from (backend/app/pipeline.py: the run_agent call). */
-function evidenceRoot(result: FullResult): Record<string, unknown> {
+export function evidenceRoot(result: FullResult): Record<string, unknown> {
   const visited = Object.fromEntries((result.pages ?? []).filter((p) => p.page).map((p) => [p.name, p.page]));
   return { home: result.home, ...visited, links: result.links, seo: result.seo, speed: result.speed };
 }
@@ -178,6 +178,41 @@ export function resolveRef(root: unknown, ref: string): unknown {
   return node;
 }
 
+export type Box = [x: number, y: number, width: number, height: number];
+
+const boxOf = (v: unknown): Box | null =>
+  v && typeof v === "object" && !Array.isArray(v) && Array.isArray((v as { box?: unknown }).box) && (v as { box: unknown[] }).box.length === 4
+    ? ((v as { box: Box }).box)
+    : null;
+
+/** Where on its page the cited element sits, for drawing proof: the deepest value on the path that has a position,
+ * or the first positioned item when the ref names a list (a page's forms). Null when nothing on the path is drawn. */
+export function locate(root: Record<string, unknown>, ref: string): Box | null {
+  const parts = ref.split(".");
+  let found: Box | null = null;
+  for (let i = 1; i <= parts.length; i++) {
+    const value = resolveRef(root, parts.slice(0, i).join("."));
+    if (value === MISSING) break;
+    found = boxOf(value) ?? found;
+  }
+  const value = resolveRef(root, ref);
+  if (Array.isArray(value)) for (const item of value) found = found ?? boxOf(item);
+  return found;
+}
+
+/** The item a claim is about: the deepest value on its path that has a position (a heading, a link, a form), so a
+ * claim citing `home.facts.headings.20.text` still draws on heading 20. Falls back to the cited value itself. */
+export function anchorOf(root: Record<string, unknown>, ref: string): { path: string; value: unknown; box: Box | null } {
+  const parts = ref.split(".");
+  for (let i = parts.length; i >= 1; i--) {
+    const path = parts.slice(0, i).join(".");
+    const value = resolveRef(root, path);
+    if (value !== MISSING && boxOf(value)) return { path, value, box: boxOf(value) };
+  }
+  const value = resolveRef(root, ref);
+  return { path: ref, value: value === MISSING ? null : value, box: locate(root, ref) };
+}
+
 function contextOf(root: Record<string, unknown>, ref: string): EvidenceItem | null {
   const parts = ref.split(".");
   if (parts.length < 2) return null;
@@ -187,7 +222,7 @@ function contextOf(root: Record<string, unknown>, ref: string): EvidenceItem | n
   return JSON.stringify(value).length <= MAX_CONTEXT_CHARS ? { ref: parentRef, value } : null;
 }
 
-function pageOf(ref: string): string | null {
+export function pageOf(ref: string): string | null {
   const head = ref.split(".")[0];
   if (head === "home" || /^page\d+$/.test(head)) return head;
   if (head === "seo" || head === "speed") return "home";

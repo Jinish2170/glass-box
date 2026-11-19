@@ -24,6 +24,8 @@ export interface StageProps {
   /** True while the scan runs: work animations play. False once finished or idle. */
   live: boolean;
   fullscreen: boolean;
+  /** Focus mode covers the case: its panels unmount so nothing in the scene draws over the dossier. */
+  focused?: boolean;
 }
 
 // Box size in world units; the phone capture sits in the middle, signals hang in two columns either side.
@@ -69,7 +71,7 @@ export default function Stage3D(props: StageProps) {
   );
 }
 
-function Scene({ jobId, captures, signals, workbench, dispatch, live, portal, fullscreen }: StageProps & { portal: React.RefObject<HTMLDivElement | null> }) {
+function Scene({ jobId, captures, signals, workbench, dispatch, live, portal, fullscreen, focused }: StageProps & { portal: React.RefObject<HTMLDivElement | null> }) {
   const capture = captureInView(captures, workbench.view);
   const { left, right } = useMemo(() => {
     const shown = signals.slice(0, PER_SIDE * 2);
@@ -80,10 +82,10 @@ function Scene({ jobId, captures, signals, workbench, dispatch, live, portal, fu
     <group>
       <GlassCase />
       {jobId && capture ? <Capture jobId={jobId} capture={capture} workbench={workbench} live={live} /> : <EmptyPage live={live} />}
-      {left.map((s, i) => (
+      {!focused && left.map((s, i) => (
         <SignalPanel key={s.id} signal={s} slot={[-1, i, left.length]} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
       ))}
-      {right.map((s, i) => (
+      {!focused && right.map((s, i) => (
         <SignalPanel key={s.id} signal={s} slot={[1, i, right.length]} workbench={workbench} dispatch={dispatch} portal={portal} large={fullscreen} />
       ))}
     </group>
@@ -260,7 +262,7 @@ function SignalPanel({
 
   return (
     <group ref={group} position={home}>
-      <Html center distanceFactor={large ? 6.5 : 4.2} portal={portal as React.RefObject<HTMLElement>} style={{ pointerEvents: "auto" }}>
+      <Html center zIndexRange={[40, 1]} distanceFactor={large ? 6.5 : 4.2} portal={portal as React.RefObject<HTMLElement>} style={{ pointerEvents: "auto" }}>
         <div {...bind()} style={{ transform: `translateX(${offset}px)`, opacity: 1 - Math.min(0.7, Math.abs(offset) / 220), touchAction: "none" }}>
           <button
             type="button"
