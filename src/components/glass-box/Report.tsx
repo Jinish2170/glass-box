@@ -15,6 +15,7 @@ const STOP_TITLES: Record<string, string> = {
   not_html: "This isn't a web page",
   too_many_redirects: "The site redirects in a loop",
   http_error: "Unexpected answer from the site",
+  render_failed: "The page didn't load properly",
 };
 
 const LINK_RESULTS: Record<string, string> = {

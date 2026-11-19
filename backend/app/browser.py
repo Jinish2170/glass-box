@@ -19,6 +19,7 @@ from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from .errors import ScanStopped
 from .fetch import SCANNER_TOKEN
 from .gate_proxy import Connector, GateProxy, open_connection
+from .render import crash_text
 from .url_safety import Resolver, system_resolver
 
 DEVICE = "Pixel 7"  # a mid-size Android phone (Playwright's built-in profile)
@@ -175,8 +176,9 @@ class BrowserSession:
     async def open_page(self, url: str, name: str) -> dict[str, Any]:
         """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full-<n>.jpg` as proof.
 
-        If the site's own scripts or styles fail with a server error (a CDN hiccup), the page is opened once more
-        before anything is judged, as a visitor would reload; `reloaded_after` records what failed the first time."""
+        If the site's own scripts or styles fail with a server error (a CDN hiccup) or the page shows a crash screen,
+        it is opened once more before anything is judged, as a visitor would reload; `reloaded_after` records what
+        failed the first time and `broken_assets` what still fails (app/render.py decides if the scan can go on)."""
         assert self._context is not None, "use BrowserSession as an async context manager"
         reloaded_after: list[str] = []
         for attempt in (1, 2):
@@ -184,8 +186,9 @@ class BrowserSession:
             watch = _PageWatch(page)
             try:
                 response = await self._navigate(page, url, watch)
-                if watch.broken_assets and attempt == 1:
-                    reloaded_after = list(watch.broken_assets)
+                crashed = crash_text(await _visible_text(page))
+                if (watch.broken_assets or crashed) and attempt == 1:
+                    reloaded_after = list(watch.broken_assets) or [f"error screen: {crashed}"]
                     await asyncio.sleep(RELOAD_DELAY_SECONDS)
                     continue
                 try:
@@ -196,7 +199,7 @@ class BrowserSession:
                     # A script sent the page somewhere else while we were reading it: read where it ended up.
                     await _settle(page)
                     visit = await self._capture(page, response, name, watch)
-                return visit | {"reloaded_after": reloaded_after}
+                return visit | {"reloaded_after": reloaded_after, "broken_assets": list(watch.broken_assets)}
             finally:
                 await page.close()
         raise AssertionError("unreachable: the second attempt always returns")
@@ -334,6 +337,13 @@ class _PageWatch:
         # ERR_ABORTED means the browser itself cancelled the request (e.g. a video preload), not that the site failed.
         if request.failure != "net::ERR_ABORTED":
             _add(self.failed_requests, f"{request.url} ({request.failure})")
+
+
+async def _visible_text(page: Page) -> str:
+    try:
+        return await page.evaluate("() => (document.body?.innerText || '').slice(0, 3000)")
+    except PlaywrightError:  # the page navigated while we read it; the capture step handles that case
+        return ""
 
 
 async def _settle(page: Page) -> None:

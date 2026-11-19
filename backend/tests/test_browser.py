@@ -116,6 +116,13 @@ def site_port(canary):
             {"Content-Type": "text/html"},
             b"<h1>Shell</h1><script src='/flaky.js'></script>",
         ),
+        # A JavaScript app that crashes on every load, like a Next.js build with a missing chunk.
+        "/crashes": (
+            200,
+            {"Content-Type": "text/html"},
+            ("<main>" + "Our studio builds production AI systems. " * 40 + "</main><script>document.body.innerHTML ="
+             " '<h2>Application error: a client-side exception has occurred while loading site.example</h2>'</script>").encode(),
+        ),
         "/to-private": (302, {"Location": "http://evil.example/secret"}, b""),
         "/script-to-private": (
             200,
@@ -395,3 +402,33 @@ def test_standard_scan_visits_the_sites_main_pages_and_records_failures(site_por
         assert links["http://site.example/old-menu"] == "broken"  # found on the contact page
         assert '{"page2": ' in prompts[0] and '{"page3": ' in prompts[0] and "page4" not in prompts[0]
         assert client.get(f"/api/scans/{job_id}/files/page2-full-1.jpg").status_code == 200
+
+
+def test_a_page_that_only_shows_an_error_screen_stops_before_links_speed_and_ai(site_port):
+    network = LocalNetwork(site_port)
+    later_steps = []
+
+    async def speed_check(url: str) -> dict:
+        later_steps.append("speed")
+        return {"status": "not_checked", "reason": "test"}
+
+    async def model(messages, tools):
+        later_steps.append("ai")
+        return Reply("fake", None, (ToolCall("1", "finish", "{}"),), Usage(100, 20), None)
+
+    pipeline = functools.partial(
+        run_scan, resolve=resolve, backend=PinnedBackend(LocalSiteBackend(site_port)), connect=network.connect,
+        speed_check=speed_check, model=model,
+    )  # fmt: skip
+    with TestClient(create_app(pipeline=pipeline)) as client:
+        job_id = client.post("/api/scans", json={"url": "http://site.example/crashes", "mode": "standard"}).json()["job_id"]
+        deadline = time.monotonic() + 90
+        while (job := client.get(f"/api/scans/{job_id}").json())["status"] not in ("done", "failed"):
+            assert time.monotonic() < deadline
+            time.sleep(0.1)
+    result = job["result"]
+    assert (result["outcome"], result["reason"]) == ("stopped", "render_failed"), result
+    assert result["evidence"]["error_screen"].startswith("Application error") and result["evidence"]["reloaded"] is True
+    assert result["evidence"]["words_in_html"] > 200 > result["evidence"]["words_in_browser"]
+    assert later_steps == []  # no speed test and no AI tokens spent on an error screen
+    assert not any(e["message"].startswith(("Checking links", "Visiting page")) for e in job["events"])

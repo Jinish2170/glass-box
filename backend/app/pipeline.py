@@ -20,6 +20,7 @@ from .gate_proxy import Connector, open_connection
 from .jobs import Job
 from .links import MAX_LINKS, MAX_LINKS_PER_EXTRA_PAGE, check_links
 from .modes import MODE_LIMITS
+from .render import render_problem
 from .pages import PageChoice, choose_pages
 from .seo import check_seo
 from .speed import check_speed
@@ -51,6 +52,9 @@ async def run_scan(
         async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
             home = await browser.open_page(page.final_url, "home")
             await _report_visit(job, home)
+            # Before anything costly: an error screen is not the site. Stop with the evidence instead of auditing it.
+            if problem := render_problem(home, html_word_count(page.body)):
+                raise problem
             # Standard and Deep: the site's other main pages, chosen by rules from the homepage's links.
             choices = choose_pages(home["url"], home["facts"]["links"], limits.max_pages - 1)
             pages = await _visit_pages(job, browser, choices, started + limits.max_seconds * PAGE_VISIT_SHARE)
