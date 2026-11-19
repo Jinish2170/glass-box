@@ -64,6 +64,11 @@ FACTS_JS = """(maxTextChars) => {
   };
   // The page is scrolled to the top, so anything starting above the window's bottom edge is above the fold.
   const aboveFold = (el) => isVisible(el) && el.getBoundingClientRect().top < window.innerHeight;
+  // Where the element sits on the full page, in CSS pixels: [x, y, width, height]. The report draws proof on it.
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width < 1 || r.height < 1 ? null : [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round);
+  };
   const labelOf = (el) => cut(el.innerText || el.value || el.getAttribute("aria-label") ||
     el.getAttribute("title") || el.querySelector("img[alt]")?.alt, 120);
 
@@ -93,12 +98,13 @@ FACTS_JS = """(maxTextChars) => {
     structured_data_types: [...types].slice(0, 50),
     // Hidden headings are kept: search engines still read them, but visitors on this screen do not see them.
     headings: all("h1, h2, h3").slice(0, 60)
-      .map((h) => ({ level: Number(h.tagName[1]), text: cut(h.innerText || h.textContent, 200), visible: isVisible(h) })),
+      .map((h) => ({ level: Number(h.tagName[1]), text: cut(h.innerText || h.textContent, 200), visible: isVisible(h), box: box(h) })),
     links: all("a[href]").slice(0, 300)
-      .map((a) => ({ text: labelOf(a), href: a.href, visible: isVisible(a), above_fold: aboveFold(a) })),
+      .map((a) => ({ text: labelOf(a), href: a.href, visible: isVisible(a), above_fold: aboveFold(a), box: box(a) })),
     buttons: all('button, [role="button"], input[type="submit"], input[type="button"]').filter(isVisible).slice(0, 60)
-      .map((b) => ({ text: labelOf(b), above_fold: aboveFold(b) })),
+      .map((b) => ({ text: labelOf(b), above_fold: aboveFold(b), box: box(b) })),
     forms: all("form").slice(0, 20).map((form) => ({
+      box: box(form),
       fields: Array.from(form.elements)
         .filter((f) => !["BUTTON", "FIELDSET", "OBJECT", "OUTPUT"].includes(f.tagName) &&
           !["hidden", "submit", "button", "reset", "image"].includes(f.type))

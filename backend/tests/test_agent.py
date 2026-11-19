@@ -225,3 +225,13 @@ def test_pages_visited_before_the_review_are_evidence_it_can_cite():
 def test_token_estimate_stays_on_the_high_side_for_chinese_pages():
     messages = [{"role": "user", "content": "网站" * 3_000}]
     assert estimate_tokens(messages, []) >= 6_000 * 0.6
+
+
+def test_element_positions_stay_out_of_the_prompt_but_remain_citable():
+    home = copy.deepcopy(HOME)
+    home["facts"]["headings"][0]["box"] = [16, 120, 380, 44]
+    home["facts"]["forms"] = [{"box": [16, 900, 380, 220], "fields": []}]
+    model = ScriptedModel([("record_finding", finding(ref="home.facts.headings.0")), ("finish", {})])
+    result, _ = run(model, evidence=EVIDENCE | {"home": home})
+    assert '"box"' not in model.seen[0][0][1]["content"]  # the report draws with it; the model never sees it
+    assert result["findings"][0]["evidence"]["value"]["box"] == [16, 120, 380, 44]

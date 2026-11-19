@@ -198,17 +198,21 @@ def test_page_is_read_as_a_visitor_on_a_phone_sees_it(site_port, tmp_path):
     assert facts["title"] == "Rosa's Kitchen"
     assert facts["meta_description"] == "Wood-fired pizza in Ahmedabad"
     assert facts["lang"] == "en"
-    assert facts["headings"] == [
-        {"level": 1, "text": "Rosa's Kitchen", "visible": True},
-        {"level": 2, "text": "Hidden offer", "visible": False},  # kept: search engines still read it
-    ]
+    h1, hidden = facts["headings"]
+    assert {k: h1[k] for k in ("level", "text", "visible")} == {"level": 1, "text": "Rosa's Kitchen", "visible": True}
+    # kept: search engines still read it; it has no box because nothing is drawn on screen
+    assert {k: hidden[k] for k in ("level", "text", "visible", "box")} == {"level": 2, "text": "Hidden offer", "visible": False, "box": None}
+    x, y, w, h = h1["box"]  # where the report draws its proof: on the page, inside the phone width
+    assert 0 <= x < 412 and y >= 0 and 0 < w <= 412 and h > 0
     assert "Menu built by JavaScript" in facts["text"]  # only exists after the page's script ran
-    assert {"text": "Book a table", "above_fold": True} in facts["buttons"]
+    assert {"text": "Book a table", "above_fold": True} in [{k: b[k] for k in ("text", "above_fold")} for b in facts["buttons"]]
     links = {link["text"]: link for link in facts["links"]}
     assert links["About us"]["internal"] is True
     assert links["Partner"]["internal"] is False
     assert page["contact"] == {"phone_links": ["+15550100"], "email_links": ["hello@site.example"]}
-    assert facts["forms"] == [{"fields": [{"type": "email", "label": "Your email", "required": True}]}]
+    [form] = facts["forms"]
+    assert form["fields"] == [{"type": "email", "label": "Your email", "required": True}]
+    assert form["box"][1] > h1["box"][1]  # the form sits below the main heading on the page
     assert facts["images"] == {"total": 1, "missing_alt": 1, "broken": 1}
     assert set(facts["structured_data_types"]) == {"Restaurant", "PostalAddress"}
     assert "404 http://site.example/missing.png" in page["problems"]["error_responses"]

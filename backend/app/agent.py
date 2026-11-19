@@ -276,10 +276,10 @@ def page_view(name: str, page: dict[str, Any], cut: dict[str, int] = HOME_VIEW) 
         "screenshots": page["screenshots"],
         "facts": {
             **{k: facts[k] for k in ("title", "lang", "meta_description", "structured_data_types", "images", "word_count")},
-            "headings": facts["headings"][: cut["headings"]],
+            "headings": [_no_box(h) for h in facts["headings"][: cut["headings"]]],
             "links": [{k: link[k] for k in ("text", "href", "above_fold")} for link in facts["links"][: cut["links"]]],
-            "buttons": facts["buttons"][:20],
-            "forms": facts["forms"][:5],
+            "buttons": [_no_box(b) for b in facts["buttons"][:20]],
+            "forms": [_no_box(f) for f in facts["forms"][:5]],
             "text": facts["text"][: cut["text"]],
             "timing_ms": facts["timing_ms"],
         },
@@ -287,6 +287,11 @@ def page_view(name: str, page: dict[str, Any], cut: dict[str, int] = HOME_VIEW) 
         "problems": {kind: entries[:5] for kind, entries in page["problems"].items()},
     }
     return f'<page_content url="{html.escape(page["url"])}">\n{_json({name: view})}\n</page_content>'
+
+
+def _no_box(item: dict[str, Any]) -> dict[str, Any]:
+    """Element positions are for drawing proof in the report; the model never needs them and they cost tokens."""
+    return {k: v for k, v in item.items() if k != "box"}
 
 
 def _json(value: Any) -> str:
