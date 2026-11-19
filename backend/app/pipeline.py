@@ -11,7 +11,7 @@ from typing import Any
 
 from playwright.async_api import Error as PlaywrightError
 
-from . import llm
+from . import llm, tracing
 from .agent import run_agent
 from .browser import BrowserSession
 from .errors import ScanStopped
@@ -32,7 +32,16 @@ WRAP_UP_SECONDS = 5.0
 PAGE_VISIT_SHARE = 0.5
 
 
-async def run_scan(
+async def run_scan(job: Job, **options: Any) -> dict[str, Any]:
+    """One scan, as one trace. Options (resolve, backend, connect, speed_check, model) are for tests and evals."""
+    with tracing.span("scan", "CHAIN", input={"url": job.url, "mode": job.mode}, session=job.id, root=True) as traced:
+        result = await _scan(job, **options)
+        traced.set(scan__outcome=result["outcome"], scan__stop_reason=result.get("reason"))
+        traced.output({k: result[k] for k in ("outcome", "reason", "message") if k in result})
+        return result
+
+
+async def _scan(
     job: Job,
     *,
     resolve: Resolver = system_resolver,
@@ -45,21 +54,32 @@ async def run_scan(
     started = asyncio.get_running_loop().time() - _elapsed(job)  # in event-loop time, for deadlines
     try:
         # Steps 0 + 1: safety gate on every hop, then reachability.
-        page = await fetch_page(job.url, job.emit, resolve, backend)
+        with tracing.span("reachability", input=job.url) as traced:
+            page = await fetch_page(job.url, job.emit, resolve, backend)
+            traced.output({"status": page.status, "final_url": page.final_url, "hops": len(page.hops)})
         # The pages in a real browser: what a visitor sees, with screenshots as proof. They run alone, so a busy
         # machine can't slow down what we measure.
         await job.emit("Opening the page in a real browser, on a phone-sized screen")
         async with BrowserSession(job.files_dir, resolve=resolve, connect=connect) as browser:
-            home = await browser.open_page(page.final_url, "home")
-            await _report_visit(job, home)
+            with tracing.span("homepage on a phone", input=page.final_url) as traced:
+                home = await browser.open_page(page.final_url, "home")
+                await _report_visit(job, home)
+                traced.set(browser__words=home["facts"]["word_count"], browser__reloaded=bool(home.get("reloaded_after")))
             # Before anything costly: an error screen is not the site. Stop with the evidence instead of auditing it.
-            if problem := render_problem(home, html_word_count(page.body)):
+            with tracing.span("render check") as traced:
+                problem = render_problem(home, html_word_count(page.body))
+                traced.set(render__failed=problem is not None)
+                traced.output(problem.evidence if problem else "rendered")
+            if problem:
                 raise problem
             visits_end = started + limits.max_seconds * PAGE_VISIT_SHARE
-            home["desktop"] = await _desktop_view(job, browser, home["url"], "home", visits_end)
+            with tracing.span("homepage on a laptop"):
+                home["desktop"] = await _desktop_view(job, browser, home["url"], "home", visits_end)
             # Standard and Deep: the site's other main pages, chosen by rules from the homepage's links.
             choices = choose_pages(home["url"], home["facts"]["links"], limits.max_pages - 1)
-            pages = await _visit_pages(job, browser, choices, visits_end)
+            with tracing.span("other pages", input=[c.url for c in choices]) as traced:
+                pages = await _visit_pages(job, browser, choices, visits_end)
+                traced.set(pages__visited=sum("page" in p for p in pages), pages__failed=sum("page" not in p for p in pages))
             network = browser.network()
         await _report_network(job, network)
         visited = {entry["name"]: entry["page"] for entry in pages if "page" in entry}
@@ -70,12 +90,16 @@ async def run_scan(
         all_links = home["facts"]["links"] + [link for p in visited.values() for link in p["facts"]["links"]]
         max_links = MAX_LINKS + MAX_LINKS_PER_EXTRA_PAGE * len(visited)
         try:
-            links, seo = await asyncio.gather(
-                check_links(all_links, resolve, backend, max_links), check_seo(page, home, resolve, backend)
-            )
-            await _report_checks(job, links, seo)
-            speed = await speed_task
-            await _report_speed(job, speed)
+            with tracing.span("links and seo") as traced:
+                links, seo = await asyncio.gather(
+                    check_links(all_links, resolve, backend, max_links), check_seo(page, home, resolve, backend)
+                )
+                await _report_checks(job, links, seo)
+                traced.output({"links_checked": links["checked"], "link_problems": len(links["problems"])})
+            with tracing.span("speed test") as traced:
+                speed = await speed_task
+                await _report_speed(job, speed)
+                traced.output({"status": speed.get("status"), "source": speed.get("source")})
         finally:
             speed_task.cancel()  # no-op when finished; stops it when the scan ends early
 

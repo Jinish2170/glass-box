@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .jobs import Job, JobRunner, JobStatus, JobStore, Pipeline, QueueFull
 from .modes import MODE_LIMITS, ModeLimits, ScanMode
 from .pipeline import run_scan
+from . import tracing
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # API keys; real environment variables win
 
@@ -61,6 +62,7 @@ class JobView(BaseModel):
 def create_app(pipeline: Pipeline = run_scan, limits: Mapping[ScanMode, ModeLimits] = MODE_LIMITS) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        tracing.setup()
         # Jobs live in memory, so their files only need to last as long as this process.
         with tempfile.TemporaryDirectory(prefix="glassbox-scans-") as files_root:
             store = JobStore(Path(files_root))

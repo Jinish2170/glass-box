@@ -16,7 +16,7 @@ import re
 import time
 from typing import Any
 
-from . import llm
+from . import llm, tracing
 from .fetch import Emit
 from .modes import ModeLimits
 
@@ -92,11 +92,21 @@ async def run_agent(
     loop stats."""
     started = time.monotonic()
     agent = _Agent(evidence, limits, emit, model)
-    try:
-        async with asyncio.timeout_at(deadline):
-            stop_reason = await agent.loop()
-    except TimeoutError:
-        stop_reason = "time_limit"
+    with tracing.span("ai review", "AGENT") as traced:
+        try:
+            async with asyncio.timeout_at(deadline):
+                stop_reason = await agent.loop()
+        except TimeoutError:
+            stop_reason = "time_limit"
+        traced.set(
+            agent__stop_reason=stop_reason,
+            agent__steps=agent.steps,
+            agent__rejected_calls=agent.rejected,
+            agent__findings=len(agent.findings),
+            llm__token_count__total=sum(agent.tokens.values()),
+            agent__token_limit=limits.max_tokens,
+        )
+        traced.output([f"{f['area']}: {f['title']}" for f in agent.findings])
     return {
         "findings": agent.findings,
         "agent": {
@@ -178,6 +188,13 @@ class _Agent:
         self.allowance = reply.allowance or self.allowance
 
     async def _run_tool(self, call: llm.ToolCall) -> str:
+        with tracing.span(call.name, "TOOL", input=call.arguments) as traced:
+            content = await self._dispatch(call)
+            traced.set(tool__rejected=content.startswith("Not accepted"))
+            traced.output(content)
+            return content
+
+    async def _dispatch(self, call: llm.ToolCall) -> str:
         step = {"step": self.steps, "tool": call.name}
         try:
             args = json.loads(call.arguments or "{}")

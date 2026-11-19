@@ -15,6 +15,8 @@ from typing import Any
 
 import httpcore2
 
+from . import tracing
+
 MAIN_MODEL = "deepseek-v4.1-flash:free"
 FALLBACK_MODEL = "mimo-v2.5:free"  # works, but 20-60 s per call
 MAX_OUTPUT_TOKENS = 4_000
@@ -81,6 +83,29 @@ async def call(
     *,
     max_tokens: int = MAX_OUTPUT_TOKENS,
     post: Post | None = None,
+) -> Reply:
+    """One model call, retries and fallback included, as one LLM span in the trace."""
+    with tracing.span("llm call", "LLM") as traced:
+        traced.messages("llm.input_messages", messages)
+        reply = await _call(messages, tools, max_tokens=max_tokens, post=post)
+        traced.set(
+            llm__model_name=reply.model,
+            llm__fallback_used=reply.model != MAIN_MODEL,
+            llm__token_count__prompt=reply.usage.prompt_tokens,
+            llm__token_count__completion=reply.usage.completion_tokens,
+            llm__token_count__total=reply.usage.total,
+        )
+        traced.messages("llm.output_messages", [reply.as_message()])
+        traced.output(reply.content or [c.name for c in reply.tool_calls])
+        return reply
+
+
+async def _call(
+    messages: list[dict[str, Any]],
+    tools: list[dict[str, Any]] | None,
+    *,
+    max_tokens: int,
+    post: Post | None,
 ) -> Reply:
     base_url, api_key = os.getenv("TOKEN_HARBOR_BASE_URL"), os.getenv("TOKEN_HARBOR_API_KEY")
     if not base_url or not api_key:
