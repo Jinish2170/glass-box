@@ -12,12 +12,13 @@ import { Results } from "./Results";
 import { Workspace } from "./Workspace";
 import { deriveBox, host } from "./box-state";
 import styles from "./preview.module.css";
+import { themeVars } from "./theme";
 
 export function PreviewApp() {
   const scan = useSearchParams().get("scan");
   return (
     <MotionConfig reducedMotion="user">
-      <div className={styles.root}>
+      <div className={styles.root} style={themeVars as React.CSSProperties}>
         <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 sm:px-8">
           {scan ? <ScanScreen key={scan} id={scan} /> : <><Header /><Landing /></>}
         </div>
@@ -82,7 +83,7 @@ function Landing() {
               onChange={(e) => setUrl(e.target.value)}
               placeholder="example.com"
               disabled={pending}
-              className={`${styles.mono} w-full border border-[var(--line)] bg-[var(--ink-2)] px-4 py-3 text-base text-[var(--paper)] placeholder:text-[var(--muted)]/60 disabled:opacity-60`}
+              className={`${styles.mono} w-full border border-[var(--line)] bg-[var(--raised)] px-4 py-3 text-base text-[var(--text)] placeholder:text-[var(--muted)]/60 disabled:opacity-60`}
             />
           </div>
           <fieldset>
@@ -100,7 +101,7 @@ function Landing() {
             </p>
           </fieldset>
           {error && (
-            <p role="alert" className="border-l-2 border-[var(--bad)] bg-[var(--ink-2)] px-3 py-2 text-sm text-[var(--bad)]">
+            <p role="alert" className="border-l-2 border-[var(--bad)] bg-[var(--raised)] px-3 py-2 text-sm text-[var(--bad)]">
               {error}
             </p>
           )}
@@ -108,7 +109,7 @@ function Landing() {
             type="submit"
             data-testid="preview-submit"
             disabled={pending}
-            className="w-full bg-[var(--lamp)] px-6 py-3 text-base font-medium text-[var(--ink)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
+            className="w-full bg-[var(--accent)] px-6 py-3 text-base font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
           >
             {pending ? "Opening the box…" : "Open the box"}
           </button>
@@ -131,11 +132,11 @@ function ScanScreen({ id }: { id: string }) {
         <h1 className={`${styles.serif} text-4xl`}>{missing ? "We can't find that scan" : "Having trouble reaching the box"}</h1>
         <p role="alert" className="mt-4 text-[var(--muted)]">{state.error.message}</p>
         {missing ? (
-          <Link href="/preview" className="mt-6 inline-block bg-[var(--paper)] px-5 py-2.5 text-sm font-medium text-[var(--ink)]">Back to the start</Link>
+          <Link href="/preview" className="mt-6 inline-block bg-[var(--text)] px-5 py-2.5 text-sm font-medium text-[var(--bg)]">Back to the start</Link>
         ) : (
           <>
             <p className="mt-2 text-sm text-[var(--muted)]">Retrying automatically.</p>
-            <button type="button" onClick={retry} className="mt-6 bg-[var(--paper)] px-5 py-2.5 text-sm font-medium text-[var(--ink)]">Retry</button>
+            <button type="button" onClick={retry} className="mt-6 bg-[var(--text)] px-5 py-2.5 text-sm font-medium text-[var(--bg)]">Retry</button>
           </>
         )}
       </main></>
@@ -165,7 +166,7 @@ function ScanScreen({ id }: { id: string }) {
           role="status"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mb-6 border-l-2 border-[var(--warn)] bg-[var(--ink-2)] px-3 py-2 text-sm text-[var(--warn)]"
+          className="mb-6 border-l-2 border-[var(--warn)] bg-[var(--raised)] px-3 py-2 text-sm text-[var(--warn)]"
         >
           Reconnecting to the server. What you see may be a few seconds behind.
         </motion.p>

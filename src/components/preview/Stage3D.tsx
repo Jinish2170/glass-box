@@ -8,6 +8,8 @@ import * as THREE from "three";
 import { fileUrl } from "@/lib/api";
 import type { BoxState, CapturedPage, Tone } from "./box-state";
 import type { Signal } from "./signals";
+import styles from "./preview.module.css";
+import { themeHex as c } from "./theme";
 import { captureInView, type Workbench, type WorkbenchAction } from "./workbench";
 
 export interface StageProps {
@@ -30,7 +32,7 @@ const PLANE_W = 1.7;
 const PLANE_MAX_H = 3.6;
 const PER_SIDE = 5;
 const SEGMENT_PX = 4000; // FULL_PAGE_SEGMENT in backend/app/browser.py
-const TONE_COLOR: Record<Tone, string> = { neutral: "#8b958f", good: "#9cc9a1", warn: "#e3b25e", bad: "#e07a5f" };
+const TONE_COLOR: Record<Tone, string> = { neutral: c.muted, good: c.good, warn: c.warn, bad: c.bad };
 
 export default function Stage3D(props: StageProps) {
   // Pointer events go to this wrapper, not the canvas, so the DOM panels hung in the scene stay clickable.
@@ -49,19 +51,19 @@ export default function Stage3D(props: StageProps) {
       <directionalLight position={[3, 5, 4]} intensity={0.9} />
       {/* Studio lighting made of light panels, so reflections need no downloaded environment map. */}
       <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.2} color="#f4efe4" position={[0, 4, -2]} scale={[8, 1.5, 1]} rotation-x={Math.PI / 2} />
-        <Lightformer form="rect" intensity={1.4} color="#cfe7dc" position={[-5, 1, 1]} scale={[2, 6, 1]} rotation-y={Math.PI / 2} />
-        <Lightformer form="rect" intensity={1.1} color="#f0b44c" position={[5, 0, 2]} scale={[1.2, 5, 1]} rotation-y={-Math.PI / 2} />
+        <Lightformer form="rect" intensity={2.2} color={c.text} position={[0, 4, -2]} scale={[8, 1.5, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.4} color={c.muted} position={[-5, 1, 1]} scale={[2, 6, 1]} rotation-y={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.1} color={c.accent} position={[5, 0, 2]} scale={[1.2, 5, 1]} rotation-y={-Math.PI / 2} />
       </Environment>
       {/* A soft wall behind the case: glass needs something to refract, or it reads as black. */}
       <mesh position={[0, 0.4, -3.2]}>
         <planeGeometry args={[18, 10]} />
-        <meshStandardMaterial color="#1c2420" roughness={0.95} />
+        <meshStandardMaterial color={c.raised} roughness={0.95} />
       </mesh>
       <PresentationControls global polar={[-0.25, 0.3]} azimuth={[-0.75, 0.75]} speed={1.4} damping={0.2} snap={false} cursor>
         <Scene {...props} portal={wrapper} />
       </PresentationControls>
-      <ContactShadows position={[0, -BOX.h / 2 - 0.05, 0]} opacity={0.55} scale={9} blur={2.6} far={3} color="#000000" />
+      <ContactShadows position={[0, -BOX.h / 2 - 0.05, 0]} opacity={0.55} scale={9} blur={2.6} far={3} color={c.shadow} />
     </Canvas>
     </div>
   );
@@ -97,7 +99,7 @@ function GlassCase() {
         <meshPhysicalMaterial
           transparent
           opacity={0.16}
-          color="#d8efe4"
+          color={c.text}
           roughness={0.04}
           metalness={0}
           clearcoat={1}
@@ -107,12 +109,12 @@ function GlassCase() {
           depthWrite={false}
         />
         {/* Polished edges catch the light; this is what makes a dark glass case read as glass. */}
-        <Edges threshold={20} color="#a9d6c3" />
+        <Edges threshold={20} color={c["glass-edge"]} />
       </RoundedBox>
       {/* A dark plinth under the case, so it reads as an object on a bench rather than floating. */}
       <mesh position={[0, -BOX.h / 2 - 0.03, 0]}>
         <boxGeometry args={[BOX.w + 0.2, 0.06, BOX.d + 0.2]} />
-        <meshStandardMaterial color="#141917" metalness={0.6} roughness={0.35} />
+        <meshStandardMaterial color={c.sunk} metalness={0.6} roughness={0.35} />
       </mesh>
     </group>
   );
@@ -170,12 +172,12 @@ function Capture({ jobId, capture, workbench, live }: { jobId: string; capture: 
     <group position={[0, 0.05, -0.15]}>
       <mesh position={[0, 0, -0.01]}>
         <planeGeometry args={[PLANE_W + 0.08, planeH + 0.08]} />
-        <meshStandardMaterial color="#0b0e0d" roughness={0.4} metalness={0.3} />
+        <meshStandardMaterial color={c.shadow} roughness={0.4} metalness={0.3} />
       </mesh>
       <mesh>
         <planeGeometry args={[PLANE_W, planeH]} />
         {/* Keyed by texture: a material first compiled without a map ignores one added later. */}
-        <meshBasicMaterial key={map?.uuid ?? "empty"} map={map ?? null} color={map ? "#ffffff" : "#1b211e"} toneMapped={false} />
+        <meshBasicMaterial key={map?.uuid ?? "empty"} map={map ?? null} color={map ? c.screen : c.raised} toneMapped={false} />
       </mesh>
       {live && <ScanBeam height={planeH} />}
     </group>
@@ -187,7 +189,7 @@ function EmptyPage({ live }: { live: boolean }) {
     <group position={[0, 0.05, -0.15]}>
       <mesh>
         <planeGeometry args={[PLANE_W, PLANE_W * 2]} />
-        <meshStandardMaterial color="#171c1a" roughness={0.6} />
+        <meshStandardMaterial color={c.raised} roughness={0.6} />
       </mesh>
       {live && <ScanBeam height={PLANE_W * 2} />}
     </group>
@@ -202,7 +204,7 @@ function ScanBeam({ height }: { height: number }) {
   return (
     <mesh ref={ref} position={[0, 0, 0.02]}>
       <planeGeometry args={[PLANE_W, 0.025]} />
-      <meshBasicMaterial color="#f0b44c" transparent opacity={0.85} toneMapped={false} />
+      <meshBasicMaterial color={c.accent} transparent opacity={0.85} toneMapped={false} />
     </mesh>
   );
 }
@@ -264,14 +266,14 @@ function SignalPanel({
             type="button"
             tabIndex={-1}
             aria-hidden="true"
+            data-open={open}
             onClick={() => dispatch(open ? { type: "close" } : { type: "open", signal })}
-            className="block w-[150px] cursor-grab select-none border bg-[rgba(12,15,14,0.78)] px-2.5 py-2 text-left backdrop-blur-sm transition-colors active:cursor-grabbing"
-            style={{ borderColor: open ? "#f0b44c" : "rgba(214,232,222,0.18)", boxShadow: open ? "0 0 24px rgba(240,180,76,0.35)" : "none" }}
+            className={styles.panel}
           >
-            <span className="block font-mono text-[8px] uppercase tracking-[0.14em]" style={{ color: TONE_COLOR[signal.tone] }}>
+            <span className={styles.panelEyebrow} style={{ color: TONE_COLOR[signal.tone] }}>
               {signal.eyebrow}
             </span>
-            <span className="mt-0.5 line-clamp-2 block text-[10px] leading-snug text-[#e8ebe5]">{signal.label}</span>
+            <span className={styles.panelLabel}>{signal.label}</span>
           </button>
         </div>
       </Html>

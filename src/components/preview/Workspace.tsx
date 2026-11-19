@@ -78,7 +78,7 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
       data-fullscreen={fullscreen.on}
       className={
         fullscreen.on
-          ? "fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-auto bg-[var(--ink)] p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_minmax(0,1fr)]"
+          ? "fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-auto bg-[var(--bg)] p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_minmax(0,1fr)]"
           : "space-y-4"
       }
     >
@@ -88,7 +88,7 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
           type="button"
           data-testid="fullscreen-toggle"
           onClick={() => void fullscreen.toggle()}
-          className="border border-[var(--line)] px-2.5 py-1 text-[var(--paper)] transition-colors hover:border-[var(--glass-edge)]"
+          className="border border-[var(--line)] px-2.5 py-1 text-[var(--text)] transition-colors hover:border-[var(--glass-edge)]"
         >
           {fullscreen.on ? "Exit full screen (Esc)" : "Full screen"}
         </button>
@@ -159,7 +159,7 @@ function PageSwitcher({
               src={fileUrl(job.id, c.top)}
               alt=""
               className="h-[96px] w-full border object-cover object-top"
-              style={{ borderColor: current?.id === c.id ? "var(--lamp)" : "var(--line)" }}
+              style={{ borderColor: current?.id === c.id ? "var(--accent)" : "var(--line)" }}
             />
             <span className={`${styles.mono} mt-1 block truncate text-[10px] text-[var(--muted)]`}>{c.label}</span>
           </button>
@@ -174,7 +174,7 @@ function PageSwitcher({
                 type="button"
                 aria-pressed={view.mode === mode}
                 onClick={() => onView({ mode, scroll: 0 })}
-                className={`px-2 py-1 ${view.mode === mode ? "bg-[var(--paper)] text-[var(--ink)]" : ""}`}
+                className={`px-2 py-1 ${view.mode === mode ? "bg-[var(--text)] text-[var(--bg)]" : ""}`}
               >
                 {mode === "top" ? "First screen" : "Whole page"}
               </button>
@@ -189,7 +189,7 @@ function PageSwitcher({
                 max={100}
                 value={Math.round(view.scroll * 100)}
                 onChange={(e) => onView({ scroll: Number(e.target.value) / 100 })}
-                className="flex-1 accent-[var(--lamp)]"
+                className="flex-1 accent-[var(--accent)]"
                 aria-label="Scroll through the whole page"
               />
             </label>
@@ -211,7 +211,7 @@ function SignalList({ signals, openId, onOpen }: { signals: Signal[]; openId: st
             type="button"
             aria-expanded={openId === s.id}
             onClick={() => onOpen(s)}
-            className="flex w-full items-baseline gap-3 py-2.5 text-left transition-colors hover:bg-[var(--ink-2)]"
+            className="flex w-full items-baseline gap-3 py-2.5 text-left transition-colors hover:bg-[var(--raised)]"
           >
             <span className={`${styles.mono} w-24 shrink-0 text-[10px] uppercase tracking-widest ${TONE_TEXT[s.tone]}`}>{s.eyebrow}</span>
             <span className="min-w-0 text-sm leading-snug">{s.label}</span>
@@ -240,14 +240,14 @@ function Inspector({ jobId, signal, pageTop, onClose }: { jobId: string; signal:
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: 0.25 }}
-      className="border border-[var(--lamp)]/50 bg-[var(--ink-2)] p-4"
+      className="border border-[var(--accent)]/50 bg-[var(--raised)] p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className={`${styles.mono} text-[10px] uppercase tracking-widest ${TONE_TEXT[signal.tone]}`}>{signal.eyebrow}</p>
           <h3 className="mt-1 text-base leading-snug">{proof?.claim ?? signal.label}</h3>
         </div>
-        <button type="button" onClick={onClose} className={`${styles.mono} shrink-0 text-[11px] text-[var(--muted)] hover:text-[var(--paper)]`}>
+        <button type="button" onClick={onClose} className={`${styles.mono} shrink-0 text-[11px] text-[var(--muted)] hover:text-[var(--text)]`}>
           Close (Esc)
         </button>
       </div>
@@ -277,7 +277,7 @@ function Inspector({ jobId, signal, pageTop, onClose }: { jobId: string; signal:
               {proof.evidence.map((item: EvidenceItem) => (
                 <div key={item.ref}>
                   <p className={`${styles.mono} text-[10px] text-[var(--muted)]`}>{item.ref}</p>
-                  <pre className={`${styles.mono} mt-0.5 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs text-[var(--paper)]`}>{formatEvidence(item.value)}</pre>
+                  <pre className={`${styles.mono} mt-0.5 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs text-[var(--text)]`}>{formatEvidence(item.value)}</pre>
                 </div>
               ))}
               {proof.context && (
@@ -292,7 +292,7 @@ function Inspector({ jobId, signal, pageTop, onClose }: { jobId: string; signal:
             <ul className="flex flex-wrap gap-x-4 gap-y-1">
               {proof.verify.map((v) => (
                 <li key={v.href}>
-                  <a href={v.href} target="_blank" rel="noopener noreferrer" className="text-[var(--lamp)] underline underline-offset-4">
+                  <a href={v.href} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] underline underline-offset-4">
                     {v.label} ↗
                   </a>
                 </li>

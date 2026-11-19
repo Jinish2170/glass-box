@@ -48,7 +48,7 @@ export function Narration({ lines, startAt, stage }: { lines: Line[]; startAt: s
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <p className={`${styles.mono} mb-3 text-[11px] uppercase tracking-[0.16em] text-[var(--lamp)]`}>Now</p>
+        <p className={`${styles.mono} mb-3 text-[11px] uppercase tracking-[0.16em] text-[var(--accent)]`}>Now</p>
         <div aria-live="polite" data-testid="narration-now" className="min-h-[7.5rem]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
@@ -75,7 +75,7 @@ export function Narration({ lines, startAt, stage }: { lines: Line[]; startAt: s
         {stage && (
           <motion.aside
             key={stage}
-            className={`${styles.tip} bg-[var(--ink-2)] px-4 py-3`}
+            className={`${styles.tip} bg-[var(--raised)] px-4 py-3`}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -84,7 +84,7 @@ export function Narration({ lines, startAt, stage }: { lines: Line[]; startAt: s
             <p className={`${styles.mono} mb-1 text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]`}>
               Why we check · {STAGE_LABEL[stage]}
             </p>
-            <p className="text-sm leading-relaxed text-[var(--paper)]">{TIPS[stage]}</p>
+            <p className="text-sm leading-relaxed text-[var(--text)]">{TIPS[stage]}</p>
           </motion.aside>
         )}
       </AnimatePresence>

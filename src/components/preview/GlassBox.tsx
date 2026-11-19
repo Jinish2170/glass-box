@@ -211,7 +211,7 @@ function FrontOverlays({ box }: { box: BoxState }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35, ease: "easeOut" }}
             >
-              <span className={styles.mono} style={{ color: "var(--lamp)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              <span className={styles.mono} style={{ color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 {f.area}
               </span>{" "}
               {f.title}
@@ -237,7 +237,7 @@ function FrontOverlays({ box }: { box: BoxState }) {
             <p className={`${styles.serif}`} style={{ fontSize: "max(22px, calc(var(--u) * 5.5))", lineHeight: 1.1 }}>
               We couldn&rsquo;t get in
             </p>
-            <p style={{ marginTop: "0.6em", fontSize: "max(12px, calc(var(--u) * 2.4))", color: "var(--paper)" }}>{box.stopped.message}</p>
+            <p style={{ marginTop: "0.6em", fontSize: "max(12px, calc(var(--u) * 2.4))", color: "var(--text)" }}>{box.stopped.message}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -268,11 +268,11 @@ function Gauge({ working, speed }: { working: boolean; speed: BoxState["speed"] 
     >
       <div className={styles.gaugeDial}>
         <svg viewBox="0 0 100 58" aria-hidden>
-          <path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(214,232,222,0.18)" strokeWidth="3" strokeLinecap="round" />
+          <path d="M8 52 A42 42 0 0 1 92 52" fill="none" style={{ stroke: "var(--line-strong)" }} strokeWidth="3" strokeLinecap="round" />
           {[0, 25, 50, 75, 100].map((t) => {
             const a = ((-180 + t * 1.8) * Math.PI) / 180;
             return (
-              <line key={t} x1={50 + Math.cos(a) * 36} y1={52 + Math.sin(a) * 36} x2={50 + Math.cos(a) * 40} y2={52 + Math.sin(a) * 40} stroke="rgba(214,232,222,0.4)" strokeWidth="1" />
+              <line key={t} x1={50 + Math.cos(a) * 36} y1={52 + Math.sin(a) * 36} x2={50 + Math.cos(a) * 40} y2={52 + Math.sin(a) * 40} style={{ stroke: "var(--faint)" }} strokeWidth="1" />
             );
           })}
         </svg>
@@ -293,7 +293,7 @@ function Gauge({ working, speed }: { working: boolean; speed: BoxState["speed"] 
           ))}
       </div>
       {lab !== null && !working && (
-        <div style={{ textAlign: "center", fontSize: "max(16px, calc(var(--u) * 4.4))", color: "var(--paper)", lineHeight: 1.1 }}>{lab}</div>
+        <div style={{ textAlign: "center", fontSize: "max(16px, calc(var(--u) * 4.4))", color: "var(--text)", lineHeight: 1.1 }}>{lab}</div>
       )}
       <div className={styles.gaugeText} style={{ textAlign: "center" }}>
         {caption}
@@ -310,7 +310,7 @@ function StageRail({ box }: { box: BoxState }) {
         return (
           <li key={id} data-testid={`stage-${id}`} data-state={state} className="flex flex-col items-start gap-1 pt-2.5 text-[11px] sm:flex-row sm:items-center sm:gap-1.5 sm:text-xs">
             <span className={styles.mark} data-state={state} aria-hidden />
-            <span style={{ color: state === "waiting" || state === "skipped" ? "var(--muted)" : "var(--paper)" }}>{STAGE_LABEL[id]}</span>
+            <span style={{ color: state === "waiting" || state === "skipped" ? "var(--muted)" : "var(--text)" }}>{STAGE_LABEL[id]}</span>
             <span className="sr-only">: {STATE_TEXT[state]}</span>
           </li>
         );

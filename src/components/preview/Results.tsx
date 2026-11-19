@@ -56,9 +56,9 @@ function Actions({ children }: { children: React.ReactNode }) {
 }
 
 const buttonClass =
-  "inline-flex items-center border border-[var(--paper)] bg-[var(--paper)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-white";
+  "inline-flex items-center border border-[var(--text)] bg-[var(--text)] px-5 py-2.5 text-sm font-medium text-[var(--bg)] transition-colors hover:bg-white";
 const ghostClass =
-  "inline-flex items-center border border-[var(--line)] px-5 py-2.5 text-sm text-[var(--paper)] transition-colors hover:border-[var(--muted)]";
+  "inline-flex items-center border border-[var(--line)] px-5 py-2.5 text-sm text-[var(--text)] transition-colors hover:border-[var(--muted)]";
 
 export function Results({ job, box }: { job: Job; box: BoxState }) {
   const result = job.result;
@@ -273,7 +273,7 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
           target="_blank"
           rel="noopener noreferrer"
           data-testid="speed-verify-link"
-          className="mt-4 inline-block text-sm text-[var(--lamp)] underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-[var(--accent)] underline underline-offset-4"
         >
           Check it yourself on PageSpeed Insights
         </a>
@@ -284,7 +284,7 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
           <ul className="space-y-6">
             {findings.map((f, i) => (
               <li key={i}>
-                <p className={`${styles.mono} text-[11px] uppercase tracking-[0.14em] text-[var(--lamp)]`}>{f.area}</p>
+                <p className={`${styles.mono} text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]`}>{f.area}</p>
                 <h3 className={`${styles.serif} mt-1 text-2xl leading-snug`}>{f.title}</h3>
                 <p className="mt-2 max-w-prose text-sm">{f.impact}</p>
                 <p className="mt-1 max-w-prose text-sm text-[var(--muted)]">What to do: {f.fix}</p>
