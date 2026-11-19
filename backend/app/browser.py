@@ -23,6 +23,9 @@ from .render import crash_text
 from .url_safety import Resolver, system_resolver
 
 DEVICE = "Pixel 7"  # a mid-size Android phone (Playwright's built-in profile)
+DESKTOP = "Desktop Chrome"
+DESKTOP_VIEWPORT = {"width": 1440, "height": 900}  # a common laptop screen
+DEVICES = {"phone": DEVICE, "desktop": DESKTOP}
 BROWSER_ARGS = [
     # WebRTC (video calls) sends UDP packets straight to any address, around the proxy. This keeps it on the proxy.
     # Shown by test_browser.py: without it, packets reach a private address.
@@ -150,7 +153,7 @@ class BrowserSession:
         self.files_dir = files_dir
         self.gate = GateProxy(resolve, connect)
         self._stack = AsyncExitStack()
-        self._context: BrowserContext | None = None
+        self._contexts: dict[str, BrowserContext] = {}
 
     async def __aenter__(self) -> "BrowserSession":
         try:
@@ -158,13 +161,17 @@ class BrowserSession:
             playwright = await self._stack.enter_async_context(async_playwright())
             browser = await playwright.chromium.launch(args=BROWSER_ARGS, proxy={"server": self.gate.server})
             self._stack.push_async_callback(browser.close)
-            device = playwright.devices[DEVICE]
-            self._context = await browser.new_context(
-                **{**device, "user_agent": f"{device['user_agent']} {SCANNER_TOKEN}"},
-                locale="en-US",
-                service_workers="block",  # keeps every request visible to the gate log, and nothing cached between pages
-                accept_downloads=False,
-            )
+            # One context per device: separate cookies and caches, the same gate.
+            for kind, profile_name in DEVICES.items():
+                profile = playwright.devices[profile_name]
+                if kind == "desktop":
+                    profile = {**profile, "viewport": DESKTOP_VIEWPORT, "screen": DESKTOP_VIEWPORT}
+                self._contexts[kind] = await browser.new_context(
+                    **{**profile, "user_agent": f"{profile['user_agent']} {SCANNER_TOKEN}"},
+                    locale="en-US",
+                    service_workers="block",  # every request stays visible to the gate log, nothing cached between pages
+                    accept_downloads=False,
+                )
         except BaseException:
             await self._stack.aclose()
             raise
@@ -173,16 +180,18 @@ class BrowserSession:
     async def __aexit__(self, *exc_info: object) -> None:
         await self._stack.aclose()
 
-    async def open_page(self, url: str, name: str) -> dict[str, Any]:
-        """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full-<n>.jpg` as proof.
+    async def open_page(self, url: str, name: str, device: str = "phone") -> dict[str, Any]:
+        """Load `url` as a visitor on a phone (or a desktop screen) would. Saves `<name>-top.jpg` and
+        `<name>-full-<n>.jpg` as proof; the desktop visit's files are `<name>-desktop-...`.
 
         If the site's own scripts or styles fail with a server error (a CDN hiccup) or the page shows a crash screen,
         it is opened once more before anything is judged, as a visitor would reload; `reloaded_after` records what
         failed the first time and `broken_assets` what still fails (app/render.py decides if the scan can go on)."""
-        assert self._context is not None, "use BrowserSession as an async context manager"
+        assert self._contexts, "use BrowserSession as an async context manager"
+        files = name if device == "phone" else f"{name}-{device}"
         reloaded_after: list[str] = []
         for attempt in (1, 2):
-            page = await self._context.new_page()
+            page = await self._contexts[device].new_page()
             watch = _PageWatch(page)
             try:
                 response = await self._navigate(page, url, watch)
@@ -192,13 +201,13 @@ class BrowserSession:
                     await asyncio.sleep(RELOAD_DELAY_SECONDS)
                     continue
                 try:
-                    visit = await self._capture(page, response, name, watch)
+                    visit = await self._capture(page, response, files, watch, device)
                 except PlaywrightError as exc:
                     if "context was destroyed" not in str(exc):
                         raise
                     # A script sent the page somewhere else while we were reading it: read where it ended up.
                     await _settle(page)
-                    visit = await self._capture(page, response, name, watch)
+                    visit = await self._capture(page, response, files, watch, device)
                 return visit | {"reloaded_after": reloaded_after, "broken_assets": list(watch.broken_assets)}
             finally:
                 await page.close()
@@ -231,13 +240,13 @@ class BrowserSession:
         return response
 
     async def _capture(
-        self, page: Page, response: Response | None, name: str, watch: "_PageWatch"
+        self, page: Page, response: Response | None, name: str, watch: "_PageWatch", device: str = "phone"
     ) -> dict[str, Any]:
         self._ensure_web_page(page, watch)
         self.files_dir.mkdir(parents=True, exist_ok=True)
         top = f"{name}-top.jpg"
         # The first impression, before any scrolling (scrolling can change a page, e.g. open a pop-up),
-        # at the phone's real pixel density.
+        # at the device's real pixel density.
         await page.screenshot(path=self.files_dir / top, type="jpeg", quality=80, animations="disabled")
         await page.evaluate(SCROLL_JS, MAX_SCROLL_STEPS)
         await _settle(page)
@@ -273,7 +282,7 @@ class BrowserSession:
             "url": page.url,
             "status": response.status if response else None,
             "captured_at": datetime.now(UTC).isoformat(),
-            "device": {"name": DEVICE, "viewport": viewport},
+            "device": {"name": DEVICES[device], "viewport": viewport},
             "screenshots": screenshots,
             "facts": facts,
             "contact": {

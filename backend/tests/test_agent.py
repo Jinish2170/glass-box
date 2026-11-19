@@ -235,3 +235,16 @@ def test_element_positions_stay_out_of_the_prompt_but_remain_citable():
     result, _ = run(model, evidence=EVIDENCE | {"home": home})
     assert '"box"' not in model.seen[0][0][1]["content"]  # the report draws with it; the model never sees it
     assert result["findings"][0]["evidence"]["value"]["box"] == [16, 120, 380, 44]
+
+
+def test_the_desktop_view_is_evidence_the_review_can_cite():
+    home = copy.deepcopy(HOME)
+    desktop = copy.deepcopy(HOME)
+    desktop["facts"]["buttons"] = [{"text": "Book a table", "above_fold": False, "box": [900, 1400, 160, 44]}]
+    desktop["facts"]["page_height"] = 3_000
+    home["desktop"] = desktop
+    model = ScriptedModel([("record_finding", finding(ref="home.desktop.facts.buttons.0.above_fold", title="On a laptop the booking button sits below the first screen", area="Conversion", fix="Move it up")), ("finish", {})])
+    result, _ = run(model, evidence=EVIDENCE | {"home": home})
+    prompt = model.seen[0][0][1]["content"]
+    assert '"desktop": {' in prompt and "Book a table" in prompt and '"box"' not in prompt
+    assert result["findings"][0]["evidence"] == {"ref": "home.desktop.facts.buttons.0.above_fold", "value": False}

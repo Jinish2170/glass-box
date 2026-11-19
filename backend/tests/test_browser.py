@@ -402,6 +402,15 @@ def test_standard_scan_visits_the_sites_main_pages_and_records_failures(site_por
         assert links["http://site.example/old-menu"] == "broken"  # found on the contact page
         assert '{"page2": ' in prompts[0] and '{"page3": ' in prompts[0] and "page4" not in prompts[0]
         assert client.get(f"/api/scans/{job_id}/files/page2-full-1.jpg").status_code == 200
+        # The same pages on a laptop screen: their own visit, their own proof.
+        home_desktop = job["result"]["home"]["desktop"]
+        assert home_desktop["device"] == {"name": "Desktop Chrome", "viewport": {"width": 1440, "height": 900}}
+        assert home_desktop["screenshots"]["top"] == "home-desktop-top.jpg"
+        shot = client.get(f"/api/scans/{job_id}/files/home-desktop-full-1.jpg")
+        assert shot.status_code == 200 and jpeg_size(shot.content)[0] == 1440
+        assert pages[0]["page"]["desktop"]["screenshots"]["top"] == "page2-desktop-top.jpg"
+        assert any(e["message"].startswith("Desktop view of http://site.example/contact") for e in job["events"])
+        assert '"desktop": {' in prompts[0]
 
 
 def test_a_page_that_only_shows_an_error_screen_stops_before_links_speed_and_ai(site_port):

@@ -55,9 +55,11 @@ async def run_scan(
             # Before anything costly: an error screen is not the site. Stop with the evidence instead of auditing it.
             if problem := render_problem(home, html_word_count(page.body)):
                 raise problem
+            visits_end = started + limits.max_seconds * PAGE_VISIT_SHARE
+            home["desktop"] = await _desktop_view(job, browser, home["url"], "home", visits_end)
             # Standard and Deep: the site's other main pages, chosen by rules from the homepage's links.
             choices = choose_pages(home["url"], home["facts"]["links"], limits.max_pages - 1)
-            pages = await _visit_pages(job, browser, choices, started + limits.max_seconds * PAGE_VISIT_SHARE)
+            pages = await _visit_pages(job, browser, choices, visits_end)
             network = browser.network()
         await _report_network(job, network)
         visited = {entry["name"]: entry["page"] for entry in pages if "page" in entry}
@@ -150,12 +152,35 @@ async def _visit_pages(
             entry["error"] = str(exc).partition("\n")[0][:200]
         if "page" in entry:
             await _report_visit(job, entry["page"])
+            entry["page"]["desktop"] = await _desktop_view(job, browser, entry["page"]["url"], entry["name"], deadline)
         else:
             await job.emit(f"Couldn't open page {number} of {total} ({choice.url}): {entry['error']}", progress)
     if choices:
         opened = sum("page" in entry for entry in entries)
         await job.emit(f"Visited {opened + 1} of {total} pages", {"visited": opened + 1, "total": total})
     return entries
+
+
+async def _desktop_view(job: Job, browser: BrowserSession, url: str, name: str, deadline: float) -> dict[str, Any]:
+    """The same page on a laptop screen: layout, what's above the fold and what's visible all change. A failure is
+    recorded on the page as `{"error": ...}`; it never stops the scan."""
+    if asyncio.get_running_loop().time() >= deadline:
+        return {"error": "Not opened on desktop: the time for page visits ran out"}
+    try:
+        async with asyncio.timeout_at(deadline):
+            visit = await browser.open_page(url, name, device="desktop")
+    except TimeoutError:
+        return {"error": "Not finished on desktop: the time for page visits ran out"}
+    except ScanStopped as stop:
+        return {"error": stop.message}
+    except PlaywrightError as exc:
+        return {"error": str(exc).partition("\n")[0][:200]}
+    facts = visit["facts"]
+    await job.emit(
+        f"Desktop view of {visit['url']}: {facts['word_count']} words, screenshots saved",
+        {"desktop_screenshots": visit["screenshots"]},
+    )
+    return visit
 
 
 async def _report_visit(job: Job, visit: dict[str, Any]) -> None:
