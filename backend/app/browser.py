@@ -5,6 +5,7 @@ screen, what is above the fold, and what a cookie banner covers. The browser's o
 GateProxy, so a page cannot make it visit private addresses.
 """
 
+import asyncio
 from contextlib import AsyncExitStack
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,6 +31,7 @@ BROWSER_ARGS = [
 ]
 NAVIGATION_TIMEOUT_MS = 30_000
 LOAD_TIMEOUT_MS = 10_000  # one slow image should not stop the audit; visitors see the page anyway
+RELOAD_DELAY_SECONDS = 1.5  # before reopening a page whose own scripts or styles failed with a server error
 SETTLE_TIMEOUT_MS = 5_000  # wait for the network to go quiet; chat widgets and ads may never be quiet
 MAX_SCROLL_STEPS = 20  # one screen height each, to trigger lazy-loaded images and sections
 # CSS pixels. The full page is saved as several images of FULL_PAGE_SEGMENT each, which keeps every file and every
@@ -171,22 +173,33 @@ class BrowserSession:
         await self._stack.aclose()
 
     async def open_page(self, url: str, name: str) -> dict[str, Any]:
-        """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full-<n>.jpg` as proof."""
+        """Load `url` as a visitor on a phone would. Saves `<name>-top.jpg` and `<name>-full-<n>.jpg` as proof.
+
+        If the site's own scripts or styles fail with a server error (a CDN hiccup), the page is opened once more
+        before anything is judged, as a visitor would reload; `reloaded_after` records what failed the first time."""
         assert self._context is not None, "use BrowserSession as an async context manager"
-        page = await self._context.new_page()
-        watch = _PageWatch(page)
-        try:
-            response = await self._navigate(page, url, watch)
+        reloaded_after: list[str] = []
+        for attempt in (1, 2):
+            page = await self._context.new_page()
+            watch = _PageWatch(page)
             try:
-                return await self._capture(page, response, name, watch)
-            except PlaywrightError as exc:
-                if "context was destroyed" not in str(exc):
-                    raise
-                # A script sent the page somewhere else while we were reading it: read where it ended up.
-                await _settle(page)
-                return await self._capture(page, response, name, watch)
-        finally:
-            await page.close()
+                response = await self._navigate(page, url, watch)
+                if watch.broken_assets and attempt == 1:
+                    reloaded_after = list(watch.broken_assets)
+                    await asyncio.sleep(RELOAD_DELAY_SECONDS)
+                    continue
+                try:
+                    visit = await self._capture(page, response, name, watch)
+                except PlaywrightError as exc:
+                    if "context was destroyed" not in str(exc):
+                        raise
+                    # A script sent the page somewhere else while we were reading it: read where it ended up.
+                    await _settle(page)
+                    visit = await self._capture(page, response, name, watch)
+                return visit | {"reloaded_after": reloaded_after}
+            finally:
+                await page.close()
+        raise AssertionError("unreachable: the second attempt always returns")
 
     def network(self) -> dict[str, Any]:
         """Every connection the pages asked for: who they talk to, and what the gate refused."""
@@ -298,15 +311,24 @@ class _PageWatch:
         self.console_errors: list[str] = []
         self.failed_requests: list[str] = []
         self.error_responses: list[str] = []
+        self.broken_assets: list[str] = []  # the page's own scripts or styles that failed with a server error
         page.on("request", self._on_request)
         page.on("requestfailed", self._on_request_failed)
         page.on("console", lambda message: message.type == "error" and _add(self.console_errors, message.text))
         page.on("pageerror", lambda error: _add(self.console_errors, str(error)))
-        page.on("response", lambda r: r.status >= 400 and _add(self.error_responses, f"{r.status} {r.url}"))
+        page.on("response", self._on_response)
 
     def _on_request(self, request: Request) -> None:
         if request.is_navigation_request() and request.frame is self._page.main_frame:
             self.navigations.append(request.url)
+
+    def _on_response(self, response: Response) -> None:
+        if response.status < 400:
+            return
+        _add(self.error_responses, f"{response.status} {response.url}")
+        same_site = urlsplit(response.url).hostname == urlsplit(self._page.url).hostname
+        if response.status >= 500 and same_site and response.request.resource_type in ("script", "stylesheet"):
+            _add(self.broken_assets, f"{response.status} {response.url}")
 
     def _on_request_failed(self, request: Request) -> None:
         # ERR_ABORTED means the browser itself cancelled the request (e.g. a video preload), not that the site failed.

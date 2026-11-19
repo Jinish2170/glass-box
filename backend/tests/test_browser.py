@@ -110,6 +110,12 @@ def site_port(canary):
         "/tall": (200, {"Content-Type": "text/html"}, TALL),
         "/rosa": (200, {"Content-Type": "text/html"}, SMALL_SITE_HOME),
         "/contact": (200, {"Content-Type": "text/html"}, CONTACT),
+        # A site whose own script fails once with a server error, like a CDN hiccup, then works.
+        "/flaky": (
+            200,
+            {"Content-Type": "text/html"},
+            b"<h1>Shell</h1><script src='/flaky.js'></script>",
+        ),
         "/to-private": (302, {"Location": "http://evil.example/secret"}, b""),
         "/script-to-private": (
             200,
@@ -118,9 +124,15 @@ def site_port(canary):
         ),
     }
 
+    flaky_hits = []
+
     class Site(BaseHTTPRequestHandler):
         def do_GET(self):
             status, headers, body = routes.get(self.path, (404, {"Content-Type": "text/plain"}, b"missing"))
+            if self.path == "/flaky.js":
+                flaky_hits.append(1)
+                status, headers = (503, {}) if len(flaky_hits) == 1 else (200, {"Content-Type": "text/javascript"})
+                body = b"" if status == 503 else b"document.body.insertAdjacentHTML('beforeend', '<p>Real content from the app</p>')"
             self.send_response(status)
             for name, value in headers.items():
                 self.send_header(name, value)
@@ -223,6 +235,12 @@ def test_page_is_read_as_a_visitor_on_a_phone_sees_it(site_port, tmp_path):
     }  # fmt: skip
     assert set(asked) == {(PUBLIC_IP, 80)}
     assert gate_log["refused"] == []
+
+
+def test_a_server_error_on_the_sites_own_script_gets_one_reload(site_port, canary, tmp_path):
+    page, _, _ = visit("/flaky", site_port, tmp_path)
+    assert "Real content from the app" in page["facts"]["text"]  # judged on the reload, not the broken first load
+    assert page["reloaded_after"] == ["503 http://site.example/flaky.js"]
 
 
 def test_page_cannot_reach_private_addresses(site_port, canary, tmp_path):
