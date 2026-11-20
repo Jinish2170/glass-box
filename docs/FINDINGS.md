@@ -151,6 +151,18 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
   invent findings.
 - **Status:** fixed in the eval; not committed to a baseline yet.
 
+### 8. The free model allowance ran out in the middle of an experiment
+
+- **Detected:** `reply-cap-x1`: 5 of 7 scans ended `model_unavailable` with HTTP 429, and the allowance reported 99 to 100% used.
+- **Cause:** one API key, whose free allowance is shared across all calls, and 24-run experiments use about 14 points each.
+- **Fix (`d9aba0d`):** `app/llm.py` reads `TOKEN_HARBOR_API_KEY`, `TOKEN_HARBOR_API_KEY_2` and so on. A 429 moves the call to the next
+  key at once (no wait), and later calls start from the key that worked. When every key has answered 429 it waits and retries as
+  before, then falls back to the second model. A single key behaves exactly as it did. The trace records which slot answered
+  (`llm.key_slot`), never the key, and error messages never hold a key.
+- **Evidence:** 4 new tests (switch without waiting and sticky key, wait-and-retry when all keys are limited, no key in the error,
+  blank and repeated keys ignored); disabling the switch fails 3 of them. All 182 tests pass.
+- **Status:** built and tested against a scripted server. Not yet run against the real API with two keys.
+
 ## Experiments
 
 All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-flash:free`, prompt hash `b3481a4c`).
