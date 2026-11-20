@@ -48,8 +48,11 @@ class Server:
 @pytest.fixture(autouse=True)
 def configured(monkeypatch):
     monkeypatch.setenv("TOKEN_HARBOR_BASE_URL", "https://llm.example/v1/")
+    for name in llm.API_KEY_VARIABLES[1:]:
+        monkeypatch.delenv(name, raising=False)  # a real second key in the environment must not leak into tests
     monkeypatch.setenv("TOKEN_HARBOR_API_KEY", KEY)
     monkeypatch.setattr(llm, "RETRY_DELAYS", (0.0, 0.0))
+    monkeypatch.setattr(llm, "_active_key", 0)
 
 
 def call(server, tools=None):
@@ -151,3 +154,43 @@ def test_a_reply_with_no_message_counts_as_a_failed_attempt():
     )
     assert call(server).model == llm.MAIN_MODEL
     assert len(server.requests) == 3
+
+
+SECOND_KEY = "second-test-key-not-real"
+
+
+def bearer(server):
+    return [headers["Authorization"] for _, _, headers in server.requests]
+
+
+def test_a_429_moves_to_the_next_key_at_once_and_later_calls_start_there(monkeypatch):
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_2", SECOND_KEY)
+    monkeypatch.setattr(llm, "RETRY_DELAYS", (60.0, 60.0))  # a wait would hang the test: switching must not wait
+    server = Server(error(429, "allowance used"), answer(content="ok"), answer(content="again"))
+    assert call(server).content == "ok"
+    assert call(server).content == "again"
+    assert bearer(server) == [f"Bearer {KEY}", f"Bearer {SECOND_KEY}", f"Bearer {SECOND_KEY}"]
+    assert server.models == [llm.MAIN_MODEL] * 3  # no model fallback was needed
+
+
+def test_when_every_key_is_limited_it_waits_and_retries_like_with_one_key(monkeypatch):
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_2", SECOND_KEY)
+    server = Server(error(429), error(429), answer(content="ok"))
+    assert call(server).content == "ok"
+    assert bearer(server) == [f"Bearer {KEY}", f"Bearer {SECOND_KEY}", f"Bearer {SECOND_KEY}"]  # then retries the key in use
+
+
+def test_when_every_key_keeps_failing_the_error_names_no_key(monkeypatch):
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_2", SECOND_KEY)
+    server = Server(*[error(429)] * 12)
+    with pytest.raises(llm.LlmError) as caught:
+        call(server)
+    assert "HTTP 429" in str(caught.value) and KEY not in str(caught.value) and SECOND_KEY not in str(caught.value)
+
+
+def test_blank_and_repeated_keys_are_ignored(monkeypatch):
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_2", "")
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_3", KEY)
+    assert llm.api_keys() == [KEY]
+    monkeypatch.setenv("TOKEN_HARBOR_API_KEY_2", SECOND_KEY)
+    assert llm.api_keys() == [KEY, SECOND_KEY]
