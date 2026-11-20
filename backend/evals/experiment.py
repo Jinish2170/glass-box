@@ -1,7 +1,7 @@
 """Experiment: scan a fixed set of sites with the real pipeline and score every result with the code evals, so two
 versions of the prompt or model can be compared side by side in Phoenix (Datasets -> glass-box-sites -> Compare).
 
-    PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability python -m evals.experiment [--dry-run N]
+    PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability python -m evals.experiment [--dry-run N] [--repetitions N]
 
 The four parts of an experiment:
 - dataset: the fixed inputs (SITES below, taken from sites.json), each with the outcome the scan should end in.
@@ -16,6 +16,7 @@ import hashlib
 import os
 import shutil
 import tempfile
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,7 +63,9 @@ async def get_or_create_dataset(client: AsyncClient) -> Any:
 
 def make_task(label: str, files_root: Path) -> Callable[..., Any]:
     async def scan(input: dict[str, Any]) -> dict[str, Any]:
-        job = Job(id=f"{label}-{input['name']}", url=input["url"], mode=TIER, files_dir=files_root / input["name"])
+        # A repetition of the same site can run at the same time, so each run gets its own id and folder.
+        run_id = f"{label}-{input['name']}-{uuid.uuid4().hex[:6]}"
+        job = Job(id=run_id, url=input["url"], mode=TIER, files_dir=files_root / run_id)
         async with asyncio.timeout(MODE_LIMITS[TIER].max_seconds):
             return await run_scan(job)
 
@@ -111,6 +114,7 @@ async def main(args: argparse.Namespace) -> None:
             concurrency=args.concurrency,
             timeout=int(MODE_LIMITS[TIER].max_seconds) + 30,
             dry_run=args.dry_run or False,
+            repetitions=args.repetitions,
             retries=0,  # a retry would run the whole scan again
         )
     finally:
@@ -121,5 +125,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dry-run", type=int, metavar="N", help="run N examples without saving anything to Phoenix")
     parser.add_argument("--name", help="experiment name; defaults to the tier and start time")
+    parser.add_argument("--repetitions", type=int, default=1, help="runs per site; the model answers differently each time")
     parser.add_argument("--concurrency", type=int, default=2)
     asyncio.run(main(parser.parse_args()))
