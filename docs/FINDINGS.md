@@ -20,7 +20,7 @@ Started 2026-11-19. Phoenix is Arize's open-source LLM observability tool, run l
 | Tracing: one trace per scan, stage spans, `llm call` spans with model/tokens/fallback, `record_finding` tool spans | `backend/app/tracing.py`, `llm.py`, `agent.py`, `pipeline.py` | `ce81ec6` |
 | Code evals for findings, and a script that posts the scores to a trace | `backend/evals/finding_checks.py`, `score_scan.py` | `ce81ec6` |
 | Phoenix viewer served on the site under `/phoenix` | `next.config.ts` | `39c4c77` |
-| Experiment over 8 fixed sites with 4 evaluators | `backend/evals/experiment.py` | `c3e3c2d`, `9cb780c` |
+| Experiment over 8 fixed sites with 4 evaluators | `backend/evals/experiment.py` | `c3e3c2d`, `9cb780c`, `05a3ed6` |
 
 Tracing is off unless `PHOENIX_COLLECTOR_ENDPOINT` is set and the optional `observability` dependency group is installed, so
 the scan code is the same either way.
@@ -94,13 +94,19 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
 - **Detected:** reading `agent.rejected_calls` and `stop_reason` from the experiment output.
 - **Measured:** about 5 of 12 tool calls rejected per quick scan, before and after the digit gate (5.2 and 5.5). 19 of 21
   baseline scans, and 16 of 20 scans after the digit gate, ended at the step limit instead of finishing.
-- **Reasons (3 traced scans, 18 of 36 calls rejected):** 8 digit numbers not in the one cited value (the model cites one
-  metric but writes numbers from others), 4 numbers written as words, 4 evidence paths with a wrong `checks.` prefix (the
-  prompt wraps the evidence in a `<checks>` tag and the model copies it), 1 too broad, 1 malformed JSON. The earlier
-  55-span sample, all before the digit gate, had 17 of its 19 rejections as digit numbers and 2 as malformed JSON.
-  The sample is small, so read these as a pattern, not a measurement.
-- **Status:** open. Planned order: (1) fix the `checks.` prefix and make the "no collected evidence" message list the valid
-  top-level paths; (2) decide whether a finding may cite more than one path, which touches the anti-fabrication guard.
+- **Reasons, 230 calls across the 24 scans of `gate-digits-x3`:** 53% accepted. Rejected: 33% digit numbers that are not in the
+  one cited value, 4% evidence too broad, 4% path does not exist (6 of those 10 had a wrong `checks.` prefix), 3% numbers
+  written as words, 3% malformed JSON.
+- **Cause of the largest group:** the numbers are real, not invented. The model cites one path but writes a claim that combines
+  several facts ("29 images and 40 links", "31,477 px on a phone versus 28,622 px on desktop", a score with LCP and CLS). The
+  gate only checks numbers against the one cited value.
+- **Mistake in the first analysis:** a sample of 36 calls from 3 scans put the `checks.` prefix at 4 of 18 rejections, so I
+  planned to fix it first. With 230 calls it is 6 (3% of calls). Small samples can mislead the order of work.
+- **Fixed so far:** the `checks.` prefix is accepted, and a wrong path now gets a message listing where valid paths start
+  (`3ce159e`). A run of 8 scans after the change (`fixes-check`) did not show a visible drop in rejections (6.3 per scan on one
+  run per site), which fits a 3% cause.
+- **Status:** open. The digit-number rejections need a design decision in the anti-fabrication guard: allow several cited paths
+  per finding, allow any number in the shown evidence (weaker), or ask the model for one fact per finding.
 
 ## Experiments
 
@@ -112,10 +118,14 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 | `render-gate-fix` | 8 | render gate fix | `outcome_as_expected` 8/8 |
 | `baseline-x3` | 24 | 3 runs per site | `numbers_in_digits` mean 0.87, swings up to 0.60 |
 | `gate-digits-x3` | 24 | gate rejects spelled numbers | `numbers_in_digits` 1.00 |
+| `fixes-check` | 8 | `checks.` prefix accepted; scans join their run's trace | all four evaluators 1.00; 6.3 rejected calls per scan |
 
 ## Open issues
 
-- **Experiment scans are not traced.** Only the dry run and scans started through the backend reached Phoenix. Cause not found.
+- **Experiment spans are filed in a hidden project.** Phoenix rewrites the project of spans created inside an experiment run, so
+  scans from experiments are in a project named `Experiment-...`, not `glass-box`. They were first unlinked from the run
+  because the scan started its own trace; fixed in `05a3ed6`, verified: one run's trace holds 24 spans with the scan tree.
+  (An earlier version of this log said these scans were not traced. That was wrong.)
 - **Free-model allowance:** the scan output reported 71% used (resets 2026-11-24), at roughly 14 points per 24-run experiment.
   Not verified what this counts exactly.
 - **Network flakes:** 2 of 24 runs in `gate-digits-x3` stopped as `unreachable` (joes-pizza once, tls-expired once, which
@@ -156,6 +166,7 @@ PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability py
   if it moves the average by more than the noise."
 - **Gate design:** "My validator's error message told the model to spell numbers out, which defeated the validator. Error
   messages are prompts. I enforced digits in code, so it needs no repeated runs to verify."
+- **Sample size:** "My first breakdown, from 36 calls, ranked a 3% problem first. With 230 calls the real cause was clear. I now say how big the sample is before I act on it."
 - **Hidden cost:** "Quality scores did not show that half the tool budget went to rejected calls. I track rejections and steps
   next to quality."
 - **Limits:** "My code checks only measure well-formedness, not usefulness. For that I would add a rubric or an LLM judge."
