@@ -19,7 +19,7 @@ from . import tracing
 
 MAIN_MODEL = "deepseek-v4.1-flash:free"
 FALLBACK_MODEL = "mimo-v2.5:free"  # works, but 20-60 s per call
-MAX_OUTPUT_TOKENS = 4_000
+MAX_OUTPUT_TOKENS = 8_000  # a reply of several long findings reached 4,000 and was cut off mid-call
 RETRY_DELAYS = (1.0, 3.0)  # seconds before the 2nd and 3rd attempt on each model (plus random jitter)
 CALL_TIMEOUT_SECONDS = {MAIN_MODEL: 90.0, FALLBACK_MODEL: 150.0}  # whole request, start to last byte
 HTTP_TIMEOUTS = {"connect": 10.0, "read": 150.0, "write": 10.0, "pool": 10.0}

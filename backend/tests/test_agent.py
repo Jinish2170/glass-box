@@ -165,7 +165,7 @@ def test_malformed_tool_calls_are_answered_and_the_loop_continues():
     result, _ = run(model)
     answers = tool_answers(model, 1)
     assert list(answers) == ["call-1-0", "call-1-1", "call-1-2"]  # every call gets an answer, in order
-    assert "not a JSON object" in answers["call-1-0"]
+    assert "not a JSON object" in answers["call-1-0"] and "at most 4 per turn" in answers["call-1-0"]
     assert "open_page is not available" in answers["call-1-1"]  # pages are visited before the review now
     assert "delete_site is not available" in answers["call-1-2"]
     assert model.seen[2][0][-1]["content"] == "Continue by calling record_finding for each finding, then finish."

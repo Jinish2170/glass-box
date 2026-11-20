@@ -46,13 +46,14 @@ page2.facts.forms, seo.sitemap.found or home.screenshots.top. A page's desktop k
 laptop screen (for example home.desktop.facts.buttons.0): point out where phone and desktop differ in ways that \
 matter to a customer.
 - Write the title as a plain fact the owner can check. In the title, impact and fix, use numbers only when the \
-cited evidence (evidence_ref, or the paths in also_cites) contains them, copied exactly. A claim that compares or \
-combines facts from different places lists the other paths in also_cites.
+cited evidence (evidence_ref, or the paths in also_cites) contains them, written as digits and copied exactly. Never \
+count items yourself, add numbers up or suggest a target such as "150 characters": leave the number out instead. A \
+claim that compares or combines facts from different places lists the other paths in also_cites.
 - impact: one sentence on what it means for customers or the business. fix: one concrete next action.
 - Include what works well, too: a strength is a finding whose fix is "Keep it".
 - Areas: {", ".join(AREAS)}.
-- Aim for 5 to 10 findings, most important first. Record several at once by calling record_finding several times \
-in one turn.
+- Aim for 5 to 10 findings, most important first. Record up to 4 at once by calling record_finding several \
+times in one turn; a longer reply is cut off.
 - When the evidence is covered, call finish."""
 
 NUDGE = "Continue by calling record_finding for each finding, then finish."
@@ -214,7 +215,9 @@ class _Agent:
         except json.JSONDecodeError:
             args = None
         if not isinstance(args, dict):
-            return await self._reject(step, f"the arguments for {call.name} were not a JSON object")
+            return await self._reject(
+                step, f"the arguments for {call.name} were not a JSON object (a long reply is cut off: record at most 4 per turn)"
+            )
         if call.name == "record_finding":
             finding = check_finding(self.evidence, args)
             if isinstance(finding, str):
