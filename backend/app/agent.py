@@ -238,9 +238,13 @@ def check_finding(evidence: dict[str, Any], args: dict[str, Any]) -> dict[str, A
     if args["area"] not in AREAS:
         return f"area is one of {', '.join(AREAS)}"
     ref = re.sub(r"\[(\d+)\]", r".\1", args["evidence_ref"].strip())  # home.facts.links[3] -> home.facts.links.3
+    ref = ref.removeprefix("checks.")  # the prompt shows links, seo and speed inside a <checks> tag; it is not a path
     value = resolve(evidence, ref)
     if value is _MISSING:
-        return f"evidence_ref {ref!r} matches no collected evidence. Cite a path shown in the evidence"
+        return (
+            f"evidence_ref {ref!r} matches no collected evidence. Cite a path shown in the evidence, "
+            f"starting with one of: {', '.join(evidence)}"
+        )
     shown = json.dumps(value, ensure_ascii=False)
     if len(shown) > MAX_EVIDENCE_CHARS:
         return f"evidence_ref {ref!r} is too broad to show as proof. Cite one specific value inside it"

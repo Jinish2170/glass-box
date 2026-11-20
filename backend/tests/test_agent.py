@@ -268,3 +268,17 @@ def test_numbers_written_as_words_are_rejected_unless_left_out_or_given_as_digit
     answers = list(tool_answers(model, 1).values())
     assert "written as words (Seven)" in answers[0] and "Write each as a digit" in answers[0]
     assert "written as words (twenty-five)" in answers[1]
+
+
+def test_a_path_copied_with_the_checks_tag_is_accepted_and_a_wrong_one_lists_where_paths_start():
+    model = ScriptedModel(
+        [
+            ("record_finding", finding("checks.seo.sitemap.found", title="The site has no sitemap")),
+            ("record_finding", finding("checks.nothing.here")),
+        ],
+        [("finish", {})],
+    )
+    result, _ = run(model)
+    assert [f["evidence"]["ref"] for f in result["findings"]] == ["seo.sitemap.found"]
+    answer = list(tool_answers(model, 1).values())[1]
+    assert "starting with one of: home, " in answer and "seo" in answer
