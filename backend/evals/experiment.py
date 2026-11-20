@@ -67,7 +67,7 @@ def make_task(label: str, files_root: Path) -> Callable[..., Any]:
         run_id = f"{label}-{input['name']}-{uuid.uuid4().hex[:6]}"
         job = Job(id=run_id, url=input["url"], mode=TIER, files_dir=files_root / run_id)
         async with asyncio.timeout(MODE_LIMITS[TIER].max_seconds):
-            return await run_scan(job)
+            return await run_scan(job, new_trace=False)  # under this run's own trace in Phoenix
 
     return scan
 

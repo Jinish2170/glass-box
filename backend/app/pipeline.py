@@ -32,9 +32,10 @@ WRAP_UP_SECONDS = 5.0
 PAGE_VISIT_SHARE = 0.5
 
 
-async def run_scan(job: Job, **options: Any) -> dict[str, Any]:
-    """One scan, as one trace. Options (resolve, backend, connect, speed_check, model) are for tests and evals."""
-    with tracing.span("scan", "CHAIN", input={"url": job.url, "mode": job.mode}, session=job.id, root=True) as traced:
+async def run_scan(job: Job, *, new_trace: bool = True, **options: Any) -> dict[str, Any]:
+    """One scan, as one trace. `new_trace=False` joins the caller's trace instead (an eval run that wants the scan under
+    its own run). Options (resolve, backend, connect, speed_check, model) are for tests and evals."""
+    with tracing.span("scan", "CHAIN", input={"url": job.url, "mode": job.mode}, session=job.id, root=new_trace) as traced:
         result = await _scan(job, **options)
         traced.set(scan__outcome=result["outcome"], scan__stop_reason=result.get("reason"))
         traced.output({k: result[k] for k in ("outcome", "reason", "message") if k in result})

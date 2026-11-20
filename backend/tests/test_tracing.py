@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from app import llm, tracing
+from app import llm, pipeline, tracing
 
 sdk = pytest.importorskip("opentelemetry.sdk.trace")
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor  # noqa: E402
@@ -74,3 +74,22 @@ def test_off_by_default_nothing_is_recorded():
     with tracing.span("scan") as traced:
         traced.set(a=1)
         traced.output("x")
+
+
+def test_a_scan_starts_its_own_trace_unless_told_to_join_the_callers(spans, monkeypatch):
+    async def fake_scan(job, **options):
+        return {"outcome": "incomplete"}
+
+    monkeypatch.setattr(pipeline, "_scan", fake_scan)
+    job = type("J", (), {"url": "https://x.example", "mode": "quick", "id": "job1"})()
+
+    async def go(new_trace):
+        with tracing.span("outer", root=True):
+            await pipeline.run_scan(job, new_trace=new_trace)
+
+    for new_trace in (True, False):
+        spans.clear()
+        asyncio.run(go(new_trace))
+        by_name = {s.name: s for s in spans.get_finished_spans()}
+        joined = by_name["scan"].context.trace_id == by_name["outer"].context.trace_id
+        assert joined is (not new_trace)
