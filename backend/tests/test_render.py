@@ -5,10 +5,14 @@ from app.render import render_problem
 NEXT_CRASH = "Application error: a client-side exception has occurred while loading jinish2170.github.io"
 
 
-def visit(text="Welcome to Rosa's Kitchen. " * 40, words=None, errors=(), broken=(), reloaded=()):
+def visit(text="Welcome to Rosa's Kitchen. " * 40, words=None, dom_words=None, errors=(), broken=(), reloaded=()):
     return {
         "url": "https://site.example/",
-        "facts": {"text": text, "word_count": len(text.split()) if words is None else words},
+        "facts": {
+            "text": text,
+            "word_count": len(text.split()) if words is None else words,
+            "dom_word_count": len(text.split()) if dom_words is None else dom_words,
+        },
         "problems": {"console_errors": list(errors), "failed_requests": [], "error_responses": []},
         "broken_assets": list(broken),
         "reloaded_after": list(reloaded),
@@ -48,3 +52,10 @@ def test_a_small_page_cannot_collapse():
 
 def test_a_page_that_recovered_on_reload_passes():
     assert render_problem(visit(reloaded=["503 https://site.example/app.js"]), html_words=200) is None
+
+
+def test_a_menu_hidden_behind_a_button_is_not_a_collapse():
+    # paulgraham.com on a phone: about 1,260 words of essay links sit in a hidden menu, so 35 words are on screen,
+    # and the host's own loader script logs an error. Counting the hidden menu on both sides shows nothing missing.
+    error = "Cannot read properties of undefined (reading 'combineResources')"
+    assert render_problem(visit(words=35, dom_words=1290, errors=[error]), html_words=1299) is None

@@ -2,8 +2,9 @@
 
 Auditing an error screen wastes the scan and reports things that aren't true about the site. A page counts as
 broken when it shows a framework crash screen, when its own scripts or styles still fail after a reload, or when
-the visible text collapses far below what its HTML holds while the browser reports errors. Text collapse alone is
-not enough: a bot challenge or a menu-only page can look the same without anything being broken.
+the text in the page collapses far below what its HTML holds while the browser reports errors. Both sides count
+every word, hidden menus included: a phone page that keeps its whole menu behind a button shows few words on screen
+but is not broken. Text collapse alone is not enough either: a bot challenge can look the same.
 """
 
 import re
@@ -30,7 +31,7 @@ def render_problem(visit: dict[str, Any], html_words: int) -> ScanStopped | None
     facts = visit["facts"]
     errors = visit["problems"]["console_errors"]
     broken = visit.get("broken_assets", [])
-    words = facts["word_count"]
+    words = facts["dom_word_count"]
     crash = crash_text(facts["text"][:3000])
     chunk = next((e for e in errors if CHUNK_ERRORS.search(e)), None)
     collapsed = html_words >= COLLAPSE_MIN_WORDS and words < html_words * COLLAPSE_RATIO

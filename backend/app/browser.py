@@ -90,6 +90,13 @@ FACTS_JS = """(maxTextChars) => {
   }
 
   const text = clean(document.body?.innerText);
+  // Words in the page's text including menus hidden behind a button, skipping what fetch.html_word_count skips, so
+  // the render check compares the same thing on both sides.
+  let domWords = 0;
+  const walker = document.createTreeWalker(document.body || document, NodeFilter.SHOW_TEXT, {
+    acceptNode: (t) => t.parentElement?.closest("script,style,template,svg") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) domWords += (t.nodeValue.match(/\\S+/g) || []).length;
   const images = all("img");
   const nav = performance.getEntriesByType("navigation")[0];
   return {
@@ -129,6 +136,7 @@ FACTS_JS = """(maxTextChars) => {
     text: text.slice(0, maxTextChars),
     text_truncated: text.length > maxTextChars,
     word_count: (text.match(/\\S+/g) || []).length,
+    dom_word_count: domWords,
     page_height: document.documentElement.scrollHeight,
     viewport: { width: window.innerWidth, height: window.innerHeight },
     // Measured by our browser on our server, through the proxy: not what real visitors experience.
