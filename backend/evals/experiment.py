@@ -6,7 +6,8 @@ versions of the prompt or model can be compared side by side in Phoenix (Dataset
 The four parts of an experiment:
 - dataset: the fixed inputs (SITES below, taken from sites.json), each with the outcome the scan should end in.
 - task: what runs on one input. Here, a quick-tier scan of the site.
-- evaluators: score one output. finding_checks.py gives three; outcome_as_expected compares with the dataset's answer.
+- evaluators: score one output. finding_checks.py gives three; outcome_as_expected compares with the dataset's answer;
+  ai_review_ran catches a scan whose model never answered.
 - experiment: the task and evaluators over every example, saved under a name with metadata (model, prompt hash).
 """
 
@@ -91,6 +92,16 @@ def outcome_as_expected(output: dict[str, Any], expected: dict[str, Any]) -> dic
     return {"score": float(actual == expected["outcome"]), "label": actual, "explanation": f"expected {expected['outcome']}"}
 
 
+def ai_review_ran(output: dict[str, Any]) -> dict[str, Any]:
+    """A scan whose model never answered still ends as `incomplete`, so outcome_as_expected cannot see it. Stopped
+    scans never reach the review, so there is nothing to judge."""
+    agent_summary = output.get("agent")
+    if not agent_summary:
+        return {"label": "n/a", "explanation": "the scan stopped before the AI review"}
+    reason = agent_summary["stop_reason"]
+    return {"score": float(reason != "model_unavailable"), "label": reason, "explanation": agent_summary.get("error") or ""}
+
+
 async def main(args: argparse.Namespace) -> None:
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     endpoint = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:6006")
@@ -104,7 +115,7 @@ async def main(args: argparse.Namespace) -> None:
         await client.experiments.run_experiment(
             dataset=dataset,
             task=make_task(label, files_root),
-            evaluators=[*(finding_evaluator(check) for check in CHECKS), outcome_as_expected],
+            evaluators=[*(finding_evaluator(check) for check in CHECKS), outcome_as_expected, ai_review_ran],
             experiment_name=args.name or f"{TIER.value}-{label}",
             experiment_metadata={
                 "model": llm.MAIN_MODEL,

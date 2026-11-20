@@ -127,7 +127,29 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
   uses and the primary path lacks. The rest mostly look like supporting evidence for claims without numbers (for example
   "no phone link" backed by `home.contact.phone_links`). The gate cannot tell relevant from loosely related paths. I read 8
   examples and all related to their claim; the rest are UNVERIFIED.
-- **Status:** improved, not solved.
+- **What the remaining rejections are (`also-cites-x3`, 246 calls):**
+  - 12 malformed-JSON calls (5%) are cut off, not badly written. All 11 affected scans had a reply of exactly 4,000 output
+    tokens, which is the cap, and 13 of 61 replies (21%) hit it. The model batches many long findings in one turn and the
+    last is lost.
+  - 43 digit rejections (17%): 35 of them miss one number, usually one the model counted itself ("1 of 3 buttons") or an
+    advice target ("150 characters"). The gate is right to reject; the retry is the cost.
+- **Second fix (`5b38f3b`):** the output cap goes from 4,000 to 8,000 tokens, the truncation message says to record at most 4
+  per turn, and the prompt asks for up to 4 findings per turn, digits only, and no self-counted or target numbers.
+- **Status:** improved; the second fix is not measured. The 1x check (`reply-cap-x1`) ran out of the free model allowance
+  (99 to 100% used, HTTP 429), so 5 of 7 scans had no AI review. Re-measure with a 3x run once the allowance resets
+  (2026-11-24) or a new key is set.
+
+### 7. A scan with no AI review still counted as a success
+
+- **Detected:** `reply-cap-x1` scored `outcome_as_expected` 1.00 although 5 of 7 scans got no answer from the model.
+- **Cause:** a scan whose AI review fails still ends as `incomplete`, and the eval compared only that outcome with the
+  expected one.
+- **Fix:** the `ai_review_ran` evaluator (`evals/experiment.py`) scores 0 when the review's stop reason is
+  `model_unavailable`, and `n/a` when the scan stopped before the review.
+- **Evidence:** run on the saved outputs of `reply-cap-x1`, it gave 0 for exactly those 5 scans and 1 for the 2 that finished.
+- **Also seen:** the product itself degraded honestly. The scan reported "No AI model answered after retries" and did not
+  invent findings.
+- **Status:** fixed in the eval; not committed to a baseline yet.
 
 ## Experiments
 
@@ -141,6 +163,7 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 | `gate-digits-x3` | 24 | gate rejects spelled numbers | `numbers_in_digits` 1.00 |
 | `fixes-check` | 8 | `checks.` prefix accepted; scans join their run's trace | all four evaluators 1.00; 6.3 rejected calls per scan |
 | `also-cites-x3` | 24 | findings may cite up to 3 more paths (and the prompt explains it) | 4.3 rejected per scan, 7.4 findings, `outcome_as_expected` 1.00 |
+| `reply-cap-x1` | 8 | output cap 8,000, prompt number rules | invalid: free allowance exhausted, 5 of 7 scans without a review |
 
 ## Open issues
 
