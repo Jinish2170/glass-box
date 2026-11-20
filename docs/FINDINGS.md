@@ -1,0 +1,172 @@
+# Findings log: observability, evals and what they found
+
+A record of what was found while adding tracing and evals to Glass Box, how each problem was detected, how it was fixed, and
+what is still open. Every number here comes from a run on this project; where a number rests on a small sample, it says so.
+
+Started 2026-11-19. Phoenix is Arize's open-source LLM observability tool, run locally at `/phoenix` on the site.
+
+## Vocabulary
+
+- **Trace**: one end-to-end run (here, one scan). **Span**: one step inside it, with start, end, attributes and a parent.
+- **Observability** answers "what happened in this run". **Evals** answer "was the output good", with a score.
+- **Dataset / task / evaluator / experiment**: a fixed list of inputs; the function run on one input; a check that scores
+  one output; and the saved run of task plus evaluators over every input, so two versions can be compared.
+- **Reference-free evaluator** judges an output on its own. **Reference-based** compares with a stored answer.
+
+## What was built
+
+| Piece | Where | Commit |
+|---|---|---|
+| Tracing: one trace per scan, stage spans, `llm call` spans with model/tokens/fallback, `record_finding` tool spans | `backend/app/tracing.py`, `llm.py`, `agent.py`, `pipeline.py` | `ce81ec6` |
+| Code evals for findings, and a script that posts the scores to a trace | `backend/evals/finding_checks.py`, `score_scan.py` | `ce81ec6` |
+| Phoenix viewer served on the site under `/phoenix` | `next.config.ts` | `39c4c77` |
+| Experiment over 8 fixed sites with 4 evaluators | `backend/evals/experiment.py` | `c3e3c2d`, `9cb780c` |
+
+Tracing is off unless `PHOENIX_COLLECTOR_ENDPOINT` is set and the optional `observability` dependency group is installed, so
+the scan code is the same either way.
+
+## Findings
+
+Each entry: what was found, how it was detected, the cause, the fix, the evidence, and the status.
+
+### 1. Tracing picked up noise and hung the scan under the HTTP request
+
+- **Detected:** the first traced scan showed FastAPI's own request spans in the project, and the scan trace nested under
+  the `POST` that started it.
+- **Cause:** FastAPI creates spans through the global OpenTelemetry provider, and asyncio tasks copy the caller's context,
+  so the scan joined the request's trace.
+- **Fix:** a private tracer provider (`set_global_tracer_provider=False`) and a `root=True` option that starts the scan as its
+  own trace.
+- **Evidence:** a real scan produced 19 spans, all scan-related, with the root span having no parent.
+- **Status:** fixed.
+
+### 2. The record-time gate taught the model to dodge it
+
+- **Detected:** reading the gate's rejection message while writing the evals. `check_finding` rejects a number that is not in
+  the cited evidence, and the message said "Write it in words".
+- **Cause:** the instruction itself. A spelled-out number ("seven slow images") cannot be checked against evidence, so the
+  gate's own advice defeated its purpose.
+- **Detection method added:** `numbers_in_digits` code eval.
+- **Measured (baseline, 7 sites x 3 runs):** mean 0.87, and a single site's score moved by up to 0.60 between identical runs.
+- **Fix:** the gate now rejects any spelled-out number (`5a2bd7e`), and the message tells the model to cite evidence that
+  contains the number or leave it out. The spelled-number pattern is defined once in `app/agent.py` and imported by the eval,
+  so the gate and the eval cannot disagree.
+- **Evidence:** `numbers_in_digits` is 1.00 on all 20 runs after the change. A test fails when the gate is disabled. Findings
+  per scan (6.6 to 6.1), tokens and time moved by less than the run-to-run spread, so no cost was measurable. 20 runs is a
+  small sample, so this does not prove there is no cost.
+- **Status:** fixed.
+
+### 3. The render health gate wrongly stopped a healthy site (paulgraham.com)
+
+- **Detected:** the first experiment run. paul-graham was the only site with `outcome_as_expected = 0`, stopped as
+  `render_failed`.
+- **Reproduced:** rescanning through the backend stopped the same way, so it is deterministic, not a hosting hiccup.
+- **Cause:** two different measures were being compared. The scanner sends a phone user agent, and the site (`vary:
+  User-Agent`) returns a mobile page whose hamburger menu holds about 1,260 words of links. The raw-HTML counter included them
+  (1,299 words); the browser's visible text did not (35 words). A third-party script also logged a console error, and the gate
+  treated any console error plus "collapsed text" as a failed render.
+- **Fix (`28b3eeb`):** the browser now also counts all words in the page's text nodes, hidden menus included and skipping
+  the same elements the HTML counter skips, and the gate compares that with the raw-HTML count. The threshold was not
+  loosened, because that would have hidden the bug.
+- **Evidence:** a regression test built from the real case fails without the fix and passes with it. All 172 tests passed.
+  A real scan of the site now finishes with findings, and the 3x runs scored `outcome_as_expected` 1.0 on paul-graham.
+- **Status:** fixed. Not fixed: any console error, even from a third-party script, still counts as "scripts failed".
+
+### 4. An experiment with several evaluators silently ran fewer than expected
+
+- **Detected:** the first dry run reported 2 evaluator runs where 4 were expected.
+- **Cause:** Phoenix names an evaluator from its function's qualified name. The three finding-check wrappers shared one, so
+  they collapsed into one name.
+- **Fix:** `create_evaluator(name=...)` sets the name explicitly (`evals/experiment.py`).
+- **Evidence:** the next run reported 4 evaluator runs and 32 evaluations for 8 task runs.
+- **Status:** fixed.
+
+### 5. One run per site cannot show whether a change helped
+
+- **Detected:** two runs of the same code and prompt (same prompt hash) scored differently per site, in both directions.
+- **Cause:** model output varies between runs.
+- **Method:** `--repetitions N` runs each site N times. Baseline used 3. The noise floor for `numbers_in_digits` was a swing of
+  0 to 0.60 per site (5 of 7 sites varied), so a change counts only if it moves the average by more than that.
+- **Status:** method in place. 3 runs per site is still a small sample.
+
+### 6. About half the model's tool budget is spent on rejected findings
+
+- **Detected:** reading `agent.rejected_calls` and `stop_reason` from the experiment output.
+- **Measured:** about 5 of 12 tool calls rejected per quick scan, before and after the digit gate (5.2 and 5.5). 19 of 21
+  baseline scans, and 16 of 20 scans after the digit gate, ended at the step limit instead of finishing.
+- **Reasons (3 traced scans, 18 of 36 calls rejected):** 8 digit numbers not in the one cited value (the model cites one
+  metric but writes numbers from others), 4 numbers written as words, 4 evidence paths with a wrong `checks.` prefix (the
+  prompt wraps the evidence in a `<checks>` tag and the model copies it), 1 too broad, 1 malformed JSON. The earlier
+  55-span sample, all before the digit gate, had 17 of its 19 rejections as digit numbers and 2 as malformed JSON.
+  The sample is small, so read these as a pattern, not a measurement.
+- **Status:** open. Planned order: (1) fix the `checks.` prefix and make the "no collected evidence" message list the valid
+  top-level paths; (2) decide whether a finding may cite more than one path, which touches the anti-fabrication guard.
+
+## Experiments
+
+All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-flash:free`, prompt hash `b3481a4c`).
+
+| Name | Runs | What changed | Result |
+|---|---|---|---|
+| `baseline` | 8 | nothing | paul-graham stopped (`render_failed`) |
+| `render-gate-fix` | 8 | render gate fix | `outcome_as_expected` 8/8 |
+| `baseline-x3` | 24 | 3 runs per site | `numbers_in_digits` mean 0.87, swings up to 0.60 |
+| `gate-digits-x3` | 24 | gate rejects spelled numbers | `numbers_in_digits` 1.00 |
+
+## Open issues
+
+- **Experiment scans are not traced.** Only the dry run and scans started through the backend reached Phoenix. Cause not found.
+- **Free-model allowance:** the scan output reported 71% used (resets 2026-11-24), at roughly 14 points per 24-run experiment.
+  Not verified what this counts exactly.
+- **Network flakes:** 2 of 24 runs in `gate-digits-x3` stopped as `unreachable` (joes-pizza once, tls-expired once, which
+  should be `tls_error`). Looked like network blips; not confirmed.
+- **Naming:** a finished scan's outcome is `"incomplete"`, a leftover from the first commit (`fb59294`, "Later scan steps not
+  built yet"). It is used by the UI, the corpus file, the baseline and tests, so a rename is one coordinated change.
+- **Eval limits:** the three finding checks only measure whether output is well formed (real evidence, no duplicates, digits).
+  They can all pass while the findings are useless. Measuring usefulness needs a rubric or an LLM judge.
+- **Old traces:** about 90 early traces from the first run (with the noisy FastAPI spans) remain in the `glass-box` project.
+- **Corpus runner** (`evals/run.py`, 64 sites) is not traced or scored by these evals yet.
+
+## How to reproduce
+
+```bash
+# Phoenix (separate process; data kept in ~/.phoenix-glassbox)
+cd ~/.phoenix-glassbox && PHOENIX_WORKING_DIR=$PWD PHOENIX_HOST_ROOT_PATH=/phoenix uvx --from arize-phoenix==21.0.0 phoenix serve
+
+# backend with tracing on
+cd backend && PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability uvicorn app.main:app --port 8832
+
+# score one finished scan
+uv run python -m evals.score_scan SCAN_ID
+
+# experiment: one site without saving, or the full set 3 times
+PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability python -m evals.experiment --dry-run 1
+PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability python -m evals.experiment --name NAME --repetitions 3
+```
+
+## How to tell it in an interview
+
+- **Setup:** "I added tracing to an LLM audit agent with OpenTelemetry and Arize Phoenix, so each scan is one trace: stages,
+  every model call with tokens and fallback, and every tool call with why it was rejected."
+- **The loop:** "I turned a failure into a test and a dataset example, then measured the fix. I did not just change the
+  prompt and look once."
+- **False positive:** "My own safety check stopped a healthy site. The cause was that I compared two different word counts, so
+  I made both sides count the same thing instead of loosening a threshold, and added a regression test."
+- **Variance:** "The same prompt scored 1.0 and 0.5 on the same site, so I repeat runs and only call a change an improvement
+  if it moves the average by more than the noise."
+- **Gate design:** "My validator's error message told the model to spell numbers out, which defeated the validator. Error
+  messages are prompts. I enforced digits in code, so it needs no repeated runs to verify."
+- **Hidden cost:** "Quality scores did not show that half the tool budget went to rejected calls. I track rejections and steps
+  next to quality."
+- **Limits:** "My code checks only measure well-formedness, not usefulness. For that I would add a rubric or an LLM judge."
+
+## Resume lines (each is backed by an entry above)
+
+- Added OpenTelemetry / Arize Phoenix tracing to an LLM website-audit agent: one trace per scan, with spans for each stage,
+  model call and tool call.
+- Built a code-based eval suite and a Phoenix experiment harness over a fixed 8-site dataset, with repeated runs to separate
+  real changes from model variance.
+- Found and fixed a false-positive in a render safety gate (a healthy site was refused) by making both sides of its
+  comparison measure the same thing, with a regression test.
+- Found that a validator's error message caused the model to dodge it, and replaced it with a deterministic code check:
+  an eval score on number-formatting went from 0.87 mean to 1.00 on all 20 runs.
