@@ -21,6 +21,7 @@ Started 2026-11-19. Phoenix is Arize's open-source LLM observability tool, run l
 | Code evals for findings, and a script that posts the scores to a trace | `backend/evals/finding_checks.py`, `score_scan.py` | `ce81ec6` |
 | Phoenix viewer served on the site under `/phoenix` | `next.config.ts` | `39c4c77` |
 | Experiment over 8 fixed sites with 4 evaluators | `backend/evals/experiment.py` | `c3e3c2d`, `9cb780c`, `05a3ed6` |
+| Findings may cite several evidence paths | `backend/app/agent.py`, `evals/finding_checks.py` | `a37c6a8` |
 
 Tracing is off unless `PHOENIX_COLLECTOR_ENDPOINT` is set and the optional `observability` dependency group is installed, so
 the scan code is the same either way.
@@ -105,8 +106,28 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
 - **Fixed so far:** the `checks.` prefix is accepted, and a wrong path now gets a message listing where valid paths start
   (`3ce159e`). A run of 8 scans after the change (`fixes-check`) did not show a visible drop in rejections (6.3 per scan on one
   run per site), which fits a 3% cause.
-- **Status:** open. The digit-number rejections need a design decision in the anti-fabrication guard: allow several cited paths
-  per finding, allow any number in the shown evidence (weaker), or ask the model for one fact per finding.
+- **Fix (`a37c6a8`):** `record_finding` takes an optional `also_cites` list of up to 3 more evidence paths. Numbers in the claim
+  may come from the primary path or any extra, every extra must exist and not be too broad, and the eval re-checks the extras.
+  It is additive: a finding without it has the same shape, so the UI is unchanged.
+- **Result (`also-cites-x3`, 21 scans against `gate-digits-x3`'s 20):**
+
+  | | before | after |
+  |---|---|---|
+  | Calls accepted | 53% | 63% |
+  | Rejected for a digit number not in the cited values | 33% | 17% |
+  | Rejected per scan | 5.5 | 4.3 |
+  | Findings per scan | 6.0 | 7.4 |
+  | Tokens per scan | 16.0k | 21.7k |
+  | Scans that ended by finishing, not at the step limit | 4 of 20 | 4 of 21 |
+
+  The budget problem is smaller but not gone: the model still uses the whole 12 calls, now with more accepted findings, and
+  costs about a third more tokens. Number-written-as-words rejections rose from 3% to 8% and malformed JSON from 3% to 5%.
+  I have not found why. The extra array argument may make the JSON harder to write.
+- **Honesty check:** 142 of 155 findings (92%) now use `also_cites`. Of 280 extra paths, 78 (27%) supply a number the claim
+  uses and the primary path lacks. The rest mostly look like supporting evidence for claims without numbers (for example
+  "no phone link" backed by `home.contact.phone_links`). The gate cannot tell relevant from loosely related paths. I read 8
+  examples and all related to their claim; the rest are UNVERIFIED.
+- **Status:** improved, not solved.
 
 ## Experiments
 
@@ -119,6 +140,7 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 | `baseline-x3` | 24 | 3 runs per site | `numbers_in_digits` mean 0.87, swings up to 0.60 |
 | `gate-digits-x3` | 24 | gate rejects spelled numbers | `numbers_in_digits` 1.00 |
 | `fixes-check` | 8 | `checks.` prefix accepted; scans join their run's trace | all four evaluators 1.00; 6.3 rejected calls per scan |
+| `also-cites-x3` | 24 | findings may cite up to 3 more paths (and the prompt explains it) | 4.3 rejected per scan, 7.4 findings, `outcome_as_expected` 1.00 |
 
 ## Open issues
 
