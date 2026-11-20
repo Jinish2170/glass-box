@@ -48,12 +48,12 @@ def cited_evidence_is_real(result: dict[str, Any]) -> Score:
     score = Score("cited_evidence_is_real", total=len(result["findings"]))
     evidence = evidence_of(result)
     for i, finding in enumerate(result["findings"]):
-        cited = finding["evidence"]
-        value = resolve(evidence, cited["ref"])
-        if value is _MISSING:
-            score.failures.append({"finding": i, "why": f"{cited['ref']} no longer resolves"})
-        elif value != cited["value"]:
-            score.failures.append({"finding": i, "why": f"{cited['ref']} holds a different value than the proof shown"})
+        for cited in [finding["evidence"], *finding.get("also_cites", [])]:
+            value = resolve(evidence, cited["ref"])
+            if value is _MISSING:
+                score.failures.append({"finding": i, "why": f"{cited['ref']} no longer resolves"})
+            elif value != cited["value"]:
+                score.failures.append({"finding": i, "why": f"{cited['ref']} holds a different value than the proof shown"})
     return score
 
 

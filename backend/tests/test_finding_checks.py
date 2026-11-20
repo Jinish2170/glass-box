@@ -36,3 +36,13 @@ def test_numbers_spelled_out_fail_but_the_pronoun_one_does_not():
     spelled = numbers_in_digits(result(finding(title="Seven images are slow"), finding(fix="Compress twenty-three images")))
     assert [f["finding"] for f in spelled.failures] == [0, 1]
     assert numbers_in_digits(result(finding(fix="Take one concrete step"), finding(title="7 images are slow"))).passed
+
+
+def test_every_extra_citation_must_still_resolve_to_the_value_shown():
+    good = finding() | {"also_cites": [{"ref": "home.facts.buttons.0", "value": {"text": "Book"}}]}
+    stale = finding() | {"also_cites": [{"ref": "home.facts.buttons.0", "value": {"text": "Order"}}]}
+    gone = finding() | {"also_cites": [{"ref": "home.facts.nothing", "value": 1}]}
+    assert cited_evidence_is_real(result(good)).passed
+    failed = cited_evidence_is_real(result(stale, gone))
+    assert [f["finding"] for f in failed.failures] == [0, 1]
+    assert "different value" in failed.explanation and "no longer resolves" in failed.explanation

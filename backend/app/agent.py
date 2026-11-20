@@ -46,7 +46,8 @@ page2.facts.forms, seo.sitemap.found or home.screenshots.top. A page's desktop k
 laptop screen (for example home.desktop.facts.buttons.0): point out where phone and desktop differ in ways that \
 matter to a customer.
 - Write the title as a plain fact the owner can check. In the title, impact and fix, use numbers only when the \
-cited evidence contains them, copied exactly.
+cited evidence (evidence_ref, or the paths in also_cites) contains them, copied exactly. A claim that compares or \
+combines facts from different places lists the other paths in also_cites.
 - impact: one sentence on what it means for customers or the business. fix: one concrete next action.
 - Include what works well, too: a strength is a finding whose fix is "Keep it".
 - Areas: {", ".join(AREAS)}.
@@ -60,13 +61,18 @@ RECORD_FINDING = {
     "type": "function",
     "function": {
         "name": "record_finding",
-        "description": "Save one audit finding, backed by one piece of collected evidence.",
+        "description": "Save one audit finding, backed by collected evidence.",
         "parameters": {
             "type": "object",
             "properties": {
                 "area": {"type": "string", "enum": list(AREAS)},
                 "title": {"type": "string", "description": "The fact, in one short sentence."},
                 "evidence_ref": {"type": "string", "description": "Path of the evidence, e.g. home.facts.title"},
+                "also_cites": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Up to 3 more evidence paths, when the claim states numbers from them.",
+                },
                 "impact": {"type": "string", "description": "What it means for customers or the business."},
                 "fix": {"type": "string", "description": "One concrete next action."},
             },
@@ -83,6 +89,7 @@ FINISH = {
     },
 }
 RECORD_FIELDS = ("area", "title", "evidence_ref", "impact", "fix")
+MAX_ALSO_CITES = 3
 _MISSING = object()
 
 
@@ -237,26 +244,33 @@ def check_finding(evidence: dict[str, Any], args: dict[str, Any]) -> dict[str, A
         return f"record_finding needs text for {', '.join(missing)}"
     if args["area"] not in AREAS:
         return f"area is one of {', '.join(AREAS)}"
-    ref = re.sub(r"\[(\d+)\]", r".\1", args["evidence_ref"].strip())  # home.facts.links[3] -> home.facts.links.3
-    ref = ref.removeprefix("checks.")  # the prompt shows links, seo and speed inside a <checks> tag; it is not a path
-    value = resolve(evidence, ref)
-    if value is _MISSING:
-        return (
-            f"evidence_ref {ref!r} matches no collected evidence. Cite a path shown in the evidence, "
-            f"starting with one of: {', '.join(evidence)}"
-        )
-    shown = json.dumps(value, ensure_ascii=False)
-    if len(shown) > MAX_EVIDENCE_CHARS:
-        return f"evidence_ref {ref!r} is too broad to show as proof. Cite one specific value inside it"
-    known = {n.replace(",", "") for n in NUMBER.findall(shown)}
-    if isinstance(value, list | dict):
-        known.add(str(len(value)))
+    cited = _cite(evidence, args["evidence_ref"], "evidence_ref")
+    if isinstance(cited, str):
+        return cited
+    ref, value = cited
+    raw_more = args.get("also_cites") or []
+    if not isinstance(raw_more, list) or not all(isinstance(r, str) for r in raw_more):
+        return "also_cites is a list of evidence paths"
+    if len(raw_more) > MAX_ALSO_CITES:
+        return f"also_cites takes at most {MAX_ALSO_CITES} paths"
+    also: list[tuple[str, Any]] = []
+    for raw in raw_more:
+        more = _cite(evidence, raw, "also_cites")
+        if isinstance(more, str):
+            return more
+        if more[0] != ref and more[0] not in dict(also):
+            also.append(more)
+    known: set[str] = set()
+    for _, shown_value in [(ref, value), *also]:
+        known |= {n.replace(",", "") for n in NUMBER.findall(json.dumps(shown_value, ensure_ascii=False))}
+        if isinstance(shown_value, list | dict):
+            known.add(str(len(shown_value)))
     claim = f"{args['title']} {args['impact']} {args['fix']}"
     invented = [n for n in NUMBER.findall(claim) if n.replace(",", "") not in known]
     if invented:
         return (
-            f"the number(s) {', '.join(invented)} do not appear in {ref}. Cite evidence that contains the number, "
-            "or leave the number out"
+            f"the number(s) {', '.join(invented)} do not appear in {', '.join([ref, *dict(also)])}. Add the path that "
+            "contains each number to also_cites, or leave the number out"
         )
     spelled = [m.group(0) for m in NUMBER_WORDS.finditer(claim)]
     if spelled:
@@ -264,13 +278,31 @@ def check_finding(evidence: dict[str, Any], args: dict[str, Any]) -> dict[str, A
             f"the number(s) written as words ({', '.join(spelled[:3])}) cannot be checked against the evidence. "
             "Write each as a digit copied from the cited evidence, or leave the number out"
         )
-    return {
+    finding = {
         "area": args["area"],
         "title": args["title"].strip(),
         "evidence": {"ref": ref, "value": value},
         "impact": args["impact"].strip(),
         "fix": args["fix"].strip(),
     }
+    if also:
+        finding["also_cites"] = [{"ref": r, "value": v} for r, v in also]
+    return finding
+
+
+def _cite(evidence: dict[str, Any], raw: str, field: str) -> tuple[str, Any] | str:
+    """One cited path as (normalized path, its value), or the reason it can't back a finding."""
+    ref = re.sub(r"\[(\d+)\]", r".\1", raw.strip())  # home.facts.links[3] -> home.facts.links.3
+    ref = ref.removeprefix("checks.")  # the prompt shows links, seo and speed inside a <checks> tag; it is not a path
+    value = resolve(evidence, ref)
+    if value is _MISSING:
+        return (
+            f"{field} {ref!r} matches no collected evidence. Cite a path shown in the evidence, "
+            f"starting with one of: {', '.join(evidence)}"
+        )
+    if len(json.dumps(value, ensure_ascii=False)) > MAX_EVIDENCE_CHARS:
+        return f"{field} {ref!r} is too broad to show as proof. Cite one specific value inside it"
+    return ref, value
 
 
 def resolve(evidence: Any, ref: str) -> Any:

@@ -282,3 +282,48 @@ def test_a_path_copied_with_the_checks_tag_is_accepted_and_a_wrong_one_lists_whe
     assert [f["evidence"]["ref"] for f in result["findings"]] == ["seo.sitemap.found"]
     answer = list(tool_answers(model, 1).values())[1]
     assert "starting with one of: home, " in answer and "seo" in answer
+
+
+def test_a_claim_may_use_numbers_from_the_extra_paths_it_cites():
+    both = finding(
+        "home.facts.images.total",
+        title="4 images, 2 of them without alt text",
+        also_cites=["home.facts.images.missing_alt", "checks.links.checked"],
+    )
+    model = ScriptedModel(
+        [
+            ("record_finding", both),
+            ("record_finding", finding("home.facts.images.total", title="4 images, 2 of them without alt text")),
+            ("record_finding", both | {"title": "4 images and 9 broken links", "also_cites": ["links.checked"]}),
+        ],
+        [("finish", {})],
+    )
+    result, _ = run(model)
+    assert [f["title"] for f in result["findings"]] == ["4 images, 2 of them without alt text"]
+    assert result["findings"][0]["evidence"]["ref"] == "home.facts.images.total"
+    assert result["findings"][0]["also_cites"] == [
+        {"ref": "home.facts.images.missing_alt", "value": 2},
+        {"ref": "links.checked", "value": 1},
+    ]
+    answers = list(tool_answers(model, 1).values())
+    assert "2 do not appear in home.facts.images.total." in answers[1] and "also_cites" in answers[1]
+    assert "9 do not appear in home.facts.images.total, links.checked" in answers[2]
+
+
+def test_extra_paths_must_be_a_short_list_of_real_evidence():
+    model = ScriptedModel(
+        [
+            ("record_finding", finding(also_cites="seo.sitemap")),
+            ("record_finding", finding(also_cites=["seo.sitemap.found"] * 4)),
+            ("record_finding", finding(also_cites=["seo.nothing"])),
+            ("record_finding", finding(also_cites=["home.facts.text"])),
+        ],
+        [("finish", {})],
+    )
+    result, _ = run(model)
+    assert result["findings"] == []
+    answers = list(tool_answers(model, 1).values())
+    assert "also_cites is a list of evidence paths" in answers[0]
+    assert "at most 3 paths" in answers[1]
+    assert "also_cites 'seo.nothing' matches no collected evidence" in answers[2]
+    assert "also_cites 'home.facts.text' is too broad" in answers[3]
