@@ -18,6 +18,7 @@ pythonpath = ["."]
 [dependency-groups]
 # Optional: send traces to a Phoenix server (docs in app/tracing.py). Not needed to run or test the app.
 observability = [
+    "arize-phoenix-client>=3.7.0",
     "arize-phoenix-otel>=0.17.3",
 ]
 dev = [
