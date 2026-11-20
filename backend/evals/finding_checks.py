@@ -4,21 +4,17 @@ Each check takes a finished scan result and returns a Score: pass/fail per findi
 the record-time gate in agent.py cannot see, or re-prove it on saved results:
 - cited_evidence_is_real: the cited path still resolves in the result and holds the value the finding shows as proof.
 - no_duplicate_findings: two findings do not make the same point (same evidence path, or near-identical titles).
-- numbers_in_digits: numbers are written as digits. The record-time check rejects an invented digit number with
-  "write it in words", so a model can dodge it by spelling the number out: "seven slow images" cannot be verified.
+- numbers_in_digits: numbers are written as digits, since a spelled-out number ("seven slow images") cannot be
+  checked against the evidence. The record-time check rejects them too; this re-proves it on saved results.
 """
 
 import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.agent import _MISSING, resolve
+from app.agent import _MISSING, NUMBER_WORDS, resolve
 
 DUPLICATE_SIMILARITY = 0.8  # share of words two titles have in common (Jaccard) to count as the same point
-ONES = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
-TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
-# "one" is left out on purpose: it is mostly a pronoun or article ("one concrete step"), not a quantity.
-NUMBER_WORDS = re.compile(rf"\b(?:(?:{TENS})(?:[- ](?:{ONES}|one))?|{ONES}|hundreds?|thousands?|millions?)\b", re.IGNORECASE)
 
 
 @dataclass

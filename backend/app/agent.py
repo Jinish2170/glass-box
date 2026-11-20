@@ -5,7 +5,8 @@ and the site's other main pages as evidence rather than deciding what to open.
 
 Every finding must cite a piece of collected evidence by its path (for example `home.facts.title`,
 `seo.sitemap.found`, `home.screenshots.top`). Code checks that the path exists and that every number in the claim
-appears in that evidence, so the model can only report what was observed. Budgets (tool calls, tokens, time)
+appears in that evidence, and that numbers are written as digits (a number spelled out cannot be checked), so the
+model can only report what was observed. Budgets (tool calls, tokens, time)
 are enforced here as hard stops; the model ends early by calling finish().
 """
 
@@ -27,6 +28,11 @@ MAX_EVIDENCE_CHARS = 1_500  # a cited value larger than this is too broad to sho
 HOME_VIEW = {"text": 4_000, "links": 40, "headings": 30}
 OTHER_PAGE_VIEW = {"text": 1_500, "links": 15, "headings": 15}
 NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*")  # 72, 6.2, 1,200; not the 1 in "h1"
+_ONES = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
+_TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+# A number spelled out ("seven slow images"). "one" is left out on purpose: it is mostly a pronoun or article
+# ("one concrete step"), not a quantity. Also used by evals/finding_checks.py, so the gate and the eval agree.
+NUMBER_WORDS = re.compile(rf"\b(?:(?:{_TENS})(?:[- ](?:{_ONES}|one))?|{_ONES}|hundreds?|thousands?|millions?)\b", re.IGNORECASE)
 
 SYSTEM_PROMPT = f"""You are Glass Box, a website auditor working for the owner of the site. You look at the site \
 the way a customer would, on a phone first and on a laptop, and report what helps or hurts the business, each point backed by evidence.
@@ -245,8 +251,14 @@ def check_finding(evidence: dict[str, Any], args: dict[str, Any]) -> dict[str, A
     invented = [n for n in NUMBER.findall(claim) if n.replace(",", "") not in known]
     if invented:
         return (
-            f"the number(s) {', '.join(invented)} do not appear in {ref}. Write it in words, "
-            "or cite evidence that contains the number"
+            f"the number(s) {', '.join(invented)} do not appear in {ref}. Cite evidence that contains the number, "
+            "or leave the number out"
+        )
+    spelled = [m.group(0) for m in NUMBER_WORDS.finditer(claim)]
+    if spelled:
+        return (
+            f"the number(s) written as words ({', '.join(spelled[:3])}) cannot be checked against the evidence. "
+            "Write each as a digit copied from the cited evidence, or leave the number out"
         )
     return {
         "area": args["area"],

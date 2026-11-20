@@ -248,3 +248,23 @@ def test_the_desktop_view_is_evidence_the_review_can_cite():
     prompt = model.seen[0][0][1]["content"]
     assert '"desktop": {' in prompt and "Book a table" in prompt and '"box"' not in prompt
     assert result["findings"][0]["evidence"] == {"ref": "home.desktop.facts.buttons.0.above_fold", "value": False}
+
+
+def test_numbers_written_as_words_are_rejected_unless_left_out_or_given_as_digits():
+    model = ScriptedModel(
+        [
+            ("record_finding", finding(title="Seven slow images hurt the first view")),
+            ("record_finding", finding(fix="Compress the twenty-five largest files")),
+            ("record_finding", finding(title="Several slow images hurt the first view")),
+            ("record_finding", finding(title="One concrete step: the title names the business")),
+        ],
+        [("finish", {})],
+    )
+    result, _ = run(model)
+    assert [f["title"] for f in result["findings"]] == [
+        "Several slow images hurt the first view",
+        "One concrete step: the title names the business",
+    ]
+    answers = list(tool_answers(model, 1).values())
+    assert "written as words (Seven)" in answers[0] and "Write each as a digit" in answers[0]
+    assert "written as words (twenty-five)" in answers[1]
