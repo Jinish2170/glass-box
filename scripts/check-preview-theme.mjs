@@ -4,11 +4,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { theme, toSrgb } from "../src/components/preview/theme.ts";
 
-const DIR = "src/components/preview";
+const DIRS = ["src/components/preview", "src/components/hologram"];
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/g;
 let failed = 0;
 
-for (const file of readdirSync(DIR)) {
+for (const DIR of DIRS) for (const file of readdirSync(DIR)) {
   if (file === "theme.ts" || !/\.(tsx?|css)$/.test(file)) continue;
   readFileSync(join(DIR, file), "utf8")
     .split("\n")

@@ -1,6 +1,7 @@
-// The Vitrine theme: warm graphite, bone and one brass accent. The only file in the preview allowed to hold colour
-// values; CSS reads them as custom properties (themeVars) and three.js reads them as sRGB (themeHex).
-// scripts/check-preview-theme.mjs fails on colour literals anywhere else and on text below WCAG AA contrast.
+// The hologram theme: a blue-black room lit by one cyan light, with mint, amber and coral kept for what a finding means.
+// The only file in the preview allowed to hold colour values; CSS reads them as custom properties (themeVars) and
+// three.js reads them as sRGB (themeHex). scripts/check-preview-theme.mjs fails on colour literals anywhere else in
+// the preview and the hologram, and on text below WCAG AA contrast.
 
 export interface Oklch {
   l: number;
@@ -12,25 +13,26 @@ export interface Oklch {
 const ok = (l: number, c: number, h: number, a?: number): Oklch => ({ l, c, h, a });
 
 export const theme = {
-  bg: ok(0.165, 0.006, 70),
-  raised: ok(0.205, 0.007, 70),
-  sunk: ok(0.14, 0.005, 70),
-  line: ok(0.95, 0.012, 85, 0.09),
-  "line-strong": ok(0.95, 0.012, 85, 0.18),
-  text: ok(0.95, 0.012, 85),
-  muted: ok(0.76, 0.012, 80),
-  faint: ok(0.66, 0.01, 80),
-  accent: ok(0.8, 0.1, 82),
-  "accent-soft": ok(0.8, 0.1, 82, 0.14),
-  "on-accent": ok(0.2, 0.02, 70),
-  good: ok(0.79, 0.09, 150),
-  warn: ok(0.78, 0.13, 62),
-  bad: ok(0.72, 0.13, 35),
-  "glass-tint": ok(0.95, 0.02, 85, 0.06),
-  "glass-edge": ok(0.92, 0.04, 85, 0.35),
-  light: ok(0.85, 0.06, 80, 0.16),
+  bg: ok(0.15, 0.022, 245),
+  raised: ok(0.19, 0.026, 240),
+  sunk: ok(0.12, 0.02, 248),
+  line: ok(0.93, 0.03, 215, 0.1),
+  "line-strong": ok(0.93, 0.03, 215, 0.2),
+  text: ok(0.96, 0.02, 215),
+  muted: ok(0.79, 0.035, 220),
+  faint: ok(0.68, 0.04, 225),
+  accent: ok(0.86, 0.13, 208),
+  "accent-dim": ok(0.62, 0.1, 215),
+  "accent-soft": ok(0.86, 0.13, 208, 0.14),
+  "on-accent": ok(0.17, 0.03, 245),
+  good: ok(0.86, 0.15, 162),
+  warn: ok(0.83, 0.14, 72),
+  bad: ok(0.74, 0.16, 18),
+  "glass-tint": ok(0.9, 0.05, 210, 0.06),
+  "glass-edge": ok(0.88, 0.09, 208, 0.38),
+  light: ok(0.85, 0.11, 208, 0.16),
   screen: ok(1, 0, 0),
-  shadow: ok(0.08, 0.01, 60),
+  shadow: ok(0.07, 0.02, 245),
 } satisfies Record<string, Oklch>;
 
 export type Token = keyof typeof theme;
