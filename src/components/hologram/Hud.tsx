@@ -233,9 +233,9 @@ function Detail({ signal, onClose, onOpenFull }: { signal: Signal; onClose: () =
   );
 }
 
-/** The room the HUD leaves the scene: the site checks on the left, the rail on the right, the lines above and below. */
+/** The room the HUD leaves the scene: the site checks on the right, the rail on the left, the lines above and below. */
 export function insetsFor(data: SceneData): Insets {
-  return { left: data.readouts.length > 0 ? 262 : 28, right: 92, top: 58, bottom: 88 };
+  return { left: 92, right: data.readouts.length > 0 ? 262 : 28, top: 58, bottom: 88 };
 }
 
 /** An element that sits wherever the scene says its anchor is, beside it (`side` 1 or -1) or centred on it (0). */
@@ -273,7 +273,7 @@ export function FindingCard({ bus, it, ui }: { bus: StageBus; it: LaidPin; ui: S
   );
 }
 
-/** The whole page at a glance on the right edge: where you are, where each finding is; press or drag to go there. */
+/** The whole page at a glance on the left edge: where you are, where each finding is; press or drag to go there. */
 export function Rail({ bus, urls, marks }: { bus: StageBus; urls: string[]; marks: { id: string; px: number; tone: Signal["tone"] }[] }) {
   const [extent, setExtent] = useState<PageExtent | null>(null);
   const win = useRef<HTMLDivElement>(null);

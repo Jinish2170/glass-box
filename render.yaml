@@ -1,0 +1,26 @@
+# Render blueprint for the Glass Box backend. The frontend is on Vercel. Secrets are set in the Render dashboard
+# (sync: false), never in this file.
+services:
+  - type: web
+    name: glass-box-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Chromium plus Lighthouse need more than the free tier's 512 MB.
+    plan: standard
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: "7860" # the Dockerfile's uvicorn port
+      - key: FRONTEND_ORIGIN
+        sync: false # the Vercel production origin, scheme + host, no trailing slash
+      - key: FRONTEND_ORIGIN_REGEX
+        sync: false # optional: Vercel preview origins
+      - key: TOKEN_HARBOR_BASE_URL
+        sync: false
+      - key: TOKEN_HARBOR_API_KEY
+        sync: false
+      - key: TOKEN_HARBOR_API_KEY_2
+        sync: false # failover key, used when the first answers 429
+      - key: PAGESPEED_API_KEY
+        sync: false # optional

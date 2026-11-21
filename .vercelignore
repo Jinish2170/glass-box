@@ -1,0 +1,8 @@
+backend
+docs
+deploy
+scripts
+render.yaml
+.claude
+*.md
+!README.md

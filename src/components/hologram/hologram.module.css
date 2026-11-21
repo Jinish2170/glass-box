@@ -18,12 +18,12 @@
 .anchor { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
 
 /* The page rail: the whole page as a thin strip, the window you're looking at, a pip per finding. */
-.rail { right: 28px; top: 70px; bottom: 74px; width: 36px; cursor: ns-resize; touch-action: none; }
+.rail { left: 28px; top: 70px; bottom: 74px; width: 36px; cursor: ns-resize; touch-action: none; }
 .railPage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; opacity: 0.38; border: 1px solid var(--line); }
 .railPage img { display: block; width: 100%; object-fit: fill; flex: none; pointer-events: none; user-select: none; }
 .rail:hover .railPage { opacity: 0.55; }
 .railWin { position: absolute; left: -4px; right: -4px; top: 0; min-height: 6px; border: 1px solid var(--accent); background: color-mix(in oklch, var(--accent) 10%, transparent); }
-.railPin { --tone: var(--accent); position: absolute; right: -11px; width: 5px; height: 5px; margin-top: -2.5px; background: var(--tone); transform: rotate(45deg); }
+.railPin { --tone: var(--accent); position: absolute; left: -11px; width: 5px; height: 5px; margin-top: -2.5px; background: var(--tone); transform: rotate(45deg); }
 .mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
 
 /* Top line: the site, what is happening now, the view. */
@@ -49,7 +49,7 @@
 .split { width: 1px; height: 14px; background: var(--line-strong); }
 
 /* Site-wide checks: plain rows with a hairline between, a dot for what each means. */
-.readouts { left: 24px; top: 64px; width: 210px; max-height: calc(100% - 140px); overflow: auto; scrollbar-width: none; padding-bottom: 28px; mask-image: linear-gradient(to bottom, black calc(100% - 44px), transparent); }
+.readouts { right: 24px; top: 64px; width: 210px; max-height: calc(100% - 140px); overflow: auto; scrollbar-width: none; padding-bottom: 28px; mask-image: linear-gradient(to bottom, black calc(100% - 44px), transparent); }
 .group + .group { margin-top: 18px; }
 .heading { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; }
 .row {
@@ -80,7 +80,7 @@ button.row:hover .label, .row[aria-pressed="true"] .label { color: var(--accent)
 /* The proof, beside the scene. */
 .detail {
   --tone: var(--accent);
-  right: 24px; top: 64px; width: 344px; max-height: calc(100% - 130px); overflow: auto; padding: 16px 18px 18px;
+  left: 24px; top: 64px; width: 344px; max-height: calc(100% - 130px); overflow: auto; padding: 16px 18px 18px;
   background: color-mix(in oklch, var(--sunk) 90%, transparent);
   border: 1px solid var(--line-strong); border-top: 2px solid var(--tone);
   backdrop-filter: blur(12px);
