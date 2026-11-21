@@ -135,9 +135,25 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
     advice target ("150 characters"). The gate is right to reject; the retry is the cost.
 - **Second fix (`5b38f3b`):** the output cap goes from 4,000 to 8,000 tokens, the truncation message says to record at most 4
   per turn, and the prompt asks for up to 4 findings per turn, digits only, and no self-counted or target numbers.
-- **Status:** improved; the second fix is not measured. The 1x check (`reply-cap-x1`) ran out of the free model allowance
-  (99 to 100% used, HTTP 429), so 5 of 7 scans had no AI review. Re-measure with a 3x run once the allowance resets
-  (2026-11-24) or a new key is set.
+- **Result of the second fix (`reply-cap-x3`, 24 scans on a fresh key, against `also-cites-x3`):**
+
+  | | before | after |
+  |---|---|---|
+  | Calls accepted | 63% | 79% |
+  | Digit numbers not in the cited values | 17% | 4% |
+  | Malformed JSON (cut off) | 5% | 0.4% (1 call) |
+  | Rejected per scan | 4.3 | 2.4 |
+  | Findings per scan | 7.4 | 9.2 |
+  | Tokens per scan | 21.7k | 29.5k |
+  | Seconds per scan | 54.5 | 61.0 |
+  | Ended by finishing, not the step limit | 4 of 21 | 5 of 21 |
+
+  17 of 79 model replies were longer than 4,000 tokens, so the old cap was cutting about one reply in five. The three changes
+  went in together (cap, truncation message, prompt number rules), so I cannot say how much of the drop in digit rejections
+  is the prompt and how much is the cap. The cost is about a third more tokens per scan.
+- **Left over:** 6% of calls name a path that does not exist and 5% cite evidence that is too broad. Most scans still end at the
+  step limit, now with more accepted findings in the same 12 calls.
+- **Status:** fixed and measured.
 
 ### 7. A scan with no AI review still counted as a success
 
@@ -161,7 +177,7 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
   (`llm.key_slot`), never the key, and error messages never hold a key.
 - **Evidence:** 4 new tests (switch without waiting and sticky key, wait-and-retry when all keys are limited, no key in the error,
   blank and repeated keys ignored); disabling the switch fails 3 of them. All 182 tests pass.
-- **Status:** built and tested against a scripted server. Not yet run against the real API with two keys.
+- **Status:** fixed and verified: one call through the adapter was answered by the second key, which has its own allowance, and all 79 model calls of `reply-cap-x3` used it with no fallback model.
 
 ## Experiments
 
@@ -176,6 +192,7 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 | `fixes-check` | 8 | `checks.` prefix accepted; scans join their run's trace | all four evaluators 1.00; 6.3 rejected calls per scan |
 | `also-cites-x3` | 24 | findings may cite up to 3 more paths (and the prompt explains it) | 4.3 rejected per scan, 7.4 findings, `outcome_as_expected` 1.00 |
 | `reply-cap-x1` | 8 | output cap 8,000, prompt number rules | invalid: free allowance exhausted, 5 of 7 scans without a review |
+| `reply-cap-x3` | 24 | same changes, fresh API key | 2.4 rejected per scan, 9.2 findings, 5 evaluators all 1.00 except duplicates 0.99 |
 
 ## Open issues
 
