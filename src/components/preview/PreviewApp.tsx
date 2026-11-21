@@ -32,9 +32,8 @@ export function PreviewApp() {
 function Header({ siteHost }: { siteHost?: string }) {
   return (
     <header className="flex items-baseline justify-between gap-4 border-b border-[var(--line)] py-5">
-      <Link href="/preview" className="flex items-baseline gap-3">
+      <Link href="/" className="flex items-baseline gap-3">
         <span className={`${styles.serif} text-2xl`}>Glass Box</span>
-        <span className={`${styles.mono} border border-[var(--line)] px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-[var(--muted)]`}>preview</span>
       </Link>
       {siteHost && <span className={`${styles.mono} truncate text-xs text-[var(--muted)]`}>{siteHost}</span>}
     </header>
@@ -55,7 +54,7 @@ function Landing() {
     setError(null);
     try {
       const { job_id } = await createScan(url.trim(), mode);
-      router.push(`/preview?scan=${encodeURIComponent(job_id)}`);
+      router.push(`/?scan=${encodeURIComponent(job_id)}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
       setPending(false);
@@ -149,7 +148,7 @@ function ScanScreen({ id }: { id: string }) {
         <h1 className={`${styles.serif} text-4xl`}>{missing ? "We can't find that scan" : "Having trouble reaching the box"}</h1>
         <p role="alert" className="mt-4 text-[var(--muted)]">{state.error.message}</p>
         {missing ? (
-          <Link href="/preview" className="mt-6 inline-block bg-[var(--text)] px-5 py-2.5 text-sm font-medium text-[var(--bg)]">Back to the start</Link>
+          <Link href="/" className="mt-6 inline-block bg-[var(--text)] px-5 py-2.5 text-sm font-medium text-[var(--bg)]">Back to the start</Link>
         ) : (
           <>
             <p className="mt-2 text-sm text-[var(--muted)]">Retrying automatically.</p>

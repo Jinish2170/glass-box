@@ -8,6 +8,10 @@ const PHOENIX_URL = process.env.PHOENIX_URL || "http://127.0.0.1:6006";
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  // The glass box used to live at /preview; old links and scan ids keep working.
+  async redirects() {
+    return [{ source: "/preview", destination: "/", permanent: false }];
+  },
   async rewrites() {
     return [{ source: "/phoenix/:path*", destination: `${PHOENIX_URL}/:path*` }];
   },

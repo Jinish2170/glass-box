@@ -96,7 +96,7 @@ function Failed({ job }: { job: Job }) {
       <h2 className={`${styles.serif} text-4xl leading-tight`}>The scan didn&rsquo;t finish</h2>
       <p className="mt-3 max-w-prose text-[var(--muted)]">{job.error ?? "Something went wrong on our side before the scan could finish. Nothing was found, and nothing is claimed."}</p>
       <Actions>
-        <Link href="/preview" className={buttonClass}>Try another address</Link>
+        <Link href="/" className={buttonClass}>Try another address</Link>
       </Actions>
     </div>
   );
@@ -131,7 +131,7 @@ function Stopped({ result }: { result: StoppedResult }) {
         </table>
       )}
       <Actions>
-        <Link href="/preview" className={buttonClass}>Try another address</Link>
+        <Link href="/" className={buttonClass}>Try another address</Link>
       </Actions>
     </div>
   );
@@ -308,7 +308,7 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
       <div className="border-t border-[var(--line)] pt-6 pb-4">
         <Actions>
           <Link href={`/report/${jobId}`} data-testid="full-report-link" className={buttonClass}>Open the full report</Link>
-          <Link href="/preview" className={ghostClass}>Scan another site</Link>
+          <Link href="/" className={ghostClass}>Scan another site</Link>
         </Actions>
       </div>
     </div>
