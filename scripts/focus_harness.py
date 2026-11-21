@@ -5,7 +5,7 @@ Run from backend/ (it uses the backend's Playwright):
 
 Checks, per opened point: the page loads (a CSS or build error shows as a 500), focus mode opens from a deep link,
 nothing draws over the dossier, findings about a page element get a reticle, the console stays clean. Then arrow
-keys, Esc, the address bar, phone width and reduced motion.
+keys, scrolling the page window (wheel, drag, ruler, keys), Esc, the address bar, phone width and reduced motion.
 """
 
 import argparse
@@ -18,6 +18,10 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 GPU = ["--use-angle=vulkan", "--ignore-gpu-blocklist", "--enable-gpu", "--enable-features=Vulkan"]
+STRIP_Y = """() => {
+  const strip = document.querySelector('[data-testid=specimen] [class*=strip]');
+  return strip ? Math.round(new DOMMatrix(getComputedStyle(strip).transform).m42) : null;
+}"""
 ON_TOP = """() => {
   const layer = document.querySelector('[data-testid=focus-mode] article');
   if (!layer) return 'no dossier';
@@ -120,6 +124,34 @@ async def main(args: argparse.Namespace) -> int:
         await page.keyboard.press("ArrowLeft")
         await page.wait_for_timeout(500)
         h.check("left arrow moves back", page.url.endswith("signal=finding-0"), page.url[-24:])
+        # The page window scrolls: the wheel, a drag, a click on the ruler and the keys all move it.
+        window = page.locator("[data-testid=specimen] [class*=window]")
+        frame = await window.bounding_box()
+        if frame:
+            cx, cy = frame["x"] + frame["width"] / 2, frame["y"] + frame["height"] / 2
+            before = await page.evaluate(STRIP_Y)
+            await page.mouse.move(cx, cy)
+            await page.mouse.wheel(0, 200)
+            await page.wait_for_timeout(450)
+            wheeled = await page.evaluate(STRIP_Y)
+            h.check("scroll: the wheel moves the page window", before - wheeled >= 150, f"{before} -> {wheeled}")
+            await page.mouse.down()
+            await page.mouse.move(cx, cy - 80, steps=6)
+            await page.mouse.up()
+            await page.wait_for_timeout(450)
+            dragged = await page.evaluate(STRIP_Y)
+            h.check("scroll: dragging the page moves it", wheeled - dragged >= 60, f"{wheeled} -> {dragged}")
+            ruler = await page.locator("[data-testid=specimen] [class*=altimeter]").bounding_box()
+            await page.mouse.click(ruler["x"] + ruler["width"] / 2, ruler["y"] + ruler["height"] * 0.9)
+            await page.wait_for_timeout(450)
+            sought = await page.evaluate(STRIP_Y)
+            h.check("scroll: clicking the ruler jumps to that place", sought < dragged - 200, f"{dragged} -> {sought}")
+            await window.focus()
+            await page.keyboard.press("Home")
+            await page.wait_for_timeout(450)
+            h.check("scroll: Home returns to the top", await page.evaluate(STRIP_Y) == 0)
+            await page.goto(f"{base}&signal=finding-0", wait_until="networkidle")
+            await page.wait_for_selector("[data-testid=focus-mode]")
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(600)
         h.check("Esc closes focus mode", await page.locator("[data-testid=focus-mode]").count() == 0)

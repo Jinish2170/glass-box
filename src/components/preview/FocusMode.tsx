@@ -195,16 +195,7 @@ function kindOf(path: string): string {
 
 type Viewport = { width: number; height: number };
 
-function Specimen({
-  jobId,
-  capture,
-  viewports,
-  evidenceDevice,
-  box: boxOnEvidence,
-  twin,
-  anchorPath,
-  pageLabel,
-}: {
+type SpecimenProps = {
   twin: { device: Device; box: Box } | null;
   jobId: string;
   capture: CapturedPage | null;
@@ -214,20 +205,37 @@ function Specimen({
   box: Box | null;
   anchorPath: string;
   pageLabel: string;
-}) {
-  const reduce = useReducedMotion();
-  const frame = useRef<HTMLDivElement>(null);
-  const [device, setDevice] = useState<Device>(evidenceDevice);
-  if (!capture) {
+};
+
+function Specimen(props: SpecimenProps) {
+  if (!props.capture) {
     return (
       <div className={styles.specimen}>
         <div className={styles.specimenHead}>
-          <strong>{pageLabel}</strong>
+          <strong>{props.pageLabel}</strong>
         </div>
         <div className={styles.noPage}>This is about the whole site, so there is no single place on a page to point at.</div>
       </div>
     );
   }
+  return <PageSpecimen {...props} capture={props.capture} />;
+}
+
+function PageSpecimen({
+  jobId,
+  capture,
+  viewports,
+  evidenceDevice,
+  box: boxOnEvidence,
+  twin,
+  anchorPath,
+  pageLabel,
+}: SpecimenProps & { capture: CapturedPage }) {
+  const reduce = useReducedMotion();
+  const frame = useRef<HTMLDivElement>(null);
+  const [device, setDevice] = useState<Device>(evidenceDevice);
+  const [userTop, setUserTop] = useState<number | null>(null); // where the visitor scrolled to; null = on the evidence
+  const drag = useRef<{ y: number; from: number } | null>(null);
   const shown: Device = device === "desktop" && capture.desktop ? "desktop" : "phone";
   const shots = shotsOf(capture, shown);
   const viewport = viewports[shown] ?? (shown === "desktop" ? { width: 1440, height: 900 } : { width: 412, height: 839 });
@@ -240,7 +248,22 @@ function Specimen({
   const s = W / viewport.width;
   const win = H / s;
   const height = shots.fullHeight ?? viewport.height;
-  const top = box ? Math.max(0, Math.min(box[1] + box[3] / 2 - win * 0.42, Math.max(0, height - win))) : 0;
+  const maxTop = Math.max(0, height - win);
+  const evidenceTop = box ? Math.max(0, Math.min(box[1] + box[3] / 2 - win * 0.42, maxTop)) : 0;
+  const top = userTop ?? evidenceTop;
+  const scrollTo = (y: number) => setUserTop(Math.max(0, Math.min(maxTop, y)));
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const next = Math.max(0, Math.min(maxTop, top + e.deltaY / s));
+      if (next === top) return; // already at an end: let the page scroll on
+      e.preventDefault();
+      setUserTop(next);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false }); // passive: false, or the page scrolls under the window
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [top, maxTop, s]);
   const segments = shots.full.length ? shots.full : [shots.top];
   const r = box ? { x: box[0] * s, y: (box[1] - top) * s, w: box[2] * s, h: box[3] * s } : null;
   const B = 12;
@@ -254,7 +277,7 @@ function Specimen({
         {capture.desktop ? (
           <span className={styles.deviceSwitch} role="group" aria-label="Screen">
             {(["phone", "desktop"] as const).map((d) => (
-              <button key={d} type="button" aria-pressed={shown === d} onClick={() => setDevice(d)}>
+              <button key={d} type="button" aria-pressed={shown === d} onClick={() => { setDevice(d); setUserTop(null); }}>
                 {d === "phone" ? "Phone" : "Laptop"}
                 {d === evidenceDevice && boxOnEvidence ? " ·" : ""}
                 {twin?.device === d ? " ◦" : ""}
@@ -262,18 +285,40 @@ function Specimen({
             ))}
           </span>
         ) : null}
-        <span className={styles.mono}>{box ? `y ${box[1].toLocaleString("en-US")} px` : "first screen"}</span>
+        <span className={styles.mono}>
+          {userTop !== null ? `y ${Math.round(top).toLocaleString("en-US")} px` : box ? `y ${box[1].toLocaleString("en-US")} px` : "first screen"}
+        </span>
       </div>
-      <div className={styles.window} ref={frame}>
+      <div
+        className={styles.window}
+        ref={frame}
+        tabIndex={0}
+        aria-label="The page. Scroll with the mouse wheel, drag it, or use the arrow keys."
+        onPointerDown={(e) => {
+          drag.current = { y: e.clientY, from: top };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => drag.current && scrollTo(drag.current.from - (e.clientY - drag.current.y) / s)}
+        onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        onKeyDown={(e) => {
+          const step = { ArrowDown: win * 0.2, ArrowUp: -win * 0.2, PageDown: win * 0.9, PageUp: -win * 0.9 }[e.key];
+          if (step !== undefined) scrollTo(top + step);
+          else if (e.key === "Home") scrollTo(0);
+          else if (e.key === "End") scrollTo(maxTop);
+          else return;
+          e.preventDefault();
+        }}
+      >
         <motion.div
           className={styles.strip}
           initial={{ y: reduce ? -top * s : 0 }}
           animate={{ y: -top * s }}
-          transition={{ duration: reduce ? 0 : 1.1, ease: EASE, delay: 0.1 }}
+          transition={userTop === null ? { duration: reduce ? 0 : 1.1, ease: EASE, delay: 0.1 } : { duration: reduce ? 0 : 0.12, ease: "linear" }}
         >
           {segments.map((name, i) => (
             // eslint-disable-next-line @next/next/no-img-element -- full-page segments from the scan's own file server
-            <img key={name} src={fileUrl(jobId, name)} alt={i === 0 ? `${pageLabel} as a phone visitor sees it` : ""} loading={i * SEGMENT_PX > top + win * 2 ? "lazy" : "eager"} />
+            <img key={name} draggable={false} src={fileUrl(jobId, name)} alt={i === 0 ? `${pageLabel} as a phone visitor sees it` : ""} loading={i * SEGMENT_PX > top + win * 2 ? "lazy" : "eager"} />
           ))}
         </motion.div>
         {!reduce && (
@@ -347,17 +392,43 @@ function Specimen({
           </motion.span>
         )}
       </div>
-      <Altimeter height={height} top={top} win={win} mark={box ? box[1] + box[3] / 2 : null} H={H} />
+      <Altimeter height={height} top={top} win={win} mark={box ? box[1] + box[3] / 2 : null} H={H} still={userTop !== null} onSeek={(y) => scrollTo(y - win / 2)} />
     </div>
   );
 }
 
-function Altimeter({ height, top, win, mark, H }: { height: number; top: number; win: number; mark: number | null; H: number }) {
+function Altimeter({
+  height,
+  top,
+  win,
+  mark,
+  H,
+  still,
+  onSeek,
+}: {
+  height: number;
+  top: number;
+  win: number;
+  mark: number | null;
+  H: number;
+  /** The visitor is steering: follow at once instead of gliding. */
+  still: boolean;
+  onSeek: (y: number) => void;
+}) {
   const k = H / Math.max(height, 1);
+  const seek = (e: React.PointerEvent<HTMLDivElement>) => onSeek(((e.clientY - e.currentTarget.getBoundingClientRect().top) / H) * height);
   const stepPx = height > 12000 ? 4000 : height > 5000 ? 2000 : 1000;
   const ticks = Array.from({ length: Math.floor(height / stepPx) + 1 }, (_, i) => i * stepPx);
   return (
-    <div className={styles.altimeter} aria-hidden>
+    <div
+      className={styles.altimeter}
+      aria-hidden
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        seek(e);
+      }}
+      onPointerMove={(e) => e.buttons === 1 && seek(e)}
+    >
       <div className={styles.shaft} />
       {ticks.map((t) => (
         <div key={t}>
@@ -367,7 +438,13 @@ function Altimeter({ height, top, win, mark, H }: { height: number; top: number;
           </span>
         </div>
       ))}
-      <motion.div className={styles.win} initial={{ top: 0 }} animate={{ top: top * k }} style={{ height: Math.max(6, win * k) }} transition={{ duration: 1.1, ease: EASE, delay: 0.1 }} />
+      <motion.div
+        className={styles.win}
+        initial={{ top: 0 }}
+        animate={{ top: top * k }}
+        style={{ height: Math.max(6, win * k) }}
+        transition={still ? { duration: 0.1, ease: "linear" } : { duration: 1.1, ease: EASE, delay: 0.1 }}
+      />
       {mark !== null && <div className={styles.mark} style={{ top: mark * k }} />}
     </div>
   );

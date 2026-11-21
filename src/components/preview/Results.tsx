@@ -142,6 +142,9 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
   const p = seo.page;
   const findings = result.findings ?? [];
   const noReview = result.agent?.stop_reason === "model_unavailable";
+  // Only a gap this big matters: a page whose text arrives with scripts is invisible to crawlers that do not run them.
+  const { in_browser: seen, raw_html: raw } = result.words;
+  const scriptOnly = seen > raw * 2;
 
   return (
     <div>
@@ -154,16 +157,16 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
           <Row label="Redirects" value={result.hops.length > 1 ? result.hops.length - 1 : "None"} />
           <Row label="Page title" value={p.title || "No title found"} tone={p.title ? "neutral" : "bad"} />
           <Row
-            label="Words on the page"
+            label="Text search engines can read"
+            tone={scriptOnly ? "warn" : "good"}
             value={
-              <>
-                <span className={styles.mono}>{result.words.in_browser}</span> seen in a browser,{" "}
-                <span className={styles.mono}>{result.words.raw_html}</span> in the raw HTML
-              </>
+              scriptOnly
+                ? `Only ${raw.toLocaleString("en-US")} of the ${seen.toLocaleString("en-US")} words a visitor sees`
+                : `About ${raw.toLocaleString("en-US")} words, in the page itself`
             }
           />
         </dl>
-        {result.words.in_browser > result.words.raw_html * 2 && (
+        {scriptOnly && (
           <p className="mt-3 max-w-prose text-sm text-[var(--muted)]">
             Most of these words appear only once the page runs in a browser. Tools that read just the raw HTML, like some search
             crawlers, see far less.
