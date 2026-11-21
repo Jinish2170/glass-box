@@ -21,8 +21,8 @@ export interface SceneData {
   readouts: Signal[];
 }
 
-export function buildScene(job: Job): SceneData {
-  const box = deriveBox(job);
+export function buildScene(job: Job, derived?: BoxState): SceneData {
+  const box = derived ?? deriveBox(job);
   const signals = signalsFor(job, box);
   const result = job.result?.outcome === "incomplete" ? (job.result as FullResult) : null;
   const root = result ? evidenceRoot(result) : null;

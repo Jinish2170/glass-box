@@ -1,21 +1,13 @@
 "use client";
 
 import { useMemo, useRef, type MutableRefObject } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Html, useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { holo, seconds } from "./holo";
-import {
-  baseFragment,
-  beamFragment,
-  flatVertex,
-  lineFragment,
-  lineVertex,
-  particleFragment,
-  particleVertex,
-  screenFragment,
-  screenVertex,
-} from "./shaders";
+import { PAGE_W, holo, seconds } from "./holo";
+
+const PAGE_W_PHONE = PAGE_W.phone;
+import { emitterFragment, flatVertex, lineFragment, lineVertex, lipFragment, screenFragment, screenVertex } from "./shaders";
 
 export type Num = MutableRefObject<number>;
 
@@ -164,177 +156,68 @@ export function pushRect(pos: number[], col: number[], x0: number, y0: number, x
   pushSegment(pos, col, [x0, y1, z], [x0, y0, z], rgb);
 }
 
-/** The platform the projection stands on: rings, a sweeping arc, a beam of light and drifting motes. */
-export function Base({ y, radius = 2.7, beamHeight = 6.4, tint = holo.cyan }: { y: number; radius?: number; beamHeight?: number; tint?: string }) {
+/** What the projection stands on: two hairline rings, a soft pool of light, and the scan's progress as six arcs. */
+export function Emitter({ y, radius = 2.9, progress }: { y: number; radius?: number; progress: number[] }) {
+  const key = progress.slice(0, 6).join(",");
+  // A new material when a stage changes (a few times a scan); three.js reuses the compiled program.
   const parts = useMemo(() => {
-    const colour = new THREE.Color(tint);
+    const colour = new THREE.Color(holo.cyan);
     const disc = new THREE.ShaderMaterial({
-      uniforms: { uTint: { value: colour }, uTime: { value: 0 } },
+      uniforms: { uTint: { value: colour }, uTime: { value: 0 }, uStages: { value: key.split(",").map(Number) } },
       vertexShader: flatVertex,
-      fragmentShader: baseFragment,
+      fragmentShader: emitterFragment,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const beam = new THREE.ShaderMaterial({
-      uniforms: { uTint: { value: colour }, uTime: { value: 0 } },
+    disc.onBeforeRender = () => {
+      disc.uniforms.uTime.value = seconds();
+    };
+    const lip = new THREE.ShaderMaterial({
+      uniforms: { uTint: { value: colour } },
       vertexShader: flatVertex,
-      fragmentShader: beamFragment,
+      fragmentShader: lipFragment,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
     });
-    const motes = new THREE.ShaderMaterial({
-      uniforms: { uTint: { value: colour }, uTime: { value: 0 }, uHeight: { value: beamHeight } },
-      vertexShader: particleVertex,
-      fragmentShader: particleFragment,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const count = 240;
-    const position = new Float32Array(count * 3);
-    const seed = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      const a = (i * 2.399963) % (Math.PI * 2); // golden angle: an even spread without clumps
-      const r = Math.sqrt((i + 0.5) / count) * radius * 0.92;
-      position.set([Math.cos(a) * r, 0, Math.sin(a) * r], i * 3);
-      seed[i] = ((i * 0.618034) % 1 + 1) % 1;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
-    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-    for (const m of [disc, beam, motes]) {
-      m.onBeforeRender = () => {
-        m.uniforms.uTime.value = seconds();
-      };
-    }
-    return { disc, beam, motes, geometry };
-  }, [tint, radius, beamHeight]);
+    return { disc, lip };
+  }, [key]);
   return (
     <group position={[0, y, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={parts.disc}>
-        <circleGeometry args={[radius, 96]} />
+        <circleGeometry args={[radius, 128]} />
       </mesh>
-      <mesh position={[0, beamHeight / 2, 0]} material={parts.beam}>
-        <cylinderGeometry args={[radius * 0.5, radius * 0.8, beamHeight, 64, 1, true]} />
-      </mesh>
-      <points position={[0, beamHeight / 2, 0]} geometry={parts.geometry} material={parts.motes} />
-    </group>
-  );
-}
-
-/** The whole page at a glance: a tall strip with a window on where you are, a pin for each finding, click to jump. */
-export function Minimap({
-  textures,
-  x,
-  y = 0,
-  height,
-  totalPx,
-  visiblePx,
-  scroll,
-  marks,
-  onSeek,
-  onGrab,
-}: {
-  textures: THREE.Texture[];
-  x: number;
-  y?: number;
-  height: number;
-  totalPx: number;
-  visiblePx: number;
-  scroll: Num;
-  marks: { px: number; color: string }[];
-  onSeek: (centerPx: number) => void;
-  onGrab: (grabbed: boolean) => void;
-}) {
-  const width = 0.4;
-  const frame = useRef<THREE.Group>(null);
-  const winHeight = Math.max(0.14, (visiblePx / totalPx) * height);
-  const { heights, tops } = useMemo(() => layoutSegments(textures, 1), [textures]);
-  const sum = heights.reduce((a, b) => a + b, 0) || 1;
-  const materials = useMemo(
-    () => textures.map((map) => new THREE.MeshBasicMaterial({ map, color: holo.cyan, transparent: true, opacity: 0.5, depthWrite: false })),
-    [textures],
-  );
-  useFrame(() => {
-    if (frame.current) frame.current.position.y = height / 2 - (scroll.current / totalPx) * height;
-  });
-  const seek = (e: ThreeEvent<PointerEvent>) => onSeek(((height / 2 - (e.point.y - y)) / height) * totalPx);
-  return (
-    <group position={[x, y, 0]}>
-      {textures.map((t, i) => (
-        <mesh key={t.uuid} position={[0, height / 2 - ((tops[i] + heights[i] / 2) / sum) * height, 0]} material={materials[i]}>
-          <planeGeometry args={[width, (heights[i] / sum) * height]} />
-        </mesh>
-      ))}
-      <lineSegments>
-        <edgesGeometry args={[new THREE.PlaneGeometry(width, height)]} />
-        <lineBasicMaterial color={holo.cyanDim} transparent opacity={0.7} />
-      </lineSegments>
-      {marks.map((m, i) => (
-        <mesh key={i} position={[width / 2 + 0.06, height / 2 - (m.px / totalPx) * height, 0.01]} rotation={[0, 0, Math.PI / 4]}>
-          <planeGeometry args={[0.07, 0.07]} />
-          <meshBasicMaterial color={m.color} transparent opacity={0.95} />
-        </mesh>
-      ))}
-      <group ref={frame}>
-        <mesh>
-          <planeGeometry args={[width + 0.1, winHeight]} />
-          <meshBasicMaterial color={holo.cyan} transparent opacity={0.16} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </mesh>
-        <lineSegments>
-          <edgesGeometry args={[new THREE.PlaneGeometry(width + 0.1, winHeight)]} />
-          <lineBasicMaterial color={holo.ice} transparent opacity={0.95} />
-        </lineSegments>
-      </group>
-      <mesh
-        position={[0, 0, 0.02]}
-        onPointerOver={() => onGrab(true)}
-        onPointerOut={() => onGrab(false)}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          (e.target as Element).setPointerCapture?.(e.pointerId);
-          seek(e);
-        }}
-        onPointerMove={(e) => e.buttons === 1 && seek(e)}
-      >
-        <planeGeometry args={[width + 0.5, height]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      <mesh position={[0, 0.45, 0]} material={parts.lip}>
+        <cylinderGeometry args={[radius * 0.93, radius * 0.97, 0.9, 96, 1, true]} />
       </mesh>
     </group>
   );
 }
 
-/** A label hung at a point in the scene that fades out with the page it belongs to. */
-export function Tag({
-  position,
-  band,
-  group,
-  side,
-  children,
-}: {
-  position: [number, number, number];
-  band: number;
-  /** The scrolling group the tag sits in, to know where it is on screen. */
-  group: MutableRefObject<THREE.Group | null>;
-  side: 1 | -1;
-  children: React.ReactNode;
-}) {
-  const el = useRef<HTMLDivElement>(null);
-  useFrame(() => {
-    if (!el.current || !group.current) return;
-    const y = Math.abs(group.current.position.y + position[1]);
-    const o = 1 - Math.min(1, Math.max(0, (y - band * 0.55) / (band * 0.4)));
-    el.current.style.opacity = String(o);
-    el.current.style.pointerEvents = o < 0.35 ? "none" : "auto";
+/** Before the first screenshot arrives: the outline of the page to come, with a slow sweep, so the stage is never
+ * empty. If the scan stops before a page opens, the outline stays, still and in the colour of a problem. */
+export function Placeholder({ planeW = PAGE_W_PHONE, height = 4.2, state = "waiting" }: { planeW?: number; height?: number; state?: "waiting" | "stopped" }) {
+  const sweep = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (sweep.current) sweep.current.position.y = height / 2 - ((clock.elapsedTime * 0.5) % 1) * height;
   });
+  const lines = useMemo(() => {
+    const pos: number[] = [];
+    const col: number[] = [];
+    pushBrackets(pos, col, -planeW / 2, height / 2, planeW / 2, -height / 2, 0, 0.22, new THREE.Color(state === "stopped" ? holo.bad : holo.cyanDim));
+    return { pos, col };
+  }, [planeW, height, state]);
   return (
-    <Html position={position} zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
-      <div ref={el} style={{ transform: side > 0 ? "translate(0, -50%)" : "translate(-100%, -50%)" }}>
-        {children}
-      </div>
-    </Html>
+    <group>
+      <HoloLines positions={lines.pos} colors={lines.col} band={99} curve={0} opacity={state === "stopped" ? 0.7 : 0.9} />
+      {state === "waiting" && (
+        <mesh ref={sweep}>
+          <planeGeometry args={[planeW, 0.01]} />
+          <meshBasicMaterial color={holo.cyan} transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      )}
+    </group>
   );
 }

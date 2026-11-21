@@ -10,31 +10,13 @@ import { GlassBox } from "./GlassBox";
 import { signalsFor, type EvidenceItem, type FullResult, type Signal } from "./signals";
 import { shotsOf } from "./box-state";
 import { captureInView, initialWorkbench, workbenchReducer, type View } from "./workbench";
+import { use3D } from "./use3d";
 import styles from "./preview.module.css";
 
 // three.js only runs in the browser; the CSS box stands in while it loads and wherever 3D is off.
-const Stage3D = dynamic(() => import("./Stage3D"), { ssr: false, loading: () => null });
+const HoloStage = dynamic(() => import("../hologram/HoloStage").then((m) => m.HoloStage), { ssr: false, loading: () => null });
 
 const TONE_TEXT = { neutral: "text-[var(--muted)]", good: "text-[var(--good)]", warn: "text-[var(--warn)]", bad: "text-[var(--bad)]" } as const;
-
-/** WebGL, motion allowed, and a desktop-class screen with a mouse: the glass material is too heavy for phones.
- * Decided after mount, so the server render is always the CSS box. */
-function use3D(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
-    let gl = false;
-    try {
-      gl = !!document.createElement("canvas").getContext("webgl2");
-    } catch {
-      gl = false;
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- a one-time capability probe that needs the browser
-    setOk(gl && !reduced && desktop);
-  }, []);
-  return ok;
-}
 
 function useFullscreen(target: React.RefObject<HTMLElement | null>) {
   const [on, setOn] = useState(false);
@@ -103,48 +85,45 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
       data-fullscreen={fullscreen.on}
       className={
         fullscreen.on
-          ? "fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-auto bg-[var(--bg)] p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_minmax(0,1fr)]"
+          ? threeD
+            ? "fixed inset-0 z-50 bg-[var(--bg)]"
+            : "fixed inset-0 z-50 grid grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-auto bg-[var(--bg)] p-4 sm:p-6"
           : "space-y-4"
       }
     >
-      <div className={`${styles.mono} flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)] lg:col-span-2`}>
-        <span>{threeD ? "Drag to look around · click a panel for its proof · flick a panel away" : "Click a signal below for its proof"}</span>
-        <button
-          type="button"
-          data-testid="fullscreen-toggle"
-          onClick={() => void fullscreen.toggle()}
-          className="border border-[var(--line)] px-2.5 py-1 text-[var(--text)] transition-colors hover:border-[var(--glass-edge)]"
-        >
-          {fullscreen.on ? "Exit full screen (Esc)" : "Full screen"}
-        </button>
-      </div>
-
-      <div className={fullscreen.on ? "relative min-h-[60vh]" : "relative"}>
-        {threeD ? (
-          <div className={fullscreen.on ? "h-full min-h-[60vh]" : "aspect-[5/4] w-full"}>
-            <Stage3D
-              jobId={job.id}
-              box={box}
-              captures={box.captures}
-              signals={signals}
-              workbench={workbench}
-              dispatch={dispatch}
-              live={live}
-              fullscreen={fullscreen.on}
-              focused={!!(open && result)}
-            />
+      {threeD === null ? (
+        <div className="h-[min(82vh,820px)]" aria-hidden />
+      ) : threeD ? (
+        <div className={fullscreen.on ? "h-full" : "h-[min(82vh,820px)]"}>
+          <HoloStage job={job} box={box} host={host} live={live} fullscreen={fullscreen} onOpenFull={openSignal} />
+        </div>
+      ) : (
+        <>
+          <div className={`${styles.mono} flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)]`}>
+            <span>Click a signal below for its proof</span>
+            <button
+              type="button"
+              data-testid="fullscreen-toggle"
+              onClick={() => void fullscreen.toggle()}
+              className="border border-[var(--line)] px-2.5 py-1 text-[var(--text)] transition-colors hover:border-[var(--glass-edge)]"
+            >
+              {fullscreen.on ? "Exit full screen (Esc)" : "Full screen"}
+            </button>
           </div>
-        ) : (
           <GlassBox jobId={job.id} host={host} box={box} live={live} />
-        )}
-      </div>
+        </>
+      )}
 
-      <div className={fullscreen.on ? "min-h-0 space-y-4 overflow-auto lg:row-start-2 lg:col-start-2" : "space-y-4"}>
-        <PageSwitcher job={job} box={box} view={workbench.view} onView={(view) => dispatch({ type: "view", view })} />
-        <AnimatePresence initial={false}>
-          {open && !result && <Inspector key={open.id} jobId={job.id} signal={open} pageTop={capture && open.pageId ? capture.top : null} onClose={() => dispatch({ type: "close" })} />}
-        </AnimatePresence>
-        <SignalList signals={signals} openId={workbench.open} onOpen={(s) => dispatch(workbench.open === s.id ? { type: "close" } : { type: "open", signal: s })} />
+      <div className={threeD ? "" : fullscreen.on ? "min-h-0 space-y-4 overflow-auto" : "space-y-4"}>
+        {!threeD && (
+          <>
+            <PageSwitcher job={job} box={box} view={workbench.view} onView={(view) => dispatch({ type: "view", view })} />
+            <AnimatePresence initial={false}>
+              {open && !result && <Inspector key={open.id} jobId={job.id} signal={open} pageTop={capture && open.pageId ? capture.top : null} onClose={() => dispatch({ type: "close" })} />}
+            </AnimatePresence>
+            <SignalList signals={signals} openId={workbench.open} onOpen={(s) => dispatch(workbench.open === s.id ? { type: "close" } : { type: "open", signal: s })} />
+          </>
+        )}
         <AnimatePresence>
           {open && result && (
             <FocusMode
@@ -159,7 +138,7 @@ export function Workspace({ job, box, host, live }: { job: Job; box: BoxState; h
             />
           )}
         </AnimatePresence>
-        {workbench.dismissed.length > 0 && (
+        {!threeD && workbench.dismissed.length > 0 && (
           <button type="button" onClick={() => dispatch({ type: "restore" })} className={`${styles.mono} text-[11px] text-[var(--muted)] underline underline-offset-4`}>
             Bring back {workbench.dismissed.length} dismissed panel{workbench.dismissed.length === 1 ? "" : "s"}
           </button>

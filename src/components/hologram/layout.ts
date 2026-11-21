@@ -13,8 +13,9 @@ export interface LaidPin {
   labelY: number;
 }
 
-/** Put each finding's label beside the page, alternating sides, top to bottom, never closer than `gap` to the one above. */
-export function layoutPins(pins: Pin[], U: number, viewportW: number, planeW: number, offset: number, gap = 0.98): LaidPin[] {
+/** Put each finding's label beside the page, alternating sides, top to bottom, never closer than `gap` to the one above.
+ * `rightOffset` lets one side stand further off, where an angled camera brings other things close. */
+export function layoutPins(pins: Pin[], U: number, viewportW: number, planeW: number, offset: number, gap = 0.98, rightOffset = offset): LaidPin[] {
   const items = pins
     .map((p) => {
       const [bx, by, bw, bh] = p.box;
@@ -26,6 +27,6 @@ export function layoutPins(pins: Pin[], U: number, viewportW: number, planeW: nu
     const side: 1 | -1 = i % 2 === 0 ? 1 : -1;
     const y = Math.min(it.cy, last[side] - gap);
     last[side] = y;
-    return { ...it, side, labelX: side * (planeW / 2 + offset), labelY: y };
+    return { ...it, side, labelX: side * (planeW / 2 + (side > 0 ? rightOffset : offset)), labelY: y };
   });
 }

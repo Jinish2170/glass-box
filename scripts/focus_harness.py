@@ -160,9 +160,10 @@ async def main(args: argparse.Namespace) -> int:
 
         if job["result"]["home"].get("desktop", {}).get("facts"):
             await page.goto(base, wait_until="networkidle")
-            await page.click("[data-testid=device-desktop]")
+            laptop = page.locator("[data-testid=holo-tabs]").get_by_role("button", name="Laptop")
+            await laptop.click()
             await page.wait_for_timeout(1_500)
-            pressed = await page.get_attribute("[data-testid=device-desktop]", "aria-pressed")
+            pressed = await laptop.get_attribute("aria-pressed")
             h.check("case view switches to the laptop capture", pressed == "true")
             twin = next((sid for sid in sorted(with_element, key=lambda s: int(s[8:])) if has_twin(evidence_root(job["result"]), findings[int(sid[8:])]["evidence"]["ref"])), None)
             if twin:

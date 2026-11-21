@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
 import { ApiError, MODE_INFO, SCAN_MODES, createScan, isFinished, type ScanMode } from "@/lib/api";
 import { useScan } from "@/lib/use-scan";
+import dynamic from "next/dynamic";
 import { GlassBox, activeStage } from "./GlassBox";
+import { use3D } from "./use3d";
 import { Narration } from "./Narration";
 import { Results } from "./Results";
 import { Workspace } from "./Workspace";
@@ -116,9 +118,24 @@ function Landing() {
         </form>
       </div>
       <div className="order-1 lg:order-2">
-        <GlassBox live />
+        <IdleBox />
       </div>
     </main>
+  );
+}
+
+// The landing's scene: the emitter waiting for a page. three.js only runs in the browser.
+const IdleScene = dynamic(() => import("../hologram/Idle"), { ssr: false, loading: () => null });
+
+function IdleBox() {
+  const threeD = use3D();
+  if (threeD === null) return <div className="h-[460px] lg:h-[560px]" aria-hidden />;
+  return threeD ? (
+    <div className="h-[460px] lg:h-[560px]" data-testid="idle-hologram">
+      <IdleScene />
+    </div>
+  ) : (
+    <GlassBox live />
   );
 }
 
@@ -146,7 +163,7 @@ function ScanScreen({ id }: { id: string }) {
   if (state.kind === "loading") {
     return (
       <><Header /><main className="grid gap-10 py-10 lg:grid-cols-[55fr_45fr] lg:gap-16">
-        <GlassBox live />
+        <IdleBox />
         <p role="status" className={`${styles.serif} self-center text-3xl`}>Opening the box…</p>
       </main></>
     );
@@ -171,11 +188,9 @@ function ScanScreen({ id }: { id: string }) {
           Reconnecting to the server. What you see may be a few seconds behind.
         </motion.p>
       )}
-      <div className="grid gap-10 lg:grid-cols-[55fr_45fr] lg:gap-16">
-        <div className="lg:sticky lg:top-6 lg:self-start">
-          <Workspace job={job} box={box} host={siteHost} live={!finished} />
-        </div>
-        <div className="min-w-0">
+      <div className="space-y-12">
+        <Workspace job={job} box={box} host={siteHost} live={!finished} />
+        <div className="mx-auto min-w-0 max-w-[920px]">
           {finished ? (
             <Results job={job} box={box} />
           ) : (
