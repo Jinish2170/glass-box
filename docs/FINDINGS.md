@@ -218,7 +218,10 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 cd ~/.phoenix-glassbox && PHOENIX_WORKING_DIR=$PWD PHOENIX_HOST_ROOT_PATH=/phoenix uvx --from arize-phoenix==21.0.0 phoenix serve
 
 # backend with tracing on
-cd backend && PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability uvicorn app.main:app --port 8832
+# FRONTEND_ORIGIN must be the address of the page that calls the API, or the browser's preflight is refused and the
+# page says "Can't reach the Glass Box server"
+cd backend && FRONTEND_ORIGIN=http://localhost:3132 PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 \
+  uv run --group observability uvicorn app.main:app --port 8832
 
 # score one finished scan
 uv run python -m evals.score_scan SCAN_ID
