@@ -121,7 +121,7 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
   | Scans that ended by finishing, not at the step limit | 4 of 20 | 4 of 21 |
 
   The budget problem is smaller but not gone: the model still uses the whole 12 calls, now with more accepted findings, and
-  costs about a third more tokens. Number-written-as-words rejections rose from 3% to 8% and malformed JSON from 3% to 5%.
+  costs about a third more tokens than the step before (16.0k to 21.7k per scan). Number-written-as-words rejections rose from 3% to 8% and malformed JSON from 3% to 5%.
   I have not found why. The extra array argument may make the JSON harder to write.
 - **Honesty check:** 142 of 155 findings (92%) now use `also_cites`. Of 280 extra paths, 78 (27%) supply a number the claim
   uses and the primary path lacks. The rest mostly look like supporting evidence for claims without numbers (for example
@@ -150,7 +150,12 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
 
   17 of 79 model replies were longer than 4,000 tokens, so the old cap was cutting about one reply in five. The three changes
   went in together (cap, truncation message, prompt number rules), so I cannot say how much of the drop in digit rejections
-  is the prompt and how much is the cap. The cost is about a third more tokens per scan.
+  is the prompt and how much is the cap. The cost is about a third more tokens than the step before (21.7k to 29.5k per scan).
+  Taken together, from `gate-digits-x3` to `reply-cap-x3`, tokens per scan rose 84% (16.0k to 29.5k), and tokens per accepted
+  finding rose about 20% (2.7k to 3.2k, from 6.0 and 9.2 findings per scan). Quote these cumulative figures, not "a third".
+- **What "accepted" means:** a finding passes the gate when it cites real evidence and its numbers match that evidence. It does
+  not mean the finding is correct or useful, so more accepted findings per scan (6.0 to 9.2) may include more noise. The
+  samples are 24 scans on 8 sites, and the last run used a different API key from the earlier ones.
 - **Left over:** 6% of calls name a path that does not exist and 5% cite evidence that is too broad. Most scans still end at the
   step limit, now with more accepted findings in the same 12 calls.
 - **Status:** fixed and measured.
@@ -208,6 +213,9 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
   built yet"). It is used by the UI, the corpus file, the baseline and tests, so a rename is one coordinated change.
 - **Eval limits:** the three finding checks only measure whether output is well formed (real evidence, no duplicates, digits).
   They can all pass while the findings are useless. Measuring usefulness needs a rubric or an LLM judge.
+  `numbers_in_digits` is also circular by design: it imports the same pattern (`NUMBER_WORDS`) the gate now enforces, so
+  1.00 after the gate change shows the gate works, not that the model got better.
+- **Step limit:** in `reply-cap-x3`, 16 of 21 scans still ended at the 12-call limit instead of finishing.
 - **Old traces:** about 90 early traces from the first run (with the noisy FastAPI spans) remain in the `glass-box` project.
 - **Corpus runner** (`evals/run.py`, 64 sites) is not traced or scored by these evals yet.
 
@@ -246,7 +254,9 @@ PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability py
 - **Sample size:** "My first breakdown, from 36 calls, ranked a 3% problem first. With 230 calls the real cause was clear. I now say how big the sample is before I act on it."
 - **Hidden cost:** "Quality scores did not show that half the tool budget went to rejected calls. I track rejections and steps
   next to quality."
-- **Limits:** "My code checks only measure well-formedness, not usefulness. For that I would add a rubric or an LLM judge."
+- **Limits:** "My code checks only measure well-formedness, not usefulness, and most scans still end at the step limit. My
+  digit score is 1.00 because the gate and the eval share one pattern, so it proves the gate works, not that the model
+  improved. Next I would hand-label a sample of findings and report precision, or add an LLM judge."
 
 ## Resume lines (each is backed by an entry above)
 
@@ -256,5 +266,9 @@ PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability py
   real changes from model variance.
 - Found and fixed a false-positive in a render safety gate (a healthy site was refused) by making both sides of its
   comparison measure the same thing, with a regression test.
-- Found that a validator's error message caused the model to dodge it, and replaced it with a deterministic code check:
-  an eval score on number-formatting went from 0.87 mean to 1.00 on all 20 runs.
+- Found that a validator's error message taught the model to dodge it, and replaced that prompt-dependent behaviour with a
+  deterministic code check, with a test that fails when the check is disabled. (The eval score of 0.87 to 1.00 reflects the
+  gate working; it is not a measure of model quality.)
+- Reduced rejected tool calls per scan from 5.5 to 2.4 (accepted calls 53% to 79%) by letting findings cite several evidence
+  paths and raising a reply cap that was cutting off one reply in five. Cost: tokens per scan +84%, per accepted finding
+  about +20%. Measured on 24 scans over 8 sites; "accepted" means well-formed and evidence-backed, not verified correct.
