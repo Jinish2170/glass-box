@@ -105,12 +105,15 @@ export function HoloLines({
   band,
   curve,
   opacity = 1,
+  clipTop = 99,
 }: {
   positions: number[];
   colors: number[];
   band: number;
   curve: number;
   opacity?: number;
+  /** World height above which the lines fade out. */
+  clipTop?: number;
 }) {
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -121,13 +124,13 @@ export function HoloLines({
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
-        uniforms: { uBand: { value: band }, uCurve: { value: curve }, uOpacity: { value: opacity } },
+        uniforms: { uBand: { value: band }, uCurve: { value: curve }, uOpacity: { value: opacity }, uClipTop: { value: clipTop } },
         vertexShader: lineVertex,
         fragmentShader: lineFragment,
         transparent: true,
         depthWrite: false,
       }),
-    [band, curve, opacity],
+    [band, curve, opacity, clipTop],
   );
   return <lineSegments geometry={geometry} material={material} />;
 }
@@ -199,37 +202,85 @@ export function Emitter({ y, radius = 2.9, progress }: { y: number; radius?: num
   );
 }
 
-/** Before the first screenshot arrives: the outline of the page to come, with a slow sweep, so the stage is never
- * empty. If the scan stops before a page opens, the outline stays, still and in the colour of a problem. */
+/** Before the first screenshot arrives: a quiet sheet of glass with the skeleton of a page on it and a band of light
+ * reading down it, so the stage is never empty. If the scan stops before a page opens, the sheet stays, still and in
+ * the colour of a problem. */
 export function Placeholder({ planeW = PAGE_W_PHONE, height = 4.2, state = "waiting" }: { planeW?: number; height?: number; state?: "waiting" | "stopped" }) {
+  const waiting = state === "waiting";
+  const top = height / 2;
+  // The bones of a page, as [centre y from the top, width share, height]: a bar, a two-line title, a paragraph, a card.
+  const bones = useMemo<[number, number, number][]>(
+    () => [
+      [0.28, 0.86, 0.12],
+      [0.78, 0.68, 0.17],
+      [1.02, 0.5, 0.17],
+      [1.42, 0.82, 0.05],
+      [1.56, 0.78, 0.05],
+      [1.7, 0.8, 0.05],
+      [1.84, 0.56, 0.05],
+      [2.5, 0.62, 0.62],
+    ],
+    [],
+  );
+  const refs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const sweep = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
-    if (sweep.current) sweep.current.position.y = height / 2 - ((clock.elapsedTime * 0.5) % 1) * height;
+    const y = top - ((clock.elapsedTime * 0.45) % 1) * height;
+    if (sweep.current) sweep.current.position.y = y;
+    bones.forEach(([from], i) => {
+      const m = refs.current[i];
+      if (m) m.opacity = waiting ? 0.12 + 0.32 * Math.max(0, 1 - Math.abs(top - from - y) * 2.2) : 0.06;
+    });
   });
   const lines = useMemo(() => {
     const pos: number[] = [];
     const col: number[] = [];
-    pushBrackets(pos, col, -planeW / 2, height / 2, planeW / 2, -height / 2, 0, 0.22, new THREE.Color(state === "stopped" ? holo.bad : holo.cyanDim));
+    pushBrackets(pos, col, -planeW / 2 - 0.08, top + 0.08, planeW / 2 + 0.08, -top - 0.08, 0.01, 0.22, new THREE.Color(waiting ? holo.cyan : holo.bad));
     return { pos, col };
-  }, [planeW, height, state]);
+  }, [planeW, top, waiting]);
   return (
     <group>
-      <HoloLines positions={lines.pos} colors={lines.col} band={99} curve={0} opacity={state === "stopped" ? 0.7 : 0.9} />
-      {state === "waiting" && (
-        <mesh ref={sweep}>
-          <planeGeometry args={[planeW, 0.01]} />
-          <meshBasicMaterial color={holo.cyan} transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <GlassPlate width={planeW} height={height} a={waiting ? holo.cyan : holo.bad} b={waiting ? holo.violet : holo.indigo} gain={waiting ? 0.7 : 0.45} />
+      {bones.map(([from, share, h], i) => (
+        <mesh key={i} position={[-(planeW * (1 - share)) / 2 + (i === 0 ? 0 : 0.14), top - from, 0.005]}>
+          <planeGeometry args={[planeW * share - (i === 0 ? 0.2 : 0.28), h]} />
+          <meshBasicMaterial
+            ref={(m) => {
+              refs.current[i] = m;
+            }}
+            color={waiting ? holo.cyan : holo.bad}
+            transparent
+            opacity={0.07}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ))}
+      <HoloLines positions={lines.pos} colors={lines.col} band={99} curve={0} opacity={waiting ? 0.75 : 0.6} />
+      {waiting && (
+        <mesh ref={sweep} position={[0, 0, 0.01]}>
+          <planeGeometry args={[planeW + 0.16, 0.012]} />
+          <meshBasicMaterial color={holo.cyan} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
       )}
     </group>
   );
 }
 
-/** One sheet of the exploded layers: a gradient glass pane from colour `a` at its top to `b` at its foot, with a rim. */
-export function GlassPlate({ width, height, a, b }: { width: number; height: number; a: string; b: string }) {
+/** A sheet of glass: a gradient pane from colour `a` at its top to `b` at its foot, with a rim, a halo past its edge and a
+ * foot that dissolves. `gain` scales all of it (the waiting skeleton uses a quieter sheet). */
+export function GlassPlate({ width, height, a, b, gain = 1 }: { width: number; height: number; a: string; b: string; gain?: number }) {
   const parts = useMemo(() => {
+    const pad = 0.35;
     const material = new THREE.ShaderMaterial({
-      uniforms: { uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uTime: { value: 0 } },
+      uniforms: {
+        uA: { value: new THREE.Color(a) },
+        uB: { value: new THREE.Color(b) },
+        uTime: { value: 0 },
+        uSize: { value: new THREE.Vector2(width, height) },
+        uPad: { value: pad },
+        uGain: { value: gain },
+      },
       vertexShader: flatVertex,
       fragmentShader: plateFragment,
       transparent: true,
@@ -240,15 +291,7 @@ export function GlassPlate({ width, height, a, b }: { width: number; height: num
     material.onBeforeRender = () => {
       material.uniforms.uTime.value = seconds();
     };
-    const geometry = new THREE.PlaneGeometry(width, height);
-    return { material, geometry, edges: new THREE.EdgesGeometry(geometry) };
-  }, [width, height, a, b]);
-  return (
-    <>
-      <mesh geometry={parts.geometry} material={parts.material} />
-      <lineSegments geometry={parts.edges}>
-        <lineBasicMaterial color={a} transparent opacity={0.55} />
-      </lineSegments>
-    </>
-  );
+    return { material, geometry: new THREE.PlaneGeometry(width + 2 * pad, height + 2 * pad) };
+  }, [width, height, a, b, gain]);
+  return <mesh geometry={parts.geometry} material={parts.material} />;
 }

@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { fileUrl } from "@/lib/api";
 import { shotsOf } from "../preview/box-state";
@@ -43,6 +43,9 @@ const LAYERS: [LayerId, string][] = [
 ];
 // Each sheet has its own light: what it looks like is cyan into blue, what it is made of is violet into indigo, and
 // what we found is mint into cyan.
+// Exploded sheets also slide sideways, per unit of depth: the front one down-left, the back one up-right. Seen from any
+// angle, even straight on, they read as a fanned stack of separate sheets instead of frames nested inside each other.
+const FAN = { x: -0.18, y: -0.11 };
 const PLATE_COLOR: Record<LayerId, [string, string]> = {
   look: [holo.cyan, holo.blue],
   structure: [holo.violet, holo.indigo],
@@ -197,11 +200,16 @@ function LayersScene({
   useFrame((_, dt) => {
     gap.current += ((exploded ? GAP_EXPLODED : GAP_STACKED) - gap.current) * (1 - Math.exp(-dt * 5));
     const g = gap.current;
-    if (back.current) back.current.position.z = -g;
-    if (front.current) front.current.position.z = g;
-    if (plateLook.current) plateLook.current.position.z = -g;
-    if (plateFindings.current) plateFindings.current.position.z = g;
-    if (pierce.current) pierce.current.scale.z = g;
+    back.current?.position.set(-FAN.x * g, -FAN.y * g, -g);
+    front.current?.position.set(FAN.x * g, FAN.y * g, g);
+    plateLook.current?.position.set(-FAN.x * g, -FAN.y * g, -g);
+    plateFindings.current?.position.set(FAN.x * g, FAN.y * g, g);
+    // The lines through the sheets run from z = -1 to 1; stretch them to the gap and lean them with the fan, so each
+    // one still meets the same element on every sheet.
+    if (pierce.current) {
+      pierce.current.matrix.set(1, 0, FAN.x * g, 0, 0, 1, FAN.y * g, 0, 0, 0, g, 0, 0, 0, 0, 1);
+      pierce.current.matrixWorldNeedsUpdate = true;
+    }
   });
 
   const plateW = planeW + 0.3;
@@ -260,9 +268,15 @@ function LayersScene({
 
   return (
     <>
-      {LAYERS.map(([id]) => (
+      {LAYERS.map(([id, label], i) => (
         <group key={id} ref={plates[id]} visible={on[id]}>
           <GlassPlate width={plateW} height={plateH} a={PLATE_COLOR[id][0]} b={PLATE_COLOR[id][1]} />
+          {exploded && on[id] && (
+            <Html position={[-plateW / 2 - 0.08, plateH / 2 - 0.12 - i * 0.34, 0]} className={styles.sheetTag} style={{ "--tone": PLATE_COLOR[id][0] } as React.CSSProperties} zIndexRange={[20, 0]}>
+              <b>{String(i + 1).padStart(2, "0")}</b>
+              {label}
+            </Html>
+          )}
         </group>
       ))}
 
@@ -272,17 +286,17 @@ function LayersScene({
           {marks.chosen[0].length > 0 && <HoloLines positions={marks.chosen[0]} colors={marks.chosen[1]} band={BAND} curve={0} />}
         </group>
         <group visible={on.structure}>
-          {structure.pos.length > 0 && <HoloLines positions={structure.pos} colors={structure.col} band={BAND} curve={0} opacity={0.6} />}
+          {structure.pos.length > 0 && <HoloLines positions={structure.pos} colors={structure.col} band={BAND} curve={0} opacity={0.42} clipTop={plateH / 2} />}
           {marks.chosen[0].length > 0 && <HoloLines positions={marks.chosen[0]} colors={marks.chosen[1]} band={BAND} curve={0} />}
         </group>
         <group ref={front} visible={on.findings}>
           {marks.reticles[0].length > 0 && (
-            <HoloLines positions={marks.reticles[0]} colors={marks.reticles[1]} band={BAND} curve={0} opacity={0.8} />
+            <HoloLines positions={marks.reticles[0]} colors={marks.reticles[1]} band={BAND} curve={0} opacity={0.8} clipTop={plateH / 2} />
           )}
         </group>
-        <group ref={pierce} visible={on.look || on.structure || on.findings}>
+        <group ref={pierce} matrixAutoUpdate={false} visible={on.look || on.structure || on.findings}>
           {marks.quiet[0].length > 0 && (
-            <HoloLines positions={marks.quiet[0]} colors={marks.quiet[1]} band={BAND} curve={0} opacity={0.22} />
+            <HoloLines positions={marks.quiet[0]} colors={marks.quiet[1]} band={BAND} curve={0} opacity={0.22} clipTop={plateH / 2} />
           )}
           {marks.bright[0].length > 0 && <HoloLines positions={marks.bright[0]} colors={marks.bright[1]} band={BAND} curve={0} />}
         </group>

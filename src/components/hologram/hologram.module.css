@@ -14,13 +14,12 @@
     linear-gradient(180deg, color-mix(in oklch, var(--indigo) 10%, var(--bg)) 0%, var(--bg) 46%, var(--sunk) 100%);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
-/* A faint dotted floor that fades out upward, so the projection stands in a space, not on a flat fill. */
+/* Fine grain over the room: it dithers the dark gradients so they never band into steps on an 8-bit screen. */
 .stage::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(circle, color-mix(in oklch, var(--accent) 34%, transparent) 1px, transparent 1.4px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 60% 38% at 50% 92%, black, transparent 72%);
-  opacity: 0.35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  opacity: 0.06;
+  mix-blend-mode: soft-light;
 }
 .canvas { position: absolute; inset: 0; cursor: grab; z-index: 1; }
 .canvas:active { cursor: grabbing; }
@@ -126,6 +125,17 @@ button.row:hover .label, .row[aria-pressed="true"] .label { color: var(--accent)
 .layerbar { right: 24px; bottom: 20px; display: flex; gap: 16px; align-items: center; }
 .legend { right: 24px; bottom: 52px; margin: 0; display: flex; gap: 14px; white-space: nowrap; font-family: var(--font-geist-mono), monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
 .legend span::before { content: ""; display: inline-block; width: 8px; height: 1px; margin: 0 6px 3px 0; background: var(--tone); }
+
+/* Each exploded sheet's name, pinned above its top-left corner. */
+.sheetTag {
+  --tone: var(--accent);
+  transform: translate(-100%, -50%); white-space: nowrap; pointer-events: none; user-select: none;
+  display: flex; align-items: center;
+  font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--tone); text-shadow: 0 0 12px color-mix(in oklch, var(--tone) 60%, transparent);
+}
+.sheetTag b { font-weight: 400; color: var(--muted); margin-right: 8px; }
+.sheetTag::after { content: ""; width: 14px; height: 1px; margin-left: 8px; background: var(--tone); opacity: 0.7; }
 
 /* The lab page's own bar. */
 .bar { display: flex; align-items: center; gap: 22px; height: 3.25rem; padding: 0 24px; background: var(--sunk); border-bottom: 1px solid var(--line); font-family: var(--font-geist-mono), monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
