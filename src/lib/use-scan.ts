@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { ApiError, createScan, eventsUrl, getScan, isFinished, type Job, type JobEvent, type JobStatus, type ScanMode } from "./api";
 
 const RETRY_MS = 3_000;
+// Some proxies buffer a live stream until it ends (Cloudflare quick tunnels do). When no event has arrived for
+// STREAM_QUIET_MS, ask the server for the event list directly so progress still moves.
+const POLL_MS = 2_500;
+const STREAM_QUIET_MS = 4_000;
 
 export type ScanState =
   | { kind: "loading" }
@@ -22,6 +26,7 @@ export function useScan(jobId: string): { state: ScanState; retry: () => void } 
     let cancelled = false;
     let source: EventSource | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
+    let pollTimer: ReturnType<typeof setInterval> | undefined;
 
     async function load() {
       try {
@@ -45,9 +50,27 @@ export function useScan(jobId: string): { state: ScanState; retry: () => void } 
       // On a dropped connection the browser reconnects by itself and sends Last-Event-ID, so nothing repeats.
       const stream = new EventSource(eventsUrl(jobId));
       source = stream;
+      let lastEventAt = Date.now();
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (Date.now() - lastEventAt < STREAM_QUIET_MS) return;
+        try {
+          const latest = await getScan(jobId);
+          if (cancelled) return;
+          setJob((prev) => (prev && latest.events.length > prev.events.length ? latest : prev));
+          if (isFinished(latest.status)) {
+            stream.close();
+            clearInterval(pollTimer);
+            void load();
+          }
+        } catch {
+          // The next tick tries again; the stream's own error handling covers a real outage.
+        }
+      }, POLL_MS);
       const onEvent = (message: MessageEvent<string>) => {
         const event = JSON.parse(message.data) as JobEvent;
         const status = event.type === "status" ? (event.data?.status as JobStatus) : null;
+        lastEventAt = Date.now();
         setReconnecting(false);
         setJob((prev) =>
           prev && event.seq === prev.events.length
@@ -76,6 +99,7 @@ export function useScan(jobId: string): { state: ScanState; retry: () => void } 
     return () => {
       cancelled = true;
       clearTimeout(retryTimer);
+      clearInterval(pollTimer);
       source?.close();
     };
   }, [jobId, attempt]);
