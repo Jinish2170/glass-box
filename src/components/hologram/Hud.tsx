@@ -160,20 +160,22 @@ function PageTabs({ data, ui }: { data: SceneData; ui: StageUi }) {
   const hasDesktop = data.captures.some((c) => c.desktop);
   return (
     <div className={`${styles.hud} ${styles.tabs}`} data-testid="holo-tabs">
-      {data.captures.map((c) => (
-        <button key={c.id} type="button" className={styles.tab} aria-pressed={ui.pageId === c.id} onClick={() => ui.setPageId(c.id)} title={c.url}>
-          {c.label}
-        </button>
-      ))}
+      <div className={styles.pageList}>
+        {data.captures.map((c) => (
+          <button key={c.id} type="button" className={styles.tab} aria-pressed={ui.pageId === c.id} onClick={() => ui.setPageId(c.id)} title={c.url}>
+            {c.label}
+          </button>
+        ))}
+      </div>
       {hasDesktop && (
-        <>
+        <div className={styles.deviceSwitch}>
           <span className={styles.split} aria-hidden />
           {(["phone", "desktop"] as const).map((d) => (
             <button key={d} type="button" className={styles.tab} aria-pressed={ui.device === d} disabled={d === "desktop" && !ui.capture?.desktop} onClick={() => ui.setDevice(d)}>
               {d === "phone" ? "Phone" : "Laptop"}
             </button>
           ))}
-        </>
+        </div>
       )}
     </div>
   );

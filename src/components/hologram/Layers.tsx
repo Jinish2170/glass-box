@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { fileUrl } from "@/lib/api";
 import { shotsOf } from "../preview/box-state";
 import { StageBus } from "./bus";
-import { Emitter, HoloLines, PageScreen, Placeholder, layoutSegments, pushBrackets, pushRect, pushSegment, useHoloTextures } from "./kit";
+import { Emitter, GlassPlate, HoloLines, PageScreen, Placeholder, layoutSegments, pushBrackets, pushRect, pushSegment, useHoloTextures } from "./kit";
 import { FindingCard, Rail, StageFrame, insetsFor, progressOf, useStageUi, type Chrome, type Device } from "./Hud";
 import { PAGE_W, VIEWPORT_W, holo, readable, toneColor } from "./holo";
 import { layoutPins, type LaidPin } from "./layout";
@@ -41,6 +41,13 @@ const LAYERS: [LayerId, string][] = [
   ["structure", "Structure"],
   ["findings", "Findings"],
 ];
+// Each sheet has its own light: what it looks like is cyan into blue, what it is made of is violet into indigo, and
+// what we found is mint into cyan.
+const PLATE_COLOR: Record<LayerId, [string, string]> = {
+  look: [holo.cyan, holo.blue],
+  structure: [holo.violet, holo.indigo],
+  findings: [holo.good, holo.cyan],
+};
 
 /** Direction B: the page taken apart into sheets of light: what it looks like, what it is made of, what we found. A line
  * through the sheets marks the same element on every one. */
@@ -108,7 +115,7 @@ export function Layers({ data, jobId, chrome }: { data: SceneData; jobId: string
     <StageFrame data={data} ui={ui} chrome={chrome} extra={layerBar} labels={labels} rail={<Rail bus={bus} urls={urls} marks={marks} />}>
       <Canvas
         camera={{ position: [4.4, 0.7, 9.4], fov: 30 }}
-        dpr={[1, 2]}
+        dpr={[1.5, 2]}
         gl={{ antialias: true, alpha: true }}
         onPointerMissed={() => ui.setSelectedId(null)}
       >
@@ -199,8 +206,6 @@ function LayersScene({
 
   const plateW = planeW + 0.3;
   const plateH = BAND * 1.6;
-  const plate = useMemo(() => new THREE.PlaneGeometry(plateW, plateH), [plateW, plateH]);
-  const plateEdges = useMemo(() => new THREE.EdgesGeometry(plate), [plate]);
   const plates = {
     look: plateLook,
     structure: plateStructure,
@@ -257,18 +262,13 @@ function LayersScene({
     <>
       {LAYERS.map(([id]) => (
         <group key={id} ref={plates[id]} visible={on[id]}>
-          <mesh geometry={plate}>
-            <meshBasicMaterial color={holo.cyan} transparent opacity={0.02} depthWrite={false} side={THREE.DoubleSide} />
-          </mesh>
-          <lineSegments geometry={plateEdges}>
-            <lineBasicMaterial color={holo.cyan} transparent opacity={0.28} />
-          </lineSegments>
+          <GlassPlate width={plateW} height={plateH} a={PLATE_COLOR[id][0]} b={PLATE_COLOR[id][1]} />
         </group>
       ))}
 
       <group ref={group}>
         <group ref={back} visible={on.look}>
-          <PageScreen textures={textures} planeW={planeW} curve={0} band={BAND} sweep={sweep} opacity={0.9} />
+          <PageScreen textures={textures} planeW={planeW} curve={0} band={BAND} sweep={sweep} opacity={0.96} />
           {marks.chosen[0].length > 0 && <HoloLines positions={marks.chosen[0]} colors={marks.chosen[1]} band={BAND} curve={0} />}
         </group>
         <group visible={on.structure}>

@@ -33,6 +33,10 @@ export const theme = {
   light: ok(0.85, 0.11, 208, 0.16),
   screen: ok(1, 0, 0),
   shadow: ok(0.07, 0.02, 245),
+  // Gradient partners for the cyan light: a cooler blue, a violet and a deep indigo. Used for glow, never for text.
+  blue: ok(0.7, 0.15, 250),
+  violet: ok(0.7, 0.17, 295),
+  indigo: ok(0.42, 0.17, 272),
 } satisfies Record<string, Oklch>;
 
 export type Token = keyof typeof theme;

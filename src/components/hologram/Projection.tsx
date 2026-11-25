@@ -44,7 +44,7 @@ export function Projection({ data, jobId, chrome }: { data: SceneData; jobId: st
       labels={laid.map((it) => <FindingCard key={it.pin.signal.id} bus={bus} it={it} ui={ui} />)}
       rail={<Rail bus={bus} urls={urls} marks={marks} />}
     >
-      <Canvas camera={{ position: [0, 0.8, 9.4], fov: 30 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} onPointerMissed={() => ui.setSelectedId(null)}>
+      <Canvas camera={{ position: [0, 0.8, 9.4], fov: 30 }} dpr={[1.5, 2]} gl={{ antialias: true, alpha: true }} onPointerMissed={() => ui.setSelectedId(null)}>
         <Rig width={planeW + 2 * LABEL_GAP} height={BAND * 1.8 + 1.1} cardPx={laid.length > 0 ? CARD_PX : 0} insets={insets} target={TARGET} />
         <Emitter y={-(BAND + 0.35)} radius={planeW * 0.7} progress={progress} />
         <Suspense fallback={<Placeholder planeW={planeW} height={BAND * 1.6} state={waitState} />}>

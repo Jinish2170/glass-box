@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { PAGE_W, holo, seconds } from "./holo";
 
 const PAGE_W_PHONE = PAGE_W.phone;
-import { emitterFragment, flatVertex, lineFragment, lineVertex, lipFragment, screenFragment, screenVertex } from "./shaders";
+import { emitterFragment, flatVertex, lineFragment, lineVertex, lipFragment, plateFragment, screenFragment, screenVertex } from "./shaders";
 
 export type Num = MutableRefObject<number>;
 
@@ -16,7 +16,7 @@ export function useHoloTextures(urls: string[]): THREE.Texture[] {
   const loaded = useTexture(urls, (t) => {
     for (const x of Array.isArray(t) ? t : [t]) {
       x.colorSpace = THREE.SRGBColorSpace;
-      x.anisotropy = 8;
+      x.anisotropy = 16;
     }
   });
   return Array.isArray(loaded) ? loaded : [loaded];
@@ -46,6 +46,7 @@ export function PageScreen({
   sweep,
   opacity = 1,
   tint = holo.cyan,
+  tint2 = holo.violet,
 }: {
   textures: THREE.Texture[];
   planeW: number;
@@ -54,6 +55,7 @@ export function PageScreen({
   sweep: Num;
   opacity?: number;
   tint?: string;
+  tint2?: string;
 }) {
   const { heights, tops } = useMemo(() => layoutSegments(textures, planeW), [textures, planeW]);
   const materials = useMemo(
@@ -63,6 +65,7 @@ export function PageScreen({
           uniforms: {
             uMap: { value: map },
             uTint: { value: new THREE.Color(tint) },
+            uTint2: { value: new THREE.Color(tint2) },
             uTime: { value: 0 },
             uBand: { value: band },
             uOpacity: { value: opacity },
@@ -82,7 +85,7 @@ export function PageScreen({
         };
         return m;
       }),
-    [textures, tint, band, opacity, curve, sweep],
+    [textures, tint, tint2, band, opacity, curve, sweep],
   );
   return (
     <>
@@ -163,7 +166,7 @@ export function Emitter({ y, radius = 2.9, progress }: { y: number; radius?: num
   const parts = useMemo(() => {
     const colour = new THREE.Color(holo.cyan);
     const disc = new THREE.ShaderMaterial({
-      uniforms: { uTint: { value: colour }, uTime: { value: 0 }, uStages: { value: key.split(",").map(Number) } },
+      uniforms: { uTint: { value: colour }, uTint2: { value: new THREE.Color(holo.violet) }, uTime: { value: 0 }, uStages: { value: key.split(",").map(Number) } },
       vertexShader: flatVertex,
       fragmentShader: emitterFragment,
       transparent: true,
@@ -219,5 +222,33 @@ export function Placeholder({ planeW = PAGE_W_PHONE, height = 4.2, state = "wait
         </mesh>
       )}
     </group>
+  );
+}
+
+/** One sheet of the exploded layers: a gradient glass pane from colour `a` at its top to `b` at its foot, with a rim. */
+export function GlassPlate({ width, height, a, b }: { width: number; height: number; a: string; b: string }) {
+  const parts = useMemo(() => {
+    const material = new THREE.ShaderMaterial({
+      uniforms: { uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uTime: { value: 0 } },
+      vertexShader: flatVertex,
+      fragmentShader: plateFragment,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    });
+    material.onBeforeRender = () => {
+      material.uniforms.uTime.value = seconds();
+    };
+    const geometry = new THREE.PlaneGeometry(width, height);
+    return { material, geometry, edges: new THREE.EdgesGeometry(geometry) };
+  }, [width, height, a, b]);
+  return (
+    <>
+      <mesh geometry={parts.geometry} material={parts.material} />
+      <lineSegments geometry={parts.edges}>
+        <lineBasicMaterial color={a} transparent opacity={0.55} />
+      </lineSegments>
+    </>
   );
 }

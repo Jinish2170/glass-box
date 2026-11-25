@@ -6,10 +6,23 @@
   overflow: hidden;
   isolation: isolate;
   color: var(--text);
-  background: radial-gradient(ellipse 52% 48% at 50% 64%, color-mix(in oklch, var(--accent) 8%, var(--bg)) 0%, var(--bg) 48%, var(--sunk) 100%);
+  /* A blue-black room lit from three sides: indigo high left, violet high right, cyan pooled under the projection. */
+  background:
+    radial-gradient(ellipse 58% 52% at 14% 8%, color-mix(in oklch, var(--indigo) 46%, transparent), transparent 68%),
+    radial-gradient(ellipse 50% 44% at 90% 14%, color-mix(in oklch, var(--violet) 22%, transparent), transparent 66%),
+    radial-gradient(ellipse 46% 40% at 50% 78%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklch, var(--indigo) 10%, var(--bg)) 0%, var(--bg) 46%, var(--sunk) 100%);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
-.canvas { position: absolute; inset: 0; cursor: grab; }
+/* A faint dotted floor that fades out upward, so the projection stands in a space, not on a flat fill. */
+.stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(circle, color-mix(in oklch, var(--accent) 34%, transparent) 1px, transparent 1.4px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 60% 38% at 50% 92%, black, transparent 72%);
+  opacity: 0.35;
+}
+.canvas { position: absolute; inset: 0; cursor: grab; z-index: 1; }
 .canvas:active { cursor: grabbing; }
 .canvas canvas:focus { outline: none; }
 .canvas canvas:focus-visible { outline: 1px solid var(--line-strong); outline-offset: -1px; }
@@ -22,7 +35,7 @@
 .railPage { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; opacity: 0.38; border: 1px solid var(--line); }
 .railPage img { display: block; width: 100%; object-fit: fill; flex: none; pointer-events: none; user-select: none; }
 .rail:hover .railPage { opacity: 0.55; }
-.railWin { position: absolute; left: -4px; right: -4px; top: 0; min-height: 6px; border: 1px solid var(--accent); background: color-mix(in oklch, var(--accent) 10%, transparent); }
+.railWin { position: absolute; left: -4px; right: -4px; top: 0; min-height: 6px; border: 1px solid var(--accent); background: linear-gradient(180deg, color-mix(in oklch, var(--accent) 22%, transparent), color-mix(in oklch, var(--violet) 14%, transparent)); box-shadow: 0 0 14px -2px color-mix(in oklch, var(--accent) 55%, transparent); }
 .railPin { --tone: var(--accent); position: absolute; left: -11px; width: 5px; height: 5px; margin-top: -2.5px; background: var(--tone); transform: rotate(45deg); }
 .mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
 
@@ -41,17 +54,26 @@
   transition: color 0.15s, border-color 0.15s;
 }
 .tab:hover { color: var(--text); }
-.tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); border-image: linear-gradient(90deg, var(--accent), var(--violet)) 1; }
 .tab:disabled { opacity: 0.35; cursor: default; }
 .tab:focus-visible, .row:focus-visible, .card:focus-visible, .more:focus-visible, .close:focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
 
-.tabs { left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 22px; align-items: center; white-space: nowrap; }
+/* The page tabs scroll sideways inside their own row, so a site with many pages never runs under the layer controls. */
+.tabs { left: 96px; right: 24px; bottom: 20px; display: flex; gap: 22px; align-items: center; white-space: nowrap; }
+.stage:has(.layerbar) .tabs { right: 360px; }
+.pageList {
+  display: flex; gap: 22px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; padding: 0 24px;
+  mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+.pageList > :first-child { margin-left: auto; }
+.pageList > :last-child { margin-right: auto; }
+.deviceSwitch { display: flex; gap: 22px; align-items: center; flex: none; }
 .split { width: 1px; height: 14px; background: var(--line-strong); }
 
 /* Site-wide checks: plain rows with a hairline between, a dot for what each means. */
 .readouts { right: 24px; top: 64px; width: 210px; max-height: calc(100% - 140px); overflow: auto; scrollbar-width: none; padding-bottom: 28px; mask-image: linear-gradient(to bottom, black calc(100% - 44px), transparent); }
 .group + .group { margin-top: 18px; }
-.heading { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; }
+.heading { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--faint); margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, color-mix(in oklch, var(--accent) 55%, transparent), color-mix(in oklch, var(--violet) 25%, transparent) 55%, transparent) 1; }
 .row {
   --tone: var(--accent);
   display: grid; grid-template-columns: 6px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; width: 100%;
@@ -69,21 +91,23 @@ button.row:hover .label, .row[aria-pressed="true"] .label { color: var(--accent)
   --tone: var(--accent);
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; width: 212px; padding: 7px 10px 8px 11px;
   text-align: left; color: inherit; font: inherit; cursor: pointer;
-  background: color-mix(in oklch, var(--sunk) 70%, transparent);
+  background: linear-gradient(150deg, color-mix(in oklch, var(--tone) 14%, var(--raised)) 0%, color-mix(in oklch, var(--sunk) 82%, transparent) 62%);
   border: 1px solid var(--line-strong); border-left: 2px solid var(--tone);
-  backdrop-filter: blur(4px);
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: 0 10px 28px -14px color-mix(in oklch, var(--tone) 55%, transparent), inset 0 1px 0 color-mix(in oklch, var(--text) 8%, transparent);
+  backdrop-filter: blur(10px) saturate(1.35);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.card:hover, .card[aria-pressed="true"] { border-color: color-mix(in oklch, var(--tone) 55%, transparent); border-left-color: var(--tone); background: color-mix(in oklch, var(--raised) 88%, transparent); }
+.card:hover, .card[aria-pressed="true"] { border-color: color-mix(in oklch, var(--tone) 60%, transparent); border-left-color: var(--tone); background: linear-gradient(150deg, color-mix(in oklch, var(--tone) 22%, var(--raised)) 0%, color-mix(in oklch, var(--raised) 88%, transparent) 70%); box-shadow: 0 14px 34px -12px color-mix(in oklch, var(--tone) 70%, transparent), inset 0 1px 0 color-mix(in oklch, var(--text) 10%, transparent); }
 .card .label { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* The proof, beside the scene. */
 .detail {
   --tone: var(--accent);
   left: 24px; top: 64px; width: 344px; max-height: calc(100% - 130px); overflow: auto; padding: 16px 18px 18px;
-  background: color-mix(in oklch, var(--sunk) 90%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--tone) 12%, var(--sunk)) 0%, color-mix(in oklch, var(--sunk) 92%, transparent) 38%);
   border: 1px solid var(--line-strong); border-top: 2px solid var(--tone);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px -24px color-mix(in oklch, var(--tone) 40%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   scrollbar-width: thin;
 }
