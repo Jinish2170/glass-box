@@ -22,6 +22,11 @@
   mix-blend-mode: soft-light;
 }
 .canvas { position: absolute; inset: 0; cursor: grab; z-index: 1; }
+/* A floor that darkens toward the bottom edge, under the page tabs and layer controls, so they always sit on calm ground. */
+.stage::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 35; pointer-events: none;
+  background: linear-gradient(to top, color-mix(in oklch, var(--sunk) 94%, transparent) 0%, color-mix(in oklch, var(--sunk) 60%, transparent) 45%, transparent 100%);
+}
 .canvas:active { cursor: grabbing; }
 .canvas canvas:focus { outline: none; }
 .canvas canvas:focus-visible { outline: 1px solid var(--line-strong); outline-offset: -1px; }

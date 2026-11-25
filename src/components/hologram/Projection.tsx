@@ -46,7 +46,7 @@ export function Projection({ data, jobId, chrome }: { data: SceneData; jobId: st
     >
       <Canvas camera={{ position: [0, 0.8, 9.4], fov: 30 }} dpr={[1.5, 2]} gl={{ antialias: true, alpha: true }} onPointerMissed={() => ui.setSelectedId(null)}>
         <Rig width={planeW + 2 * LABEL_GAP} height={BAND * 1.8 + 1.1} cardPx={laid.length > 0 ? CARD_PX : 0} insets={insets} target={TARGET} />
-        <Emitter y={-(BAND + 0.35)} radius={planeW * 0.7} progress={progress} />
+        <Emitter y={-(BAND + 0.35)} radius={Math.min(planeW * 0.7, 2.45)} progress={progress} />
         <Suspense fallback={<Placeholder planeW={planeW} height={BAND * 1.6} state={waitState} />}>
           {urls.length === 0 ? (
             <Placeholder planeW={planeW} height={BAND * 1.6} state={waitState} />

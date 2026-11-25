@@ -123,7 +123,7 @@ export function Layers({ data, jobId, chrome }: { data: SceneData; jobId: string
         onPointerMissed={() => ui.setSelectedId(null)}
       >
         <Rig width={(planeW + LABEL_GAP + LABEL_GAP_RIGHT) * 1.2} height={BAND * 1.8 + 1.1} cardPx={laid.length > 0 ? CARD_PX : 0} insets={insets} target={TARGET} />
-        <Emitter y={-(BAND + 0.35)} radius={planeW * 0.7} progress={progress} />
+        <Emitter y={-(BAND + 0.35)} radius={Math.min(planeW * 0.7, 2.45)} progress={progress} />
         <Suspense fallback={<Placeholder planeW={planeW} height={BAND * 1.6} state={waitState} />}>
           {urls.length === 0 ? (
             <Placeholder planeW={planeW} height={BAND * 1.6} state={waitState} />
