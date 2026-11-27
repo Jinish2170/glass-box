@@ -31,7 +31,9 @@ from app import agent, llm, tracing
 from app.jobs import Job
 from app.modes import MODE_LIMITS, ScanMode
 from app.pipeline import run_scan
-from evals.finding_checks import CHECKS
+from evals.finding_checks import CHECKS, evidence_of
+from evals.gold import cited_value
+from evals.judge import CRITERIA, Judge
 from evals.run import load_sites, outcome_of
 
 DATASET = "glass-box-sites"
@@ -102,6 +104,33 @@ def ai_review_ran(output: dict[str, Any]) -> dict[str, Any]:
     return {"score": float(reason != "model_unavailable"), "label": reason, "explanation": agent_summary.get("error") or ""}
 
 
+def usefulness_evaluator(judge: Judge) -> Callable[..., Any]:
+    """Share of findings the LLM judge calls useful (correct, relevant and actionable; evals/rubric.md). Only as good
+    as the judge's agreement with human labels: check evals/judge_agreement.py before reading much into it."""
+
+    def usefulness(input: dict[str, Any], output: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
+        findings = output.get("findings") or []
+        if not findings:
+            return {"label": "n/a", "explanation": "the scan produced no findings to judge"}
+        evidence = evidence_of(output)
+        verdicts = [
+            judge(
+                {
+                    "url": input["url"],
+                    "type": metadata["type"],
+                    **{k: f[k] for k in ("area", "title", "impact", "fix")},
+                    "evidence": [cited_value(evidence, c) for c in [f["evidence"], *f.get("also_cites", [])]],
+                }
+            )
+            for f in findings
+        ]
+        useful = sum(v.useful for v in verdicts)
+        rates = ", ".join(f"{c} {sum(v.answers[c] for v in verdicts)}/{len(verdicts)}" for c in CRITERIA)
+        return {"score": useful / len(verdicts), "label": f"{useful}/{len(verdicts)} useful", "explanation": rates}
+
+    return create_evaluator(name="usefulness")(usefulness)
+
+
 async def main(args: argparse.Namespace) -> None:
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     endpoint = os.getenv("PHOENIX_COLLECTOR_ENDPOINT", "http://localhost:6006")
@@ -115,7 +144,13 @@ async def main(args: argparse.Namespace) -> None:
         await client.experiments.run_experiment(
             dataset=dataset,
             task=make_task(label, files_root),
-            evaluators=[*(finding_evaluator(check) for check in CHECKS), outcome_as_expected, ai_review_ran],
+            evaluators=[
+                *(finding_evaluator(check) for check in CHECKS),
+                outcome_as_expected,
+                ai_review_ran,
+                # The usefulness judge needs its own provider key; without one the experiment runs the code evals only.
+                *([usefulness_evaluator(Judge())] if os.getenv("JUDGE_API_KEY") else []),
+            ],
             experiment_name=args.name or f"{TIER.value}-{label}",
             experiment_metadata={
                 "model": llm.MAIN_MODEL,

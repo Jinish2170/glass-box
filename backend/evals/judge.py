@@ -1,0 +1,132 @@
+"""LLM judge for usefulness (evals/rubric.md): is a finding correct, relevant and actionable?
+
+A reference-free evaluator: it sees one finding, the evidence values it cites and the site's business type, and answers
+the three rubric questions with a reason each. Deliberately independent of the agent it grades:
+- a different model family (default: Mistral Large on NVIDIA NIM; the agent runs DeepSeek),
+- its own prompt, written from the rubric, and no import from app/ (not the agent prompt, not the record-time gate).
+
+Configuration (environment): JUDGE_API_KEY (required), JUDGE_BASE_URL (default NVIDIA NIM), JUDGE_MODEL.
+The key is only ever sent as a request header; it is never logged or written anywhere.
+"""
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+CRITERIA = ("correct", "relevant", "actionable")
+RUBRIC = (Path(__file__).resolve().parent / "rubric.md").read_text()
+DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
+DEFAULT_MODEL = "mistralai/mistral-large-4-1t-a52b"
+MAX_TOKENS = 700
+RETRIES = 4
+
+SYSTEM = f"""You grade one finding from an automated website audit, using this rubric.
+
+{RUBRIC}
+
+Answer each of the three questions independently, with a short reason that points at the evidence or the wording.
+Judge only from what you are given: the finding, the evidence values it cites, and the site's business type. If the
+cited values do not show the claim, the finding is not correct, even if it might be true."""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        c: {
+            "type": "object",
+            "properties": {"reason": {"type": "string"}, "answer": {"type": "boolean"}},
+            "required": ["reason", "answer"],
+        }
+        for c in CRITERIA
+    },
+    "required": list(CRITERIA),
+}
+
+
+def judge_prompt(finding: dict[str, Any]) -> str:
+    evidence = "\n".join(
+        f"- {e['ref']}: {e['value']}" + (f"\n  (in: {e['context']})" if e.get("context") else "") for e in finding["evidence"]
+    )
+    return (
+        f"Site: {finding['url']} (business type: {finding['type']})\n"
+        f"Area: {finding['area']}\n"
+        f"Title: {finding['title']}\n"
+        f"Impact: {finding['impact']}\n"
+        f"Fix: {finding['fix']}\n"
+        f"Cited evidence:\n{evidence}"
+    )
+
+
+@dataclass
+class Verdict:
+    answers: dict[str, bool]
+    reasons: dict[str, str]
+    seconds: float
+    tokens: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def useful(self) -> bool:
+        return all(self.answers[c] for c in CRITERIA)
+
+
+Transport = Callable[[dict[str, Any]], dict[str, Any]]
+
+
+def http_transport(base_url: str, key: str) -> Transport:
+    def send(body: dict[str, Any]) -> dict[str, Any]:
+        request = urllib.request.Request(
+            f"{base_url.rstrip('/')}/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        with urllib.request.urlopen(request, timeout=180) as response:
+            return json.load(response)
+
+    return send
+
+
+class Judge:
+    def __init__(self, transport: Transport | None = None, model: str | None = None) -> None:
+        self.model = model or os.getenv("JUDGE_MODEL", DEFAULT_MODEL)
+        if transport is None:
+            key = os.getenv("JUDGE_API_KEY")
+            if not key:
+                raise RuntimeError("Set JUDGE_API_KEY to the judge provider's key (NVIDIA NIM by default).")
+            transport = http_transport(os.getenv("JUDGE_BASE_URL", DEFAULT_BASE_URL), key)
+        self.send = transport
+
+    def __call__(self, finding: dict[str, Any]) -> Verdict:
+        body = {
+            "model": self.model,
+            "temperature": 0,
+            "max_tokens": MAX_TOKENS,
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": judge_prompt(finding)}],
+            "response_format": {"type": "json_schema", "json_schema": {"name": "usefulness", "schema": SCHEMA}},
+        }
+        start = time.monotonic()
+        reply = self._send_with_retries(body)
+        content = reply["choices"][0]["message"]["content"]
+        parsed = json.loads(content[content.index("{") : content.rindex("}") + 1])
+        return Verdict(
+            answers={c: bool(parsed[c]["answer"]) for c in CRITERIA},
+            reasons={c: str(parsed[c]["reason"]) for c in CRITERIA},
+            seconds=time.monotonic() - start,
+            tokens={k: int(v) for k, v in (reply.get("usage") or {}).items() if isinstance(v, int)},
+        )
+
+    def _send_with_retries(self, body: dict[str, Any]) -> dict[str, Any]:
+        for attempt in range(RETRIES + 1):
+            try:
+                return self.send(body)
+            except urllib.error.HTTPError as error:
+                if error.code not in (429, 500, 502, 503, 504) or attempt == RETRIES:
+                    raise RuntimeError(f"judge request failed with HTTP {error.code}") from None
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == RETRIES:
+                    raise RuntimeError("judge request failed: provider unreachable") from None
+            time.sleep(2 * 2**attempt)
+        raise AssertionError("unreachable")

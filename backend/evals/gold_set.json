@@ -1,0 +1,1687 @@
+{
+  "experiment": "reply-cap-x3",
+  "seed": 7,
+  "findings": [
+    {
+      "id": "basecamp-01",
+      "split": "test",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "On a phone, \"Want an account? Sign up free\" sits below the fold; on a laptop it is visible at the top.",
+      "impact": "Phone visitors, the majority of traffic, see only the \"Take a 3-minute tour\" button on first screen, so people ready to start an account have to hunt for the route and may leave.",
+      "fix": "Add a prominent \"Sign up free\" button next to the tour button in the mobile hero.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.3.above_fold",
+          "value": "false",
+          "context": "{\"text\": \"Want an account? Sign up free\", \"href\": \"https://basecamp.com/pricing\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.desktop.facts.links.3.above_fold",
+          "value": "true",
+          "context": "{\"text\": \"Want an account? Sign up free\", \"href\": \"https://basecamp.com/pricing\", \"visible\": true, \"above_fold\": true, \"box\": [1162, 28, 248, 37], \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.buttons.0",
+          "value": "{\"text\": \"Menu\", \"above_fold\": true, \"box\": [364, 12, 36, 36]}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-02",
+      "split": "dev",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Conversion",
+      "title": "The \"Want an account? Sign up free\" link goes to the pricing page, not a sign-up form",
+      "impact": "People who click the promise of a free account land on a pricing page and have to click again, adding a step of doubt exactly where intent is highest.",
+      "fix": "Point the sign-up link at a real account-creation flow that states the free trial length, and keep the pricing link separate.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.4.href",
+          "value": "https://basecamp.com/pricing",
+          "context": "{\"text\": \"\", \"href\": \"https://basecamp.com/pricing\", \"visible\": false, \"above_fold\": false, \"box\": [20, 74, 372, 46], \"internal\": true}"
+        },
+        {
+          "ref": "home.desktop.facts.links.3.href",
+          "value": "https://basecamp.com/pricing",
+          "context": "{\"text\": \"Want an account? Sign up free\", \"href\": \"https://basecamp.com/pricing\", \"visible\": true, \"above_fold\": true, \"box\": [1162, 28, 248, 37], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-03",
+      "split": "test",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Clarity",
+      "title": "The link \"Want an account? Sign up free\" points to the pricing page, the same destination as \"Pricing & trial\".",
+      "impact": "Someone who clicks expecting to start a free account lands on a pricing page and has to figure out the next step, adding a drop-off point.",
+      "fix": "Point that link straight at the trial sign-up form, or label it \"See pricing and start free\".",
+      "evidence": [
+        {
+          "ref": "home.facts.links.3.href",
+          "value": "https://basecamp.com/pricing",
+          "context": "{\"text\": \"Want an account? Sign up free\", \"href\": \"https://basecamp.com/pricing\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.links.12.href",
+          "value": "https://basecamp.com/pricing",
+          "context": "{\"text\": \"Pricing & trial\", \"href\": \"https://basecamp.com/pricing\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-04",
+      "split": "dev",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Conversion",
+      "title": "On a phone the whole site menu hides behind a Menu button, while the laptop shows Pricing, Features and Paths links above the fold.",
+      "impact": "Phone visitors must open a menu to find pricing or features, adding a tap and a guess before they can evaluate the product.",
+      "fix": "Show Pricing and Features directly in the mobile top bar instead of only inside the Menu toggle.",
+      "evidence": [
+        {
+          "ref": "home.facts.buttons.0",
+          "value": "{\"text\": \"Menu\", \"above_fold\": true, \"box\": [364, 12, 36, 36]}"
+        },
+        {
+          "ref": "home.desktop.facts.links.12",
+          "value": "{\"text\": \"Pricing & trial\", \"href\": \"https://basecamp.com/pricing\", \"visible\": true, \"above_fold\": true, \"box\": [240, 118, 95, 19], \"internal\": true}"
+        },
+        {
+          "ref": "home.desktop.facts.links.13",
+          "value": "{\"text\": \"Features\", \"href\": \"https://basecamp.com/features\", \"visible\": true, \"above_fold\": true, \"box\": [363, 118, 62, 19], \"internal\": true}"
+        },
+        {
+          "ref": "home.desktop.facts.links.14",
+          "value": "{\"text\": \"Paths\", \"href\": \"https://basecamp.com/paths\", \"visible\": true, \"above_fold\": true, \"box\": [454, 118, 39, 19], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-05",
+      "split": "test",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Experience",
+      "title": "The mobile lab test scores 61, with LCP 3375 ms, TBT 1013 ms and speed index 8259 ms",
+      "impact": "On a phone the page takes seconds to settle, so impatient visitors on mobile data may abandon before they ever see the pitch — and Basecamp's own claim is about software being easy and reliable.",
+      "fix": "Cut or defer the heavy homepage media (the long customer video and the scrolling project list) and re-test on PageSpeed Insights mobile until LCP drops into the green.",
+      "evidence": [
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "61",
+          "context": "{\"performance_score\": 61}"
+        },
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "3375",
+          "context": "{\"lcp_ms\": 3375, \"fcp_ms\": 1451, \"tbt_ms\": 1013, \"cls\": 0, \"speed_index_ms\": 8259}"
+        },
+        {
+          "ref": "speed.lab.metrics.tbt_ms",
+          "value": "1013",
+          "context": "{\"lcp_ms\": 3375, \"fcp_ms\": 1451, \"tbt_ms\": 1013, \"cls\": 0, \"speed_index_ms\": 8259}"
+        },
+        {
+          "ref": "speed.lab.metrics.speed_index_ms",
+          "value": "8259",
+          "context": "{\"lcp_ms\": 3375, \"fcp_ms\": 1451, \"tbt_ms\": 1013, \"cls\": 0, \"speed_index_ms\": 8259}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-06",
+      "split": "dev",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "The page title is \"Basecamp\" and is 8 characters long, naming the brand but not what the product does",
+      "impact": "In search results and browser tabs the listing gives shoppers no clue that this is project management software, so it competes only on a brand name that new customers may not know.",
+      "fix": "Rewrite the title to pair the brand with the category and a benefit, for example \"Basecamp: project management and team communication\".",
+      "evidence": [
+        {
+          "ref": "seo.page.title_length",
+          "value": "8",
+          "context": "{\"https\": true, \"title\": \"Basecamp\", \"title_length\": 8, \"meta_description\": \"Trusted by millions, Basecamp puts everything you need to get work done in one place. It’s the calm, organized way to manage projects, work with clients, and communicate company-wide.\", \"meta_description_length\": 183, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 69}"
+        },
+        {
+          "ref": "seo.page.title",
+          "value": "Basecamp",
+          "context": "{\"https\": true, \"title\": \"Basecamp\", \"title_length\": 8, \"meta_description\": \"Trusted by millions, Basecamp puts everything you need to get work done in one place. It’s the calm, organized way to manage projects, work with clients, and communicate company-wide.\", \"meta_description_length\": 183, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 69}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-07",
+      "split": "test",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "All 69 images have alt text and the site returns no console errors, failed requests or error responses.",
+      "impact": "Every visitor, including screen-reader users, gets the full page and nothing visibly breaks, which protects the brand's reliability promise.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.page.images_missing_alt",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Basecamp\", \"title_length\": 8, \"meta_description\": \"Trusted by millions, Basecamp puts everything you need to get work done in one place. It’s the calm, organized way to manage projects, work with clients, and communicate company-wide.\", \"meta_description_length\": 183, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 69}"
+        },
+        {
+          "ref": "seo.page.images_total",
+          "value": "69",
+          "context": "{\"https\": true, \"title\": \"Basecamp\", \"title_length\": 8, \"meta_description\": \"Trusted by millions, Basecamp puts everything you need to get work done in one place. It’s the calm, organized way to manage projects, work with clients, and communicate company-wide.\", \"meta_description_length\": 183, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 69}"
+        },
+        {
+          "ref": "home.problems.console_errors",
+          "value": "[]"
+        },
+        {
+          "ref": "home.problems.failed_requests",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-08",
+      "split": "dev",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Offer",
+      "title": "The only above-fold action on the phone page is a \"Take a 3-minute tour\", not a free trial",
+      "impact": "A ready buyer who lands on the phone page has no way to start an account on the first screen; the only path offered is to spend time watching a tour, which delays the decision.",
+      "fix": "Add a free-trial button beside the tour button in the hero, so a ready buyer can start without watching anything first.",
+      "evidence": [
+        {
+          "ref": "home.facts.buttons.1.text",
+          "value": "Take a 3-minute tour See how Basecamp works",
+          "context": "{\"text\": \"Take a 3-minute tour See how Basecamp works\", \"above_fold\": true, \"box\": [112, 80, 189, 38]}"
+        },
+        {
+          "ref": "home.desktop.facts.buttons.0.text",
+          "value": "Take a 3-minute tour See how Basecamp works",
+          "context": "{\"text\": \"Take a 3-minute tour See how Basecamp works\", \"above_fold\": true, \"box\": [573, 164, 294, 57]}"
+        },
+        {
+          "ref": "home.facts.links.4.above_fold",
+          "value": "false",
+          "context": "{\"text\": \"\", \"href\": \"https://basecamp.com/pricing\", \"visible\": false, \"above_fold\": false, \"box\": [20, 74, 372, 46], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-09",
+      "split": "test",
+      "site": "basecamp",
+      "url": "https://basecamp.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "The mobile lab speed test scores 62 with a 3965 ms largest contentful paint.",
+      "impact": "On a phone the headline and hero art take seconds to appear, so some visitors give up before reading the pitch or the call to action.",
+      "fix": "Trim the hero image and script weight, then re-run the mobile speed test to confirm the improvement.",
+      "evidence": [
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "62",
+          "context": "{\"performance_score\": 62}"
+        },
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "3965",
+          "context": "{\"lcp_ms\": 3965, \"fcp_ms\": 1452, \"tbt_ms\": 702, \"cls\": 0, \"speed_index_ms\": 8338}"
+        },
+        {
+          "ref": "speed.lab.metrics.tbt_ms",
+          "value": "702",
+          "context": "{\"lcp_ms\": 3965, \"fcp_ms\": 1452, \"tbt_ms\": 702, \"cls\": 0, \"speed_index_ms\": 8338}"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-01",
+      "split": "test",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Findability",
+      "title": "The homepage has no meta description",
+      "impact": "Search engines will invent their own snippet from the page, so listings for this site may look random and attract fewer clicks from people searching these topics.",
+      "fix": "Write a single sentence describing the blog as the meta description.",
+      "evidence": [
+        {
+          "ref": "seo.page.meta_description",
+          "value": "null",
+          "context": "{\"https\": true, \"title\": \"\", \"title_length\": 0, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 0}"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-02",
+      "split": "dev",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Findability",
+      "title": "No sitemap was found, and the sitemap check tried a literal template placeholder instead of a real URL.",
+      "impact": "Search engines have to crawl the long archive to find older posts, so individual articles surface later or not at all.",
+      "fix": "Publish a working sitemap.xml listing every post and reference its real URL from robots.txt.",
+      "evidence": [
+        {
+          "ref": "seo.sitemap.found",
+          "value": "false",
+          "context": "{\"found\": false}"
+        },
+        {
+          "ref": "seo.sitemap.tried.0",
+          "value": "{{ site.url }}/sitemap.xml"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-03",
+      "split": "test",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 3,
+      "area": "Trust",
+      "title": "The homepage carries no email or phone link, no about text, and no images such as an author photo.",
+      "impact": "A reader who wants to verify the author or reply to an essay finds no email link and no about page, which weakens the personal accountability the writing is known for.",
+      "fix": "Add a short about page with the author's name and a contact address, and link to it from the top of the homepage.",
+      "evidence": [
+        {
+          "ref": "home.contact.email_links",
+          "value": "[]"
+        },
+        {
+          "ref": "home.facts.images.total",
+          "value": "0",
+          "context": "{\"total\": 0, \"missing_alt\": 0, \"broken\": 0}"
+        },
+        {
+          "ref": "home.facts.lang",
+          "value": "null",
+          "context": "{\"title\": \"\", \"lang\": null, \"meta_description\": null, \"meta_viewport\": \"width=device-width\", \"meta_robots\": null, \"canonical\": null, \"og_title\": null, \"og_image\": null, \"text\": \"xx/xx Patreon posts 11/26 Test/verification technique effectiveness with Astra 10/26 “We should be more ambitious with the software we build” 09/26 There's no point at which turning your brain off will work 09/26 How well do agents use test/verification techniques? 09/26 Ed Zitron's AI prediction track record 08/26 Bug blindness 08/26 There's no reason for software to be slow anymore 08/26 The benchmarkpocalypse 08/26  …"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-04",
+      "split": "dev",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "The archive links directly to \"Major errors on this blog (and their corrections)\".",
+      "impact": "Showing where the author got things wrong and how they were fixed earns a reader's confidence in everything else on the site.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.31.href",
+          "value": "https://danluu.com/corrections/",
+          "context": "{\"text\": \"Major errors on this blog (and their corrections)\", \"href\": \"https://danluu.com/corrections/\", \"visible\": true, \"above_fold\": false, \"box\": [72, 1210, 306, 18], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-05",
+      "split": "test",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Trust",
+      "title": "robots.txt allows search crawlers and AI crawlers such as GPTBot and ClaudeBot",
+      "impact": "The writing stays quotable and discoverable in search and AI assistants, which is how most new readers will find it.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.robots_txt.ai_crawlers_allowed",
+          "value": "{\"GPTBot\": true, \"ClaudeBot\": true, \"PerplexityBot\": true, \"Google-Extended\": true, \"CCBot\": true, \"Applebot-Extended\": true}"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-06",
+      "split": "dev",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "The only support link on the page, \"Patreon posts\", points back to an anchor on this same homepage.",
+      "impact": "A reader who wants to follow or support the writing finds no email address, no contact link and no external page to act on.",
+      "fix": "Point that link at the real Patreon page and add a visible \"contact\" line or page in the header.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.0.href",
+          "value": "https://danluu.com/#pt",
+          "context": "{\"text\": \"Patreon posts\", \"href\": \"https://danluu.com/#pt\", \"visible\": true, \"above_fold\": true, \"box\": [72, 8, 86, 18], \"internal\": true}"
+        },
+        {
+          "ref": "home.contact.email_links",
+          "value": "[]"
+        },
+        {
+          "ref": "home.contact.phone_links",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-07",
+      "split": "test",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 3,
+      "area": "Experience",
+      "title": "The homepage loads fast with a performance score of 100, largest contentful paint of 1260 ms and 0 layout shift.",
+      "impact": "Readers on slow phones get the list almost immediately, with no layout shift while tapping, so nothing here costs the business visitors.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "1260",
+          "context": "{\"lcp_ms\": 1260, \"fcp_ms\": 1260, \"tbt_ms\": 0, \"cls\": 0, \"speed_index_ms\": 1265}"
+        },
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "100",
+          "context": "{\"performance_score\": 100}"
+        },
+        {
+          "ref": "speed.lab.metrics.cls",
+          "value": "0",
+          "context": "{\"lcp_ms\": 1260, \"fcp_ms\": 1260, \"tbt_ms\": 0, \"cls\": 0, \"speed_index_ms\": 1265}"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-08",
+      "split": "dev",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "The homepage has no heading elements, including no h1",
+      "impact": "Screen reader and keyboard users cannot jump between sections, and anyone skimming gets no landmark telling them what the page is about.",
+      "fix": "Mark up one page heading, and if the archive is grouped by year, use subheadings for each group.",
+      "evidence": [
+        {
+          "ref": "seo.page.h1_count",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"\", \"title_length\": 0, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 0}"
+        },
+        {
+          "ref": "home.facts.headings",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "dan-luu-09",
+      "split": "test",
+      "site": "dan-luu",
+      "url": "https://danluu.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "The first link on the page is \"Patreon posts\", with no intro or byline above the post list",
+      "impact": "A first-time visitor gets no statement of who writes this or what it covers, so the page reads as an unexplained archive and many will leave without opening a post.",
+      "fix": "Add one sentence above the list saying who writes here and what the blog is about.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.0.text",
+          "value": "Patreon posts",
+          "context": "{\"text\": \"Patreon posts\", \"href\": \"https://danluu.com/#pt\", \"visible\": true, \"above_fold\": true, \"box\": [72, 8, 86, 18], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-01",
+      "split": "test",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Trust",
+      "title": "The site's own copy warns that drawings are saved in browser storage, which can be cleared unexpectedly",
+      "impact": "The first thing a guest reads is a data-loss warning, which creates doubt right when they are deciding whether to draw here or sign up.",
+      "fix": "Pair the warning with the reassurance and the fix in the same line: drawings stay in the browser and are private, and an account keeps them safe.",
+      "evidence": [
+        {
+          "ref": "home.facts.text",
+          "value": "Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cleared unexpectedly. Save your work to a file regularly to avoid losing it. Open Help Live collaboration... Sign up",
+          "context": "{\"title\": \"Excalidraw Whiteboard\", \"lang\": \"en\", \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_viewport\": \"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no\", \"meta_robots\": null, \"canonical\": \"https://excalidraw.com/\", \"og_title\": \"Excalidraw — Collaborative whiteboarding made easy\", \"og_image\": \"https://excalidraw.com/og-image-3.png\", \"text\": \"Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cl …"
+        },
+        {
+          "ref": "home.desktop.facts.links.2.href",
+          "value": "https://plus.excalidraw.com/blog/end-to-end-encryption",
+          "context": "{\"text\": \"Blog post on end-to-end encryption in Excalidraw\", \"href\": \"https://plus.excalidraw.com/blog/end-to-end-encryption\", \"visible\": true, \"above_fold\": true, \"box\": [1350, 856, 19, 19], \"internal\": false}"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-02",
+      "split": "dev",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "The sitemap lists 1 entry, the app page itself",
+      "impact": "There is no page for search engines to rank for use cases, pricing or comparisons, so people searching for a whiteboard tool rarely reach this site.",
+      "fix": "Publish a small set of indexable pages (features, pricing, common use cases) and add them to the sitemap.",
+      "evidence": [
+        {
+          "ref": "seo.sitemap.entries",
+          "value": "1",
+          "context": "{\"found\": true, \"url\": \"https://excalidraw.com/sitemap.xml\", \"is_index\": false, \"entries\": 1, \"entries_cut\": false}"
+        },
+        {
+          "ref": "seo.sitemap.is_index",
+          "value": "false",
+          "context": "{\"found\": true, \"url\": \"https://excalidraw.com/sitemap.xml\", \"is_index\": false, \"entries\": 1, \"entries_cut\": false}"
+        },
+        {
+          "ref": "seo.page.structured_data_types",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-03",
+      "split": "test",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "The single Sign up link sends visitors to plus.excalidraw.com with tracking parameters attached.",
+      "impact": "The only conversion route leaves the domain and explains nothing about what an upgraded plan adds, so the decision rests on one unexplained word next to a working Open button.",
+      "fix": "Pair the call to action with a short line on what the paid plan gives, and label the button with that benefit before handing the visitor to the other domain.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.0.href",
+          "value": "https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest",
+          "context": "{\"text\": \"Sign up\", \"href\": \"https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest\", \"visible\": true, \"above_fold\": true, \"box\": [56, 564, 300, 44], \"internal\": false}"
+        },
+        {
+          "ref": "home.desktop.facts.links.0.href",
+          "value": "https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest",
+          "context": "{\"text\": \"Sign up\", \"href\": \"https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest\", \"visible\": true, \"above_fold\": true, \"box\": [570, 578, 300, 44], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.buttons.0",
+          "value": "{\"text\": \"Open\", \"above_fold\": true, \"box\": [56, 432, 300, 42]}"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-04",
+      "split": "dev",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "The page has no privacy policy, terms or contact link; the collected link list holds only Sign up.",
+      "impact": "Visitors who worry what happens to their drawings and account data find no policy or way to ask, which weakens trust at the moment they consider signing up.",
+      "fix": "Add a small footer or about link from the canvas to privacy, terms and a contact address.",
+      "evidence": [
+        {
+          "ref": "home.facts.links",
+          "value": "[{\"text\": \"Sign up\", \"href\": \"https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest\", \"visible\": true, \"above_fold\": true, \"box\": [56, 564, 300, 44], \"internal\": false}]"
+        },
+        {
+          "ref": "home.contact.email_links",
+          "value": "[]"
+        },
+        {
+          "ref": "home.contact.phone_links",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-05",
+      "split": "test",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Trust",
+      "title": "The desktop view links to the end-to-end encryption blog post and the Excalidraw+ comments page, while the phone view shows neither",
+      "impact": "People on phones miss the strongest privacy and feature proof the site offers, at the moment they are deciding whether to trust a whiteboard with their diagrams.",
+      "fix": "Render the same encryption and Excalidraw+ links in the phone layout (they can collapse into the existing Help or Sign up area).",
+      "evidence": [
+        {
+          "ref": "home.desktop.facts.links.2.href",
+          "value": "https://plus.excalidraw.com/blog/end-to-end-encryption",
+          "context": "{\"text\": \"Blog post on end-to-end encryption in Excalidraw\", \"href\": \"https://plus.excalidraw.com/blog/end-to-end-encryption\", \"visible\": true, \"above_fold\": true, \"box\": [1350, 856, 19, 19], \"internal\": false}"
+        },
+        {
+          "ref": "home.desktop.facts.links.1.href",
+          "value": "https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=guestBanner_comments#excalidraw-redirect",
+          "context": "{\"text\": \"Make comments with Excalidraw+\", \"href\": \"https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=guestBanner_comments#excalidraw-redirect\", \"visible\": true, \"above_fold\": true, \"box\": [1161, 16, 152, 36], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.0.href",
+          "value": "https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest",
+          "context": "{\"text\": \"Sign up\", \"href\": \"https://plus.excalidraw.com/plus?utm_source=excalidraw&utm_medium=app&utm_content=welcomeScreenGuest\", \"visible\": true, \"above_fold\": true, \"box\": [56, 564, 300, 44], \"internal\": false}"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-06",
+      "split": "dev",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "The console reports repeated \"Permissions policy violation: unload is not allowed in this document\" errors.",
+      "impact": "Deprecated code paths fill the console with noise that can mask real errors, and they hint at unload handlers that delay navigation for customers leaving the canvas.",
+      "fix": "Replace the unload handlers with pagehide or visibilitychange equivalents and re-check the console output.",
+      "evidence": [
+        {
+          "ref": "home.problems.console_errors.0",
+          "value": "Permissions policy violation: unload is not allowed in this document."
+        },
+        {
+          "ref": "home.problems.console_errors.1",
+          "value": "Permissions policy violation: unload is not allowed in this document."
+        },
+        {
+          "ref": "home.problems.console_errors.2",
+          "value": "Permissions policy violation: unload is not allowed in this document."
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-07",
+      "split": "test",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Experience",
+      "title": "On a phone the main content takes 5581 ms to appear (LCP)",
+      "impact": "Phone visitors stare at a blank screen long before the whiteboard is usable, so many leave before seeing the product at all.",
+      "fix": "Cut what blocks first paint: inline the critical canvas code and CSS, defer non-essential scripts until the canvas is interactive, then re-run the mobile PageSpeed test.",
+      "evidence": [
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "5581",
+          "context": "{\"lcp_ms\": 5581, \"fcp_ms\": 4325, \"tbt_ms\": 208, \"cls\": 0, \"speed_index_ms\": 4325}"
+        },
+        {
+          "ref": "speed.lab.metrics.fcp_ms",
+          "value": "4325",
+          "context": "{\"lcp_ms\": 5581, \"fcp_ms\": 4325, \"tbt_ms\": 208, \"cls\": 0, \"speed_index_ms\": 4325}"
+        },
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "65",
+          "context": "{\"performance_score\": 65}"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-08",
+      "split": "dev",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "The title is 21 characters and the meta description 127 characters, both naming Excalidraw as a collaborative whiteboard",
+      "impact": "Search results and shared links show a clear, complete description of the tool, which helps searchers decide to click through.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.page.title_length",
+          "value": "21",
+          "context": "{\"https\": true, \"title\": \"Excalidraw Whiteboard\", \"title_length\": 21, \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_description_length\": 127, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 0}"
+        },
+        {
+          "ref": "seo.page.meta_description_length",
+          "value": "127",
+          "context": "{\"https\": true, \"title\": \"Excalidraw Whiteboard\", \"title_length\": 21, \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_description_length\": 127, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 0}"
+        },
+        {
+          "ref": "home.facts.meta_description",
+          "value": "Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
+          "context": "{\"title\": \"Excalidraw Whiteboard\", \"lang\": \"en\", \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_viewport\": \"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no\", \"meta_robots\": null, \"canonical\": \"https://excalidraw.com/\", \"og_title\": \"Excalidraw — Collaborative whiteboarding made easy\", \"og_image\": \"https://excalidraw.com/og-image-3.png\", \"text\": \"Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cl …"
+        }
+      ]
+    },
+    {
+      "id": "excalidraw-09",
+      "split": "test",
+      "site": "excalidraw",
+      "url": "https://excalidraw.com",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "The page carries 32 words on a phone and 83 on a laptop, with no sentence explaining what Excalidraw is or who it is for",
+      "impact": "A first-time visitor lands straight on a blank canvas and has to guess what the tool does before deciding whether to open it.",
+      "fix": "Put one short line next to the canvas or Open button stating what Excalidraw is, reusing the wording already in the meta description.",
+      "evidence": [
+        {
+          "ref": "home.facts.word_count",
+          "value": "32",
+          "context": "{\"title\": \"Excalidraw Whiteboard\", \"lang\": \"en\", \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_viewport\": \"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no\", \"meta_robots\": null, \"canonical\": \"https://excalidraw.com/\", \"og_title\": \"Excalidraw — Collaborative whiteboarding made easy\", \"og_image\": \"https://excalidraw.com/og-image-3.png\", \"text\": \"Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cl …"
+        },
+        {
+          "ref": "home.desktop.facts.word_count",
+          "value": "83",
+          "context": "{\"title\": \"Excalidraw Whiteboard\", \"lang\": \"en\", \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_viewport\": \"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no\", \"meta_robots\": null, \"canonical\": \"https://excalidraw.com/\", \"og_title\": \"Excalidraw — Collaborative whiteboarding made easy\", \"og_image\": \"https://excalidraw.com/og-image-3.png\", \"text\": \"Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cl …"
+        },
+        {
+          "ref": "home.facts.headings",
+          "value": "[{\"level\": 1, \"text\": \"Excalidraw\", \"visible\": true, \"box\": [0, 21, 1, 1]}]"
+        },
+        {
+          "ref": "home.facts.meta_description",
+          "value": "Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
+          "context": "{\"title\": \"Excalidraw Whiteboard\", \"lang\": \"en\", \"meta_description\": \"Excalidraw is a virtual collaborative whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.\", \"meta_viewport\": \"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no\", \"meta_robots\": null, \"canonical\": \"https://excalidraw.com/\", \"og_title\": \"Excalidraw — Collaborative whiteboarding made easy\", \"og_image\": \"https://excalidraw.com/og-image-3.png\", \"text\": \"Excalidraw Your drawings are saved in your browser's storage. Browser storage can be cl …"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-01",
+      "split": "test",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "The page has no visible H1; its only heading is a long H3 story paragraph.",
+      "impact": "Visitors and search engines get no short statement of what the business is and where to get it, so the homepage reads as a history note rather than a pizza shop.",
+      "fix": "Add one short H1 above the story text and split that story into a shorter paragraph.",
+      "evidence": [
+        {
+          "ref": "seo.page.h1_count",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Joe's Pizza\", \"title_length\": 11, \"meta_description\": \"\", \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": \"en-US\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 6}"
+        },
+        {
+          "ref": "home.facts.headings.0.text",
+          "value": "Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli",
+          "context": "{\"level\": 3, \"text\": \"Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli\", \"visible\": true, \"box\": [25, 1157, 170, 341]}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-02",
+      "split": "dev",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "The phone homepage scores 55 in the lab speed test and its main content appears at 6027 ms.",
+      "impact": "On a phone the page feels slow to arrive, and people deciding where to eat drop off before the content they came for is visible.",
+      "fix": "Compress and correctly size the hero images and defer non-critical scripts so the largest element paints far earlier.",
+      "evidence": [
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "55",
+          "context": "{\"performance_score\": 55}"
+        },
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "6027",
+          "context": "{\"lcp_ms\": 6027, \"fcp_ms\": 2859, \"tbt_ms\": 494, \"cls\": 0.003, \"speed_index_ms\": 6283}"
+        },
+        {
+          "ref": "home.facts.timing_ms.loaded",
+          "value": "11728",
+          "context": "{\"first_byte\": 347, \"dom_ready\": 11430, \"loaded\": 11728}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-03",
+      "split": "test",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "The homepage has no H1 and its only heading is a level-3",
+      "impact": "Google and screen readers get no headline telling them what this page is about, which weakens search ranking for local pizza searches.",
+      "fix": "Add an H1 that names the shop, its neighborhood and its signature slice.",
+      "evidence": [
+        {
+          "ref": "seo.page.h1_count",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Joe's Pizza\", \"title_length\": 11, \"meta_description\": \"\", \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": \"en-US\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 6}"
+        },
+        {
+          "ref": "home.facts.headings.0.level",
+          "value": "3",
+          "context": "{\"level\": 3, \"text\": \"Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli\", \"visible\": true, \"box\": [25, 1157, 170, 341]}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-04",
+      "split": "dev",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "Every image on the page loads and has alt text, and none of the 4 links checked is broken.",
+      "impact": "Visitors see the full page with no missing pictures or dead ends, and screen readers can describe the images.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.page.images_missing_alt",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Joe's Pizza\", \"title_length\": 11, \"meta_description\": \"\", \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": \"en-US\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 6}"
+        },
+        {
+          "ref": "seo.page.images_total",
+          "value": "6",
+          "context": "{\"https\": true, \"title\": \"Joe's Pizza\", \"title_length\": 11, \"meta_description\": \"\", \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": \"en-US\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 6}"
+        },
+        {
+          "ref": "links.counts.ok",
+          "value": "4",
+          "context": "{\"ok\": 4}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-05",
+      "split": "test",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "Several links on the page, including the cart link and social links, have no text for a customer to read.",
+      "impact": "People using screen readers or scanning the page cannot tell what those links do, and the cart reads only as a number.",
+      "fix": "Give the cart and social links descriptive labels such as \"Cart\" and \"Joe's Pizza on Instagram\".",
+      "evidence": [
+        {
+          "ref": "home.facts.links.0.text",
+          "value": "0",
+          "context": "{\"text\": \"0\", \"href\": \"https://www.joespizzanyc.com/cart\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.links.5.text",
+          "value": "",
+          "context": "{\"text\": \"\", \"href\": \"https://www.instagram.com/joespizzanyc/?hl=en\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.10.text",
+          "value": "",
+          "context": "{\"text\": \"\", \"href\": \"https://www.joespizzanyc.com/locations\", \"visible\": false, \"above_fold\": false, \"box\": [105, 450, 202, 35], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-06",
+      "split": "dev",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "The only ordering path is ORDER NOW, which points to /locations, and the homepage shows no menu or prices",
+      "impact": "A visitor who wants a slice has to pick a location before seeing what is sold or what it costs, adding a decision step where a competitor's page answers both at once.",
+      "fix": "Add a short menu-with-prices block (or a direct menu link) on the homepage next to the order button, and label the button with where it leads.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.2.href",
+          "value": "https://www.joespizzanyc.com/locations",
+          "context": "{\"text\": \"ORDER NOW\", \"href\": \"https://www.joespizzanyc.com/locations\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.links.3.href",
+          "value": "https://www.joespizzanyc.com/",
+          "context": "{\"text\": \"\", \"href\": \"https://www.joespizzanyc.com/\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.forms",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-07",
+      "split": "test",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Offer",
+      "title": "The homepage shows no menu, prices, hours or location details - only a story about the shop.",
+      "impact": "A visitor cannot see what they would get, what it costs or when to come, so they must guess or leave.",
+      "fix": "Add a short menu highlight with prices plus opening hours and the address to the homepage.",
+      "evidence": [
+        {
+          "ref": "home.facts.word_count",
+          "value": "112",
+          "context": "{\"title\": \"Joe's Pizza\", \"lang\": \"en-US\", \"meta_description\": \"\", \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://www.joespizzanyc.com/\", \"og_title\": \"Joe's Pizza\", \"og_image\": \"http://static1.squarespace.com/static/5fb3405312797c6fcd738f7a/t/5fb346f9a35dc208e8165dff/1605584635837/IMG_7844.JPG?format=1500w\", \"text\": \"Skip to Content Open Menu ORDER NOW Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York stre …"
+        },
+        {
+          "ref": "home.facts.text",
+          "value": "Skip to Content Open Menu ORDER NOW Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street slice. Established in 1975 by Joe Pozzuoli, who is originally from Naples, Italy, the birthplace of pizza, Joe's Pizza is a \"Greenwich Village institution\" offering the classic New York slice for over 47 years. First, we served our customers from our corner location at Bleecker and Carmine Street and now three doors down at 7 Carmine Street. At 75 years of age, Joe …",
+          "context": "{\"title\": \"Joe's Pizza\", \"lang\": \"en-US\", \"meta_description\": \"\", \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://www.joespizzanyc.com/\", \"og_title\": \"Joe's Pizza\", \"og_image\": \"http://static1.squarespace.com/static/5fb3405312797c6fcd738f7a/t/5fb346f9a35dc208e8165dff/1605584635837/IMG_7844.JPG?format=1500w\", \"text\": \"Skip to Content Open Menu ORDER NOW Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York stre …"
+        },
+        {
+          "ref": "home.desktop.facts.word_count",
+          "value": "112",
+          "context": "{\"title\": \"Joe's Pizza\", \"lang\": \"en-US\", \"meta_description\": \"\", \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://www.joespizzanyc.com/\", \"og_title\": \"Joe's Pizza\", \"og_image\": \"http://static1.squarespace.com/static/5fb3405312797c6fcd738f7a/t/5fb346f9a35dc208e8165dff/1605584635837/IMG_7844.JPG?format=1500w\", \"text\": \"Skip to Content ORDER NOW ORDER NOW Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York stre …"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-08",
+      "split": "dev",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 3,
+      "area": "Clarity",
+      "title": "The only visible heading is truncated mid-word, ending in \"street sli\"",
+      "impact": "The one piece of text explaining the shop is cut off mid-word, so the first thing a visitor reads looks broken.",
+      "fix": "Shorten the heading and let it wrap so the whole sentence is readable at both sizes.",
+      "evidence": [
+        {
+          "ref": "home.facts.headings.0.text",
+          "value": "Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli",
+          "context": "{\"level\": 3, \"text\": \"Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli\", \"visible\": true, \"box\": [25, 1157, 170, 341]}"
+        },
+        {
+          "ref": "home.desktop.facts.headings.0.text",
+          "value": "Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli",
+          "context": "{\"level\": 3, \"text\": \"Throughout the years Joe's Pizza in Greenwich Village has become just as popular with visitors and tourists as it is with native New Yorkers who know where to come for an authentic New York street sli\", \"visible\": true, \"box\": [122, 1287, 554, 124]}"
+        }
+      ]
+    },
+    {
+      "id": "joes-pizza-09",
+      "split": "test",
+      "site": "joes-pizza",
+      "url": "https://www.joespizzanyc.com",
+      "type": "restaurant",
+      "repetition": 1,
+      "area": "Trust",
+      "title": "The homepage offers no phone number or email link to tap.",
+      "impact": "Someone wanting to check an order, opening hours or a table has no way to reach the restaurant directly from the page.",
+      "fix": "Add the restaurant's phone number as a tap-to-call link in the header and footer of the homepage.",
+      "evidence": [
+        {
+          "ref": "home.contact.phone_links",
+          "value": "[]"
+        },
+        {
+          "ref": "home.contact.email_links",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-01",
+      "split": "test",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Clarity",
+      "title": "The homepage has no headings and no h1 element.",
+      "impact": "Nothing on the page is labelled as a title, so screen readers and search engines get a flat list of links instead of a clear statement of what the page is.",
+      "fix": "Wrap the top line of the page in a real h1 (for example the \"Paul Graham\" name or site tagline) and mark the nav sections as headings.",
+      "evidence": [
+        {
+          "ref": "seo.page.h1_count",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        },
+        {
+          "ref": "home.facts.headings",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-02",
+      "split": "dev",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 3,
+      "area": "Experience",
+      "title": "4 of the 9 images on the homepage have no alt text",
+      "impact": "Visitors using screen readers or images-off connections lose whatever those images convey, and search engines cannot read them.",
+      "fix": "Give each of the 4 images a short descriptive alt attribute (or an empty alt if purely decorative).",
+      "evidence": [
+        {
+          "ref": "seo.page.images_missing_alt",
+          "value": "4",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        },
+        {
+          "ref": "seo.page.images_total",
+          "value": "9",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-03",
+      "split": "test",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Findability",
+      "title": "The homepage has no meta description, so search listings carry only the 11-character title \"Paul Graham\".",
+      "impact": "People searching for the author or an essay topic see no description in the result, so fewer click through from Google or Bing.",
+      "fix": "Write a one-sentence meta description of the site (who writes here, what the essays cover) and add it to the homepage head.",
+      "evidence": [
+        {
+          "ref": "seo.page.meta_description",
+          "value": "null",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        },
+        {
+          "ref": "seo.page.title_length",
+          "value": "11",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-04",
+      "split": "dev",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 1,
+      "area": "Findability",
+      "title": "All 40 links checked across the site return an OK status.",
+      "impact": "Readers never hit a dead end on the way from the homepage to an essay, which keeps trust in the archive intact.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "links.counts.ok",
+          "value": "40",
+          "context": "{\"ok\": 40}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-05",
+      "split": "test",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "The page renders with a cumulative layout shift of 0 and total blocking time of 4 ms.",
+      "impact": "Text and links stay put while the page loads, so nobody taps the wrong link on a phone.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "speed.lab.metrics.cls",
+          "value": "0",
+          "context": "{\"lcp_ms\": 2714, \"fcp_ms\": 2553, \"tbt_ms\": 4, \"cls\": 0, \"speed_index_ms\": 2987}"
+        },
+        {
+          "ref": "speed.lab.metrics.tbt_ms",
+          "value": "4",
+          "context": "{\"lcp_ms\": 2714, \"fcp_ms\": 2553, \"tbt_ms\": 4, \"cls\": 0, \"speed_index_ms\": 2987}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-06",
+      "split": "dev",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "The page logs a JavaScript error, \"Cannot read properties of undefined (reading 'combineResources')\".",
+      "impact": "A script on the homepage fails on load, which can leave part of the page's behaviour broken for visitors without anyone noticing.",
+      "fix": "Open the browser console on both a phone and a laptop, find the script that throws the error, and fix or remove it.",
+      "evidence": [
+        {
+          "ref": "home.problems.console_errors.0",
+          "value": "Cannot read properties of undefined (reading 'combineResources')"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-07",
+      "split": "test",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "There is no meta description, no H1 heading and no sitemap, so previews show only the 11-character title",
+      "impact": "Search results and shared links give searchers nothing but the name, so fewer people click through and crawlers have no index of the essays.",
+      "fix": "Write a one-sentence meta description and an H1 for the homepage, and publish a sitemap listing the essays.",
+      "evidence": [
+        {
+          "ref": "seo.page.meta_description",
+          "value": "null",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        },
+        {
+          "ref": "seo.page.h1_count",
+          "value": "0",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        },
+        {
+          "ref": "seo.sitemap.found",
+          "value": "false",
+          "context": "{\"found\": false}"
+        },
+        {
+          "ref": "seo.page.title_length",
+          "value": "11",
+          "context": "{\"https\": true, \"title\": \"Paul Graham\", \"title_length\": 11, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 0, \"h1_visible_count\": 0, \"lang\": null, \"mobile_viewport_tag\": true, \"images_missing_alt\": 4, \"images_total\": 9}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-08",
+      "split": "dev",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "On a laptop the Y Combinator link points to the application page, while the phone page only links to ycombinator.com.",
+      "impact": "Phone visitors who read \"Get funded by Y Combinator\" land on a general homepage instead of the application form, so fewer of them apply.",
+      "fix": "Point the phone version's YC link at the same apply page the laptop version uses.",
+      "evidence": [
+        {
+          "ref": "home.desktop.facts.links.2.href",
+          "value": "http://ycombinator.com/apply.html",
+          "context": "{\"text\": \"Y Combinator\", \"href\": \"http://ycombinator.com/apply.html\", \"visible\": true, \"above_fold\": true, \"box\": [322, 423, 74, 15], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.6.href",
+          "value": "http://ycombinator.com/",
+          "context": "{\"text\": \"YC\", \"href\": \"http://ycombinator.com/\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": false}"
+        }
+      ]
+    },
+    {
+      "id": "paul-graham-09",
+      "split": "test",
+      "site": "paul-graham",
+      "url": "https://paulgraham.com",
+      "type": "general",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "All 40 checked links resolve successfully, with no broken images, failed requests or error responses.",
+      "impact": "Every link a reader taps on the phone actually opens the essay or page they expected, which is rare on a site this old.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "links.counts.ok",
+          "value": "40",
+          "context": "{\"ok\": 40}"
+        },
+        {
+          "ref": "home.facts.images.broken",
+          "value": "0",
+          "context": "{\"total\": 9, \"missing_alt\": 4, \"broken\": 0}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-01",
+      "split": "test",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Findability",
+      "title": "robots.txt allows GPTBot, ClaudeBot and PerplexityBot along with Googlebot and Bingbot",
+      "impact": "The site can be cited by AI assistants and found by search engines, matching the AI-traffic reporting it sells.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "seo.robots_txt.ai_crawlers_allowed.GPTBot",
+          "value": "true",
+          "context": "{\"GPTBot\": true, \"ClaudeBot\": true, \"PerplexityBot\": true, \"Google-Extended\": true, \"CCBot\": true, \"Applebot-Extended\": true}"
+        },
+        {
+          "ref": "seo.robots_txt.ai_crawlers_allowed.ClaudeBot",
+          "value": "true",
+          "context": "{\"GPTBot\": true, \"ClaudeBot\": true, \"PerplexityBot\": true, \"Google-Extended\": true, \"CCBot\": true, \"Applebot-Extended\": true}"
+        },
+        {
+          "ref": "seo.robots_txt.ai_crawlers_allowed.PerplexityBot",
+          "value": "true",
+          "context": "{\"GPTBot\": true, \"ClaudeBot\": true, \"PerplexityBot\": true, \"Google-Extended\": true, \"CCBot\": true, \"Applebot-Extended\": true}"
+        },
+        {
+          "ref": "seo.robots_txt.search_crawlers_allowed.Googlebot",
+          "value": "true",
+          "context": "{\"Googlebot\": true, \"Bingbot\": true}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-02",
+      "split": "dev",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Clarity",
+      "title": "The page has 1 visible H1, \"Easy to use and privacy-friendly Google Analytics alternative\", and a 151-character meta description stating the same offer.",
+      "impact": "Visitors and search results both get one clear promise, so the site's purpose is understood at a glance.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.page.h1_count",
+          "value": "1",
+          "context": "{\"https\": true, \"title\": \"Plausible Analytics | Simple, privacy-friendly Google Analytics alternative\", \"title_length\": 75, \"meta_description\": \"Plausible is a lightweight and open-source Google Analytics alternative. Your website data is 100% yours and the privacy of your visitors is respected.\", \"meta_description_length\": 151, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 1, \"images_total\": 10}"
+        },
+        {
+          "ref": "seo.page.h1_visible_count",
+          "value": "1",
+          "context": "{\"https\": true, \"title\": \"Plausible Analytics | Simple, privacy-friendly Google Analytics alternative\", \"title_length\": 75, \"meta_description\": \"Plausible is a lightweight and open-source Google Analytics alternative. Your website data is 100% yours and the privacy of your visitors is respected.\", \"meta_description_length\": 151, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 1, \"images_total\": 10}"
+        },
+        {
+          "ref": "seo.page.meta_description_length",
+          "value": "151",
+          "context": "{\"https\": true, \"title\": \"Plausible Analytics | Simple, privacy-friendly Google Analytics alternative\", \"title_length\": 75, \"meta_description\": \"Plausible is a lightweight and open-source Google Analytics alternative. Your website data is 100% yours and the privacy of your visitors is respected.\", \"meta_description_length\": 151, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 1, \"images_total\": 10}"
+        },
+        {
+          "ref": "home.desktop.facts.headings.3.text",
+          "value": "Easy to use and privacy-friendly Google Analytics alternative",
+          "context": "{\"level\": 1, \"text\": \"Easy to use and privacy-friendly Google Analytics alternative\", \"visible\": true, \"box\": [200, 216, 1040, 96]}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-03",
+      "split": "test",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "robots.txt allows Googlebot and Bingbot, the sitemap holds 170 entries, and the canonical points at the homepage itself",
+      "impact": "Search engines and AI assistants can index and cite the site, and the 170-page sitemap plus self-referencing canonical keep the right URLs in results, which feeds the organic traffic the product itself measures.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "seo.robots_txt.search_crawlers_allowed.Googlebot",
+          "value": "true",
+          "context": "{\"Googlebot\": true, \"Bingbot\": true}"
+        },
+        {
+          "ref": "seo.sitemap.entries",
+          "value": "170",
+          "context": "{\"found\": true, \"url\": \"https://plausible.io/sitemap.xml\", \"is_index\": false, \"entries\": 170, \"entries_cut\": false}"
+        },
+        {
+          "ref": "seo.indexing.canonical",
+          "value": "https://plausible.io/",
+          "context": "{\"noindex\": false, \"meta_robots\": null, \"x_robots_tag\": null, \"canonical\": \"https://plausible.io/\", \"canonical_points_elsewhere\": false}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-04",
+      "split": "dev",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Trust",
+      "title": "Named customer quotes from recognised companies appear above the closing call to action",
+      "impact": "Buyers comparing analytics tools get third-party voices from named companies plus usage and uptime figures, which is the reassurance a paid subscription needs before signup.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "home.facts.headings.5",
+          "value": "{\"level\": 2, \"text\": \"People ❤️ Plausible\", \"visible\": true, \"box\": [16, 2598, 380, 45]}"
+        },
+        {
+          "ref": "home.facts.headings.6",
+          "value": "{\"level\": 2, \"text\": \"It's time to ditch Google Analytics\", \"visible\": true, \"box\": [16, 4539, 380, 64]}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-05",
+      "split": "test",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Conversion",
+      "title": "The trial signup link repeats on the page, in the mobile footer and in the laptop header, next to Log in and My dashboard alternatives for returning users",
+      "impact": "New visitors meet the trial offer more than once and existing customers can still reach their dashboard.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "home.facts.links.27.href",
+          "value": "https://plausible.io/login",
+          "context": "{\"text\": \"Login\", \"href\": \"https://plausible.io/login\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.links.30.href",
+          "value": "https://plausible.io/register",
+          "context": "{\"text\": \"Start free trial\", \"href\": \"https://plausible.io/register\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.links.29.href",
+          "value": "https://plausible.io/sites",
+          "context": "{\"text\": \"My dashboard\", \"href\": \"https://plausible.io/sites\", \"visible\": false, \"above_fold\": false, \"box\": null, \"internal\": true}"
+        },
+        {
+          "ref": "home.desktop.facts.links.28.href",
+          "value": "https://plausible.io/register",
+          "context": "{\"text\": \"Start free trial\", \"href\": \"https://plausible.io/register\", \"visible\": true, \"above_fold\": true, \"box\": [1118, 31, 146, 42], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-06",
+      "split": "dev",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "The mobile lab test scores 99 for performance, with LCP 1251 ms and CLS 0.",
+      "impact": "A fast, jump-free phone page keeps visitors who might otherwise bounce on an analytics tool that itself loads slowly.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "99",
+          "context": "{\"performance_score\": 99}"
+        },
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "1251",
+          "context": "{\"lcp_ms\": 1251, \"fcp_ms\": 1066, \"tbt_ms\": 128, \"cls\": 0, \"speed_index_ms\": 1143}"
+        },
+        {
+          "ref": "speed.lab.metrics.cls",
+          "value": "0",
+          "context": "{\"lcp_ms\": 1251, \"fcp_ms\": 1066, \"tbt_ms\": 128, \"cls\": 0, \"speed_index_ms\": 1143}"
+        }
+      ]
+    },
+    {
+      "id": "plausible-07",
+      "split": "test",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "The button in the phone header has no text label.",
+      "impact": "Screen reader and voice-control users hear an unnamed button, so the site menu can be effectively closed to them.",
+      "fix": "Give that button an accessible name such as aria-label=\"Open menu\".",
+      "evidence": [
+        {
+          "ref": "home.facts.buttons.0.text",
+          "value": "",
+          "context": "{\"text\": \"\", \"above_fold\": true, \"box\": [364, 32, 40, 40]}"
+        },
+        {
+          "ref": "home.desktop.facts.buttons",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "plausible-08",
+      "split": "dev",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 3,
+      "area": "Experience",
+      "title": "The phone page is 10420 px tall against 6505 px on the laptop",
+      "impact": "A phone visitor scrolls a page nearly twice as long as the laptop version to reach the same content, so the closing signup pitch takes far more thumb work on mobile, where most ad traffic lands.",
+      "fix": "Move the least essential feature blurbs and the long quote wall into a \"see all features\" section or tabs so the phone page stays short.",
+      "evidence": [
+        {
+          "ref": "home.screenshots.full_height",
+          "value": "10420",
+          "context": "{\"top\": \"home-top.jpg\", \"full_height\": 10420, \"full_page_cut\": false}"
+        },
+        {
+          "ref": "home.desktop.facts.page_height",
+          "value": "6505",
+          "context": "{\"title\": \"Plausible Analytics | Simple, privacy-friendly Google Analytics alternative\", \"lang\": \"en\", \"meta_description\": \"Plausible is a lightweight and open-source Google Analytics alternative. Your website data is 100% yours and the privacy of your visitors is respected.\", \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://plausible.io/\", \"og_title\": \"Plausible Analytics\", \"og_image\": \"https://plausible.io/assets/images/plausible_promo.jpg\", \"text\": \"Why Plausible Resources Pricing Login Start free trial Easy to use and privacy-friendly Googl …"
+        }
+      ]
+    },
+    {
+      "id": "plausible-09",
+      "split": "test",
+      "site": "plausible",
+      "url": "https://plausible.io",
+      "type": "saas",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "The homepage carries no email or phone contact link",
+      "impact": "Buyers weighing a privacy tool against a giant incumbent have no visible way to reach the team before signing up.",
+      "fix": "Add a contact link (support email or contact page) to the header or footer.",
+      "evidence": [
+        {
+          "ref": "home.contact.email_links",
+          "value": "[]"
+        },
+        {
+          "ref": "home.contact.phone_links",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-01",
+      "split": "test",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 3,
+      "area": "Trust",
+      "title": "The sponsored \"See how it works\" link above the fold goes to a third-party redirect domain, 10xn.link.",
+      "impact": "Readers cannot tell where the link goes before clicking, which weakens trust in an ad placement sitting above the author's own writing.",
+      "fix": "Point the sponsorship link directly at workos.com, or show the destination domain next to the link text.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.11.href",
+          "value": "https://10xn.link/simon-workos",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [10, 270, 103, 15], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.11.text",
+          "value": "See how it works",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [10, 270, 103, 15], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.11.above_fold",
+          "value": "true",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [10, 270, 103, 15], \"internal\": false}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-02",
+      "split": "dev",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "The homepage runs 30590 px tall on a phone (27542 px on a laptop) with no paging or \"older entries\" control visible",
+      "impact": "A phone reader who wants the archive has to scroll a very long way and has no obvious way to page through earlier posts, so most of the archive is effectively unreachable.",
+      "fix": "Add a clear \"older entries\" link or pagination at the end of the homepage list (and consider trimming the number of entries shown on the homepage).",
+      "evidence": [
+        {
+          "ref": "home.screenshots.full_height",
+          "value": "30590",
+          "context": "{\"top\": \"home-top.jpg\", \"full_height\": 30590, \"full_page_cut\": false}"
+        },
+        {
+          "ref": "home.desktop.facts.page_height",
+          "value": "27542",
+          "context": "{\"title\": \"Simon Willison’s Weblog\", \"lang\": \"en-gb\", \"meta_description\": null, \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://simonwillison.net/\", \"og_title\": null, \"og_image\": null, \"text\": \"Simon Willison’s Weblog About Newsletter TILs Tools On generative-ai 2,070 llm-release 244 security 647 llms 2,034 webassembly 137 ... Sponsored by: WorkOS — Auth.md: signup built for agents. See how it works Entries Links Quotes Notes Guides Elsewhere Friday, 20th November 2026 Alessandro Masullo has a proposed proof of [Generalized Riemann Hypothesis] …"
+        },
+        {
+          "ref": "home.facts.word_count",
+          "value": "6663",
+          "context": "{\"title\": \"Simon Willison’s Weblog\", \"lang\": \"en-gb\", \"meta_description\": null, \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://simonwillison.net/\", \"og_title\": null, \"og_image\": null, \"text\": \"Simon Willison’s Weblog About Newsletter TILs Tools On generative-ai 2,070 llm-release 244 security 647 llms 2,034 webassembly 137 ... Sponsored by: WorkOS — Auth.md: signup built for agents. See how it works Entries Links Quotes Notes Guides Friday, 20th November 2026 Alessandro Masullo has a proposed proof of [Generalized Riemann Hypothesis], and Bria …"
+        },
+        {
+          "ref": "home.facts.links.12.href",
+          "value": "https://simonwillison.net/entries/",
+          "context": "{\"text\": \"Entries\", \"href\": \"https://simonwillison.net/entries/\", \"visible\": true, \"above_fold\": true, \"box\": [10, 272, 50, 17], \"internal\": true}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-03",
+      "split": "test",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 2,
+      "area": "Experience",
+      "title": "All 27 images have alt text and none are broken",
+      "impact": "Every image is announced by screen readers and no image fails to load, so the reading experience is complete for everyone, including on slow connections.",
+      "fix": "Keep it.",
+      "evidence": [
+        {
+          "ref": "home.facts.images",
+          "value": "{\"total\": 27, \"missing_alt\": 0, \"broken\": 0}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-04",
+      "split": "dev",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "The phone page is 30623 px tall, and the Highlights block sits below every dated post.",
+      "impact": "A reader has to scroll past the whole archive (27542 px on desktop) before reaching the Highlights block, so the site's own best entry points are effectively hidden.",
+      "fix": "Move the Highlights and Monthly briefing blocks into the top screen, above the dated post list.",
+      "evidence": [
+        {
+          "ref": "home.screenshots.full_height",
+          "value": "30623",
+          "context": "{\"top\": \"home-top.jpg\", \"full_height\": 30623, \"full_page_cut\": false}"
+        },
+        {
+          "ref": "home.facts.headings.13.text",
+          "value": "Tuesday, 10th November 2026",
+          "context": "{\"level\": 3, \"text\": \"Tuesday, 10th November 2026\", \"visible\": true, \"box\": [10, 23305, 392, 28]}"
+        },
+        {
+          "ref": "home.desktop.screenshots.full_height",
+          "value": "27542",
+          "context": "{\"top\": \"home-desktop-top.jpg\", \"full_height\": 27542, \"full_page_cut\": false}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-05",
+      "split": "test",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 2,
+      "area": "Trust",
+      "title": "The above-the-fold sponsored call to action points at 10xn.link rather than the sponsor's own domain",
+      "impact": "Readers can't tell where the link leads before tapping, and a redirect domain sitting next to editorial content weakens the credibility of both the sponsor and the site.",
+      "fix": "Point the sponsor link at the sponsor's own site (workos.com) or show the destination domain in the link text.",
+      "evidence": [
+        {
+          "ref": "home.facts.links.11.href",
+          "value": "https://10xn.link/simon-workos",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [10, 237, 103, 15], \"internal\": false}"
+        },
+        {
+          "ref": "home.desktop.facts.links.11.href",
+          "value": "https://10xn.link/simon-workos",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [619, 165, 103, 15], \"internal\": false}"
+        },
+        {
+          "ref": "home.facts.links.11.text",
+          "value": "See how it works",
+          "context": "{\"text\": \"See how it works\", \"href\": \"https://10xn.link/simon-workos\", \"visible\": true, \"above_fold\": true, \"box\": [10, 237, 103, 15], \"internal\": false}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-06",
+      "split": "dev",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 3,
+      "area": "Conversion",
+      "title": "The only form on the page is a search box, and the Newsletter link goes to a separate page.",
+      "impact": "A reader who wants the Monthly briefing has to leave the homepage and complete a form elsewhere, so potential subscribers are lost at the point of interest.",
+      "fix": "Add an email field for the briefing near the top of the homepage, submitting to the same list as the Newsletter page.",
+      "evidence": [
+        {
+          "ref": "home.facts.forms",
+          "value": "[{\"box\": [10, 189, 392, 36], \"fields\": [{\"type\": \"search\", \"label\": \"Search this site\", \"required\": false}]}]"
+        },
+        {
+          "ref": "home.facts.links.2.href",
+          "value": "https://simonwillison.net/newsletters/",
+          "context": "{\"text\": \"Newsletter\", \"href\": \"https://simonwillison.net/newsletters/\", \"visible\": true, \"above_fold\": true, \"box\": [74, 62, 81, 17], \"internal\": true}"
+        },
+        {
+          "ref": "home.facts.headings.15.text",
+          "value": "Monthly briefing",
+          "context": "{\"level\": 3, \"text\": \"Monthly briefing\", \"visible\": true, \"box\": [32, 30278, 348, 29]}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-07",
+      "split": "test",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 2,
+      "area": "Findability",
+      "title": "The homepage has no meta description and no structured data",
+      "impact": "Search engines and social previews fall back to scraped page text, so people searching for the blog see an unhelpful snippet and may not click through.",
+      "fix": "Write one sentence describing the blog (topics, who it's for) as the meta description and add a Person/Blog schema block.",
+      "evidence": [
+        {
+          "ref": "home.facts.meta_description",
+          "value": "null",
+          "context": "{\"title\": \"Simon Willison’s Weblog\", \"lang\": \"en-gb\", \"meta_description\": null, \"meta_viewport\": \"width=device-width, initial-scale=1\", \"meta_robots\": null, \"canonical\": \"https://simonwillison.net/\", \"og_title\": null, \"og_image\": null, \"text\": \"Simon Willison’s Weblog About Newsletter TILs Tools On generative-ai 2,070 llm-release 244 security 647 llms 2,034 webassembly 137 ... Sponsored by: WorkOS — Auth.md: signup built for agents. See how it works Entries Links Quotes Notes Guides Friday, 20th November 2026 Alessandro Masullo has a proposed proof of [Generalized Riemann Hypothesis], and Bria …"
+        },
+        {
+          "ref": "seo.page.meta_description",
+          "value": "null",
+          "context": "{\"https\": true, \"title\": \"Simon Willison’s Weblog\", \"title_length\": 23, \"meta_description\": null, \"meta_description_length\": 0, \"h1_count\": 1, \"h1_visible_count\": 1, \"lang\": \"en-gb\", \"mobile_viewport_tag\": true, \"images_missing_alt\": 0, \"images_total\": 27}"
+        },
+        {
+          "ref": "seo.page.structured_data_types",
+          "value": "[]"
+        },
+        {
+          "ref": "home.facts.structured_data_types",
+          "value": "[]"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-08",
+      "split": "dev",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 3,
+      "area": "Findability",
+      "title": "A sitemap with 17165 entries is published and robots.txt allows Googlebot, Bingbot and AI crawlers.",
+      "impact": "Old posts stay reachable from search engines and answer engines, so the archive keeps bringing readers in years after publication.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "seo.sitemap.entries",
+          "value": "17165",
+          "context": "{\"found\": true, \"url\": \"https://simonwillison.net/sitemap.xml\", \"is_index\": false, \"entries\": 17165, \"entries_cut\": false}"
+        },
+        {
+          "ref": "seo.sitemap.found",
+          "value": "true",
+          "context": "{\"found\": true, \"url\": \"https://simonwillison.net/sitemap.xml\", \"is_index\": false, \"entries\": 17165, \"entries_cut\": false}"
+        },
+        {
+          "ref": "seo.robots_txt.search_crawlers_allowed.Googlebot",
+          "value": "true",
+          "context": "{\"Googlebot\": true, \"Bingbot\": true}"
+        },
+        {
+          "ref": "seo.robots_txt.ai_crawlers_allowed.PerplexityBot",
+          "value": "true",
+          "context": "{\"GPTBot\": true, \"ClaudeBot\": true, \"PerplexityBot\": true, \"Google-Extended\": true, \"CCBot\": true, \"Applebot-Extended\": true}"
+        }
+      ]
+    },
+    {
+      "id": "simon-willison-09",
+      "split": "test",
+      "site": "simon-willison",
+      "url": "https://simonwillison.net",
+      "type": "general",
+      "repetition": 1,
+      "area": "Experience",
+      "title": "Performance scores 100 with a 1498 ms largest contentful paint, and images_missing_alt is 0 of 27 images.",
+      "impact": "Readers on a phone get the page quickly and images are described for people using screen readers.",
+      "fix": "Keep it",
+      "evidence": [
+        {
+          "ref": "speed.lab.performance_score",
+          "value": "100",
+          "context": "{\"performance_score\": 100}"
+        },
+        {
+          "ref": "speed.lab.metrics.lcp_ms",
+          "value": "1498",
+          "context": "{\"lcp_ms\": 1498, \"fcp_ms\": 1498, \"tbt_ms\": 50, \"cls\": 0, \"speed_index_ms\": 1769}"
+        },
+        {
+          "ref": "home.facts.images.missing_alt",
+          "value": "0",
+          "context": "{\"total\": 27, \"missing_alt\": 0, \"broken\": 0}"
+        },
+        {
+          "ref": "home.facts.images.total",
+          "value": "27",
+          "context": "{\"total\": 27, \"missing_alt\": 0, \"broken\": 0}"
+        }
+      ]
+    }
+  ]
+}
