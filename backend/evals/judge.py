@@ -22,7 +22,7 @@ CRITERIA = ("correct", "relevant", "actionable")
 RUBRIC = (Path(__file__).resolve().parent / "rubric.md").read_text()
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
 DEFAULT_MODEL = "mistralai/mistral-large-4-1t-a52b"
-MAX_TOKENS = 700
+MAX_TOKENS = 3000  # includes the model's hidden reasoning, which cannot be switched off on this model
 RETRIES = 4
 
 SYSTEM = f"""You grade one finding from an automated website audit, using this rubric.
@@ -106,10 +106,17 @@ class Judge:
             "max_tokens": MAX_TOKENS,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": judge_prompt(finding)}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "usefulness", "schema": SCHEMA}},
+            # Mistral Large 4 on NIM always reasons before answering ("none" is rejected, the thinking switch is ignored),
+            # and at the default effort it used a 700-token budget on reasoning alone. Low effort plus a larger budget
+            # leaves room for the answer.
+            "reasoning_effort": "low",
         }
         start = time.monotonic()
         reply = self._send_with_retries(body)
-        content = reply["choices"][0]["message"]["content"]
+        choice = reply["choices"][0]
+        content = choice["message"].get("content")
+        if not content or "{" not in content:
+            raise RuntimeError(f"judge gave no answer (finish_reason={choice.get('finish_reason')})")
         parsed = json.loads(content[content.index("{") : content.rindex("}") + 1])
         return Verdict(
             answers={c: bool(parsed[c]["answer"]) for c in CRITERIA},

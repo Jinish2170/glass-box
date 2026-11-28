@@ -40,6 +40,7 @@ def test_judge_parses_answers_and_reports_useful_only_when_all_three_yes():
     assert verdict.tokens == {"prompt_tokens": 900, "completion_tokens": 120}
     body = sent[0]
     assert body["temperature"] == 0 and body["model"] == "test-model"
+    assert body["reasoning_effort"] == "low"
     assert "business type: restaurant" in body["messages"][1]["content"]
     assert "home.contact.phone_links: []" in judge_prompt(FINDING)
 
