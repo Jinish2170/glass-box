@@ -71,7 +71,7 @@ def test_compare_and_interval_shape():
     human = [{"correct": i % 2 == 0, "relevant": True, "actionable": i % 3 == 0, "useful": False} for i in range(20)]
     judge = [dict(h) for h in human]
     result = compare(human, judge)
-    assert result["correct"]["agreement"] == 1.0 and result["correct"]["kappa"] == 1.0 and result["correct"]["trusted"]
+    assert result["correct"]["agreement"] == 1.0 and result["correct"]["kappa"] == 1.0 and result["correct"]["kappa_reliable"]
     low, high = bootstrap_interval([h["correct"] for h in human], [h["correct"] for h in human])
     assert low <= 1.0 <= high + 1e-9
 
@@ -81,3 +81,26 @@ def test_label_server_keeps_only_yes_no_answers(tmp_path, monkeypatch):
     saved = label_server.save_label("x-01", {"correct": True, "relevant": "maybe", "actionable": False, "note": "n" * 2000})
     assert saved == {"correct": True, "actionable": False, "note": "n" * 1000}
     assert json.loads((tmp_path / "labels.json").read_text())["x-01"]["correct"] is True
+
+
+def test_stratified_split_shares_each_label_pattern_between_halves():
+    from evals.judge_agreement import stratified_split
+
+    labels = {f"f{i}": {"correct": i % 5 != 0, "relevant": i % 3 != 0, "actionable": True} for i in range(30)}
+    findings = [{"id": k} for k in labels]
+    split = stratified_split(findings, labels)
+    halves = {s: [k for k, v in split.items() if v == s] for s in ("dev", "test")}
+    assert abs(len(halves["dev"]) - len(halves["test"])) <= 1
+    for c in ("correct", "relevant"):
+        no = {s: sum(not labels[k][c] for k in ids) for s, ids in halves.items()}
+        assert abs(no["dev"] - no["test"]) <= 2, (c, no)
+    assert split == stratified_split(list(reversed(findings)), labels)  # deterministic
+
+
+def test_compare_flags_kappa_unreliable_with_few_negatives():
+    ref = [{"correct": True, "relevant": True, "actionable": True, "useful": True}] * 9 + [
+        {"correct": False, "relevant": True, "actionable": True, "useful": False}
+    ]
+    result = compare(ref, [dict(r) for r in ref])
+    assert result["correct"]["reference_no"] == 1 and not result["correct"]["kappa_reliable"]
+    assert not result["correct"]["trusted"] and result["correct"]["counts"]["both_no"] == 1

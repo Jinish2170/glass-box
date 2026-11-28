@@ -1,0 +1,443 @@
+{
+  "basecamp-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Mobile false / desktop true supports title. 'majority of traffic' in impact is unsupported.",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-02": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Same point as basecamp-02 (duplicate).",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-04": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "Hamburger menu on mobile is a standard pattern; unlikely to change a decision.",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Fix names video/project list as culprits without evidence.",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-06": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-08": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "'Only' slightly overstated: Menu button also above fold. Overlaps basecamp-01.",
+    "labeller": "claude-opus-5-5"
+  },
+  "basecamp-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-02": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Placeholder likely from the site's robots.txt; wording blurs whether tool or site is at fault.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-03": {
+    "correct": false,
+    "relevant": false,
+    "actionable": true,
+    "note": "Evidence shows no email links and 0 images only; 'no phone', 'no about text' not cited. Phone/photo irrelevant for a personal blog.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-04": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength; borderline relevance.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-06": {
+    "correct": false,
+    "relevant": false,
+    "actionable": true,
+    "note": "Misreads an in-page anchor to a 'Patreon posts' section as a broken support link.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-08": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "dan-luu-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Absence of intro inferred from first link at top; not directly cited.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-02": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "App domain; marketing/pricing pages live on plus.excalidraw.com, so 1 entry is by design. Impact claim is wrong for this product.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-04": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Based on phone link list only; app may expose links in its menu.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Phone absence follows from excalidraw-04's list, cited only partially.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-06": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "Console noise; customer impact speculative.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-08": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "excalidraw-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Borderline: canvas-first is deliberate.",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-02": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Same point as joes-pizza-01.",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-04": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Icon links may carry aria-labels the tool does not read.",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-06": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-08": {
+    "correct": false,
+    "relevant": false,
+    "actionable": true,
+    "note": "Truncation is the tool's ~200-char text capture, not the site; heading box is tall, so full text likely renders.",
+    "labeller": "claude-opus-5-5"
+  },
+  "joes-pizza-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-02": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-04": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-06": {
+    "correct": true,
+    "relevant": false,
+    "actionable": false,
+    "note": "Customer impact speculative on a static site; fix does not name the script.",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Overlaps paul-graham-01/03.",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-08": {
+    "correct": false,
+    "relevant": true,
+    "actionable": true,
+    "note": "Compares different elements (desktop 'Y Combinator' vs hidden phone 'YC'); absence of an apply link on phone not shown.",
+    "labeller": "claude-opus-5-5"
+  },
+  "paul-graham-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength; duplicates paul-graham-04. Failed requests/errors not cited.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-01": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-02": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-04": {
+    "correct": false,
+    "relevant": true,
+    "actionable": true,
+    "note": "Evidence is only a 'People love Plausible' heading; named companies and usage/uptime figures not shown.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-05": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-06": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Button may have an aria-label the tool does not read.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-08": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "Phone pages are naturally taller in px; comparison does not show extra effort.",
+    "labeller": "claude-opus-5-5"
+  },
+  "plausible-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Contact page links not checked.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-01": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "Sponsor tracking redirects are standard; low impact.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-02": {
+    "correct": false,
+    "relevant": false,
+    "actionable": true,
+    "note": "Cited 'Entries' archive link is above the fold, contradicting 'no way to reach earlier posts'.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-03": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-04": {
+    "correct": false,
+    "relevant": true,
+    "actionable": true,
+    "note": "Cited heading is a date at 23305px; Highlights position not shown.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-05": {
+    "correct": true,
+    "relevant": false,
+    "actionable": true,
+    "note": "Same point as simon-willison-01.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-06": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-07": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-08": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  },
+  "simon-willison-09": {
+    "correct": true,
+    "relevant": true,
+    "actionable": true,
+    "note": "Strength.",
+    "labeller": "claude-opus-5-5"
+  }
+}
