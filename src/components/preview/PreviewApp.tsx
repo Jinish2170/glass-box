@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
-import { ApiError, MODE_INFO, SCAN_MODES, createScan, isFinished, type ScanMode } from "@/lib/api";
+import { ApiError, DEMO_VIDEO_URL, MODE_INFO, SCAN_MODES, createScan, isFinished, type ScanMode } from "@/lib/api";
+import { useBackend } from "@/lib/use-backend";
 import { useScan } from "@/lib/use-scan";
 import dynamic from "next/dynamic";
 import { GlassBox, activeStage } from "./GlassBox";
@@ -40,8 +41,36 @@ function Header({ siteHost }: { siteHost?: string }) {
   );
 }
 
+/** Shown instead of a failing scan when the demo's backend is off: it runs on one machine and is not always on. */
+function Offline({ onCheck, checking }: { onCheck: () => void; checking: boolean }) {
+  return (
+    <div role="status" data-testid="backend-offline" className="border-l-2 border-[var(--warn)] bg-[var(--raised)] px-4 py-3">
+      <p className="text-sm font-medium text-[var(--warn)]">Demo backend offline</p>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+        The scanner runs on its author&apos;s machine, and it isn&apos;t on right now.{" "}
+        {DEMO_VIDEO_URL ? "You can watch a recorded scan instead, or try again in a little while." : "Try again in a little while."} This
+        page also checks by itself every 30 seconds.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+        {DEMO_VIDEO_URL ? (
+          <a href={DEMO_VIDEO_URL} target="_blank" rel="noopener" data-testid="demo-video" className="text-[var(--accent)] underline underline-offset-4">
+            Watch the demo video ↗
+          </a>
+        ) : (
+          <span data-testid="demo-video" className="text-[var(--muted)]">Demo video: coming soon</span>
+        )}
+        <button type="button" onClick={onCheck} disabled={checking} className="text-[var(--text)] underline underline-offset-4 disabled:opacity-60">
+          {checking ? "Checking…" : "Check again"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Landing() {
   const router = useRouter();
+  const { backend, check } = useBackend();
+  const offline = backend === "offline";
   const [url, setUrl] = useState("");
   const [mode, setMode] = useState<ScanMode>("quick");
   const [pending, setPending] = useState(false);
@@ -52,6 +81,11 @@ function Landing() {
     if (pending) return;
     setPending(true);
     setError(null);
+    // Check first, so a visitor sees "offline" at once instead of waiting for a scan request to time out.
+    if (!(await check())) {
+      setPending(false);
+      return;
+    }
     try {
       const { job_id } = await createScan(url.trim(), mode);
       router.push(`/?scan=${encodeURIComponent(job_id)}`);
@@ -68,6 +102,11 @@ function Landing() {
         <p className="mt-5 max-w-md text-base leading-relaxed text-[var(--muted)]">
           Paste your website. Our agent visits it inside a glass box, so you can see every step it takes and every fact it collects.
         </p>
+        {offline && (
+          <div className="mt-8 max-w-md">
+            <Offline onCheck={() => void check()} checking={pending} />
+          </div>
+        )}
         <form onSubmit={submit} data-testid="preview-form" className="mt-8 max-w-md space-y-5">
           <div>
             <label htmlFor="preview-url" className="mb-2 block text-sm">Your website address</label>
@@ -109,7 +148,7 @@ function Landing() {
           <button
             type="submit"
             data-testid="preview-submit"
-            disabled={pending}
+            disabled={pending || offline}
             className="w-full bg-[var(--accent)] px-6 py-3 text-base font-medium text-[var(--bg)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
           >
             {pending ? "Opening the box…" : "Open the box"}
@@ -140,6 +179,17 @@ function IdleBox() {
 
 function ScanScreen({ id }: { id: string }) {
   const { state, retry } = useScan(id);
+
+  // No answer at all (not a 404 or other server reply): the demo backend is off, not this scan broken.
+  if (state.kind === "error" && state.error.status === null) {
+    return (
+      <><Header /><main className="mx-auto max-w-md py-24">
+        <h1 className={`${styles.serif} text-center text-4xl`}>The box is closed for now</h1>
+        <div className="mt-6"><Offline onCheck={retry} checking={false} /></div>
+        <Link href="/" className="mt-6 inline-block text-sm text-[var(--muted)] underline underline-offset-4">Back to the start</Link>
+      </main></>
+    );
+  }
 
   if (state.kind === "error") {
     const missing = state.error.status === 404;

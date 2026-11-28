@@ -199,6 +199,21 @@ export function createScan(url: string, mode: ScanMode): Promise<{ job_id: strin
   });
 }
 
+/** A recorded walkthrough to show when the live demo's backend is off. Unset until one is recorded. */
+export const DEMO_VIDEO_URL = process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || null;
+
+const HEALTH_TIMEOUT_MS = 6_000;
+
+/** Whether the scan server answers. The demo backend runs on one machine, so it is sometimes simply off. */
+export async function backendOnline(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_URL}/api/health`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function getScan(jobId: string): Promise<Job> {
   return request(`/api/scans/${encodeURIComponent(jobId)}`);
 }
