@@ -1,0 +1,1148 @@
+{
+  "labels": "reference_labels_claude.json",
+  "split": "test",
+  "stratified": true,
+  "skipped": [],
+  "split_ids": {
+    "dan-luu-03": "test",
+    "joes-pizza-08": "test",
+    "paul-graham-08": "test",
+    "simon-willison-04": "test",
+    "basecamp-04": "test",
+    "excalidraw-06": "test",
+    "simon-willison-01": "test",
+    "basecamp-01": "test",
+    "basecamp-03": "test",
+    "basecamp-06": "test",
+    "basecamp-08": "test",
+    "dan-luu-01": "test",
+    "dan-luu-04": "test",
+    "dan-luu-07": "test",
+    "dan-luu-09": "test",
+    "excalidraw-03": "test",
+    "excalidraw-05": "test",
+    "excalidraw-08": "test",
+    "joes-pizza-01": "test",
+    "joes-pizza-03": "test",
+    "joes-pizza-05": "test",
+    "joes-pizza-07": "test",
+    "paul-graham-01": "test",
+    "paul-graham-03": "test",
+    "paul-graham-05": "test",
+    "paul-graham-09": "test",
+    "plausible-02": "test",
+    "plausible-05": "test",
+    "plausible-07": "test",
+    "simon-willison-03": "test",
+    "simon-willison-07": "test",
+    "simon-willison-09": "test"
+  },
+  "model": "mistralai/mistral-large-4-1t-a52b",
+  "reasoning_effort": "medium",
+  "at": "2026-11-28T08:38:49+00:00",
+  "criteria": {
+    "correct": {
+      "n": 32,
+      "agreement": 0.90625,
+      "kappa": 0.6756756756756757,
+      "kappa_95": [
+        0.24528301886792453,
+        1.0
+      ],
+      "counts": {
+        "both_yes": 25,
+        "both_no": 4,
+        "judge_yes_ref_no": 0,
+        "judge_no_ref_yes": 3
+      },
+      "reference_no": 4,
+      "kappa_reliable": false,
+      "trusted": false
+    },
+    "relevant": {
+      "n": 32,
+      "agreement": 0.84375,
+      "kappa": 0.3548387096774194,
+      "kappa_95": [
+        -0.1076923076923077,
+        0.7837837837837838
+      ],
+      "counts": {
+        "both_yes": 25,
+        "both_no": 2,
+        "judge_yes_ref_no": 3,
+        "judge_no_ref_yes": 2
+      },
+      "reference_no": 5,
+      "kappa_reliable": true,
+      "trusted": false
+    },
+    "actionable": {
+      "n": 32,
+      "agreement": 0.96875,
+      "kappa": 0.0,
+      "kappa_95": [
+        0.0,
+        1.0
+      ],
+      "counts": {
+        "both_yes": 31,
+        "both_no": 0,
+        "judge_yes_ref_no": 0,
+        "judge_no_ref_yes": 1
+      },
+      "reference_no": 0,
+      "kappa_reliable": false,
+      "trusted": false
+    },
+    "useful": {
+      "n": 32,
+      "agreement": 0.84375,
+      "kappa": 0.5652173913043478,
+      "kappa_95": [
+        0.1724137931034483,
+        0.8904109589041096
+      ],
+      "counts": {
+        "both_yes": 22,
+        "both_no": 5,
+        "judge_yes_ref_no": 2,
+        "judge_no_ref_yes": 3
+      },
+      "reference_no": 7,
+      "kappa_reliable": true,
+      "trusted": false
+    }
+  },
+  "latency_s": {
+    "median": 141.80579207278788,
+    "max": 954.4647768735886
+  },
+  "tokens_per_finding": 3630.59375,
+  "rows": [
+    {
+      "key": "ad6ae2da122def75e28f8ea703a7ac46e49e353b",
+      "id": "basecamp-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the core claim: home.facts.links.3 shows the 'Want an account? Sign up free' link has above_fold: false on mobile (visible: false), while home.desktop.facts.links.3 shows the same link has above_fold: true on desktop (visible: true with box coordinates). The values match the finding's statement that the sign-up link is below the fold on phone but visible at the top on laptop.",
+        "relevant": "For a SaaS business like Basecamp, the sign-up CTA is the primary conversion action. The evidence shows this critical button is hidden below the fold on mobile while visible on desktop, directly impacting mobile visitors' ability to start an account. This is a concrete conversion barrier, not a measurement artifact or normal page behavior.",
+        "actionable": "The fix names a specific, implementable change: 'Add a prominent \"Sign up free\" button next to the tour button in the mobile hero.' It identifies the exact location (mobile hero), the element to add (sign up button), and its placement (next to the existing tour button), giving the developer everything needed to make the change."
+      },
+      "seconds": 296.841676668264,
+      "tokens": {
+        "prompt_tokens": 1188,
+        "completion_tokens": 2574,
+        "total_tokens": 3762
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "7e376e731ad8af8c8a09e98c2998f1f8d3632355",
+      "id": "basecamp-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly supports the claim: home.facts.links.3 shows the link text \"Want an account? Sign up free\" with href https://basecamp.com/pricing, and home.facts.links.12 confirms \"Pricing & trial\" points to the same URL. The finding accurately describes the destination mismatch.",
+        "relevant": "For a SaaS business like Basecamp, the free trial/sign-up path is the primary conversion goal. A link labeled \"Sign up free\" that routes to a pricing page instead of the sign-up form creates friction in the exact flow the business depends on, so the claimed drop-off impact matters to this site type.",
+        "actionable": "The fix names two specific changes: repoint the identified link's href to the trial sign-up form, or change its text to \"See pricing and start free\". Both target the exact element cited (the link with text \"Want an account? Sign up free\") and can be implemented directly by a developer."
+      },
+      "seconds": 488.8779954435304,
+      "tokens": {
+        "prompt_tokens": 1131,
+        "completion_tokens": 2683,
+        "total_tokens": 3814
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "86945849f5923718cb41e90e2c61483761b8350e",
+      "id": "basecamp-04",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows a 'Menu' button above the fold on the phone view (home.facts.buttons.0) while the laptop view shows 'Pricing & trial', 'Features', and 'Paths' links above the fold (home.desktop.facts.links.12-14). This supports the claim that mobile hides the navigation behind a Menu button while desktop exposes these links directly.",
+        "relevant": "For a SaaS business, pricing and features are critical for product evaluation and conversion. Mobile visitors having to open a menu to find pricing adds friction to the conversion path, which matters directly to this business type's customers.",
+        "actionable": "The fix names a specific change: display Pricing and Features links directly in the mobile top bar rather than only inside the Menu toggle. This is a concrete, implementable instruction for a developer."
+      },
+      "seconds": 197.78551743924618,
+      "tokens": {
+        "prompt_tokens": 1213,
+        "completion_tokens": 3745,
+        "total_tokens": 4958
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "01a624fa11ffc304cd645d03a38d0f116fe5a396",
+      "id": "basecamp-06",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows seo.page.title is exactly \"Basecamp\" with title_length 8, confirming the title contains only the brand name and no words describing the product category (project management software).",
+        "relevant": "For a SaaS business, the page title is the primary headline in search results and browser tabs; a brand-only title fails to match category keywords (e.g., \"project management\") that new customers search for, directly impacting organic findability and click-through rates.",
+        "actionable": "The fix names the specific element (the page title) and provides a concrete rewrite example (\"Basecamp: project management and team communication\") that the owner or developer can implement immediately without further searching."
+      },
+      "seconds": 99.9937011776492,
+      "tokens": {
+        "prompt_tokens": 1268,
+        "completion_tokens": 1508,
+        "total_tokens": 2776
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "032b2346c6747dd4d1f41812deb3a2637d028078",
+      "id": "basecamp-08",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows that a 'Take a 3-minute tour' button is above the fold and that a pricing link is not, but it does not show that no other above-fold actions (such as a free-trial button) exist. Citing only button index 1 and link index 4 does not support the absolute claim that the tour is the 'only' above-fold action on the phone page.",
+        "relevant": "For a SaaS business, making the free-trial or sign-up path immediately visible above the fold directly affects conversion of ready buyers, which is central to how the business acquires customers.",
+        "actionable": "The fix names a specific, concrete change: add a free-trial button beside the existing tour button in the hero section, which the owner or a developer can implement directly without further searching."
+      },
+      "seconds": 261.0272780256346,
+      "tokens": {
+        "prompt_tokens": 1206,
+        "completion_tokens": 4287,
+        "total_tokens": 5493
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "aeeba0d5307affa838c077061b7c5dffbe470bdf",
+      "id": "dan-luu-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows seo.page.meta_description is null and meta_description_length is 0, which directly confirms the claim that the homepage has no meta description. The impact statement about search engines generating their own snippets is the standard behavior when this tag is absent.",
+        "relevant": "Danluu.com is a personal blog (general type) that relies on search traffic. Meta descriptions control how listings appear in search results, directly affecting click-through rates. For a content site, controlling the snippet is a meaningful findability concern, not trivia.",
+        "actionable": "The fix names a specific change: add a meta description tag containing a single sentence describing the blog. This tells the owner exactly what element to add and what content to include, analogous to the rubric's example of adding a meta description naming specific content."
+      },
+      "seconds": 35.362655009143054,
+      "tokens": {
+        "prompt_tokens": 1056,
+        "completion_tokens": 1174,
+        "total_tokens": 2230
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "66b94e46dc71879cc681b702fde0979acdce6de5",
+      "id": "dan-luu-03",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence confirms no email links (email_links: []) and no images (images.total: 0), but it provides no data about phone links, so the claim that there is 'no phone link' is not shown by the cited values. Additionally, the text evidence is truncated ('…'), so it cannot definitively confirm the absence of about text on the homepage.",
+        "relevant": "For a personal blog/general site where the author's identity and accountability are central to the writing, the ability for readers to verify the author or make contact (via an about page or email) directly affects trust and engagement, so the point matters to this kind of site.",
+        "actionable": "The fix names a specific change: create a short about page containing the author's name and a contact address, and add a link to it from the top of the homepage. This is a concrete, implementable action."
+      },
+      "seconds": 954.4647768735886,
+      "tokens": {
+        "prompt_tokens": 1222,
+        "completion_tokens": 4567,
+        "total_tokens": 5789
+      },
+      "reference": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "3953f052026e00679a9d2946f4c7cb974de54254",
+      "id": "dan-luu-04",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows a visible internal link on the home page with the exact text 'Major errors on this blog (and their corrections)' pointing to https://danluu.com/corrections/, which directly supports the claim that the site links to this corrections archive.",
+        "relevant": "For a general personal blog, publicly documenting errors and corrections is a meaningful trust signal that affects reader confidence in the content, so this strength matters to this type of site.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly accepts as actionable for a strength finding, instructing the owner not to remove this trust-building element."
+      },
+      "seconds": 68.65310209523886,
+      "tokens": {
+        "prompt_tokens": 1050,
+        "completion_tokens": 1815,
+        "total_tokens": 2865
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "e58ad9773c98e678feb6f117777a315fb9a6e9fb",
+      "id": "dan-luu-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence exactly matches the claim: performance_score is 100, lcp_ms is 1260, and cls is 0, supporting the statement that the homepage loads fast with no layout shift.",
+        "relevant": "For a general/personal blog, fast load times and zero layout shift directly affect reader experience, especially on slow phones; this is a strength the site should not lose.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly accepts as actionable for a strength finding."
+      },
+      "seconds": 38.8265729425475,
+      "tokens": {
+        "prompt_tokens": 1109,
+        "completion_tokens": 1161,
+        "total_tokens": 2270
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "fa1e733e99c832437c7cf769de5da60df4a8adfe",
+      "id": "dan-luu-09",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence confirms that the first link is 'Patreon posts' and sits near the top of the viewport (y=8), but it only cites the link itself. It does not show the absence of an intro or byline above the post list, so the claim that there is 'no intro or byline' is not supported by the cited values.",
+        "relevant": "For a general blog, a first-time visitor benefits from knowing who writes the site and what it covers; without that context the page can read as an unexplained archive, which affects clarity and engagement for this kind of site.",
+        "actionable": "The fix names a specific change: add one sentence above the post list stating who writes the blog and what it is about. This gives the owner a concrete edit to make without needing to search for the element."
+      },
+      "seconds": 308.2979015232995,
+      "tokens": {
+        "prompt_tokens": 1071,
+        "completion_tokens": 3596,
+        "total_tokens": 4667
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "7b2d3ad439f84b48d5fbaad9de7571d9b33f6ddb",
+      "id": "excalidraw-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows the Sign up link href is https://plus.excalidraw.com/plus with UTM parameters (utm_source, utm_medium, utm_content) and is marked internal: false, confirming it sends visitors to a different subdomain with tracking attached. The link text is simply \"Sign up\", which supports the claim that it explains nothing about what the paid plan adds, especially when contrasted with the adjacent \"Open\" button.",
+        "relevant": "For a SaaS business like Excalidraw, the path from free usage to paid conversion is critical. The evidence shows the primary above-the-fold CTA lacks any value proposition for the upgrade before handing off to the plus subdomain, which directly impacts conversion decisions for this business type.",
+        "actionable": "The fix names specific changes: add a short explanatory line about what the paid plan offers next to the CTA, and relabel the button to reflect that benefit (e.g., instead of just \"Sign up\"). This identifies the exact element (the Sign up link) and the concrete copy change needed, which a developer or marketer can implement."
+      },
+      "seconds": 215.5855847923085,
+      "tokens": {
+        "prompt_tokens": 1279,
+        "completion_tokens": 3297,
+        "total_tokens": 4576
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "18e835e1626f06b1cad78beb81c0a6c064d76f44",
+      "id": "excalidraw-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows the desktop view contains visible, above-the-fold links to the end-to-end encryption blog post and the Excalidraw+ comments page, while the phone view evidence shows only a 'Sign up' link (different utm_content) and none of the two trust links, supporting the claim that the phone layout omits them.",
+        "relevant": "Excalidraw is a SaaS whiteboard where users store diagrams; end-to-end encryption and collaboration features are core trust signals. Mobile visitors missing these proof points at the moment of deciding whether to trust the tool with their data is a real business impact, not trivia.",
+        "actionable": "The fix names a specific change: render the same encryption blog and Excalidraw+ comments links in the phone layout (optionally collapsed into Help or Sign up), which a developer can implement directly without further searching."
+      },
+      "seconds": 96.6605262355879,
+      "tokens": {
+        "prompt_tokens": 1363,
+        "completion_tokens": 1975,
+        "total_tokens": 3338
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "e837f9ce3dbda5184d046346cf2a6586c7e02514",
+      "id": "excalidraw-06",
+      "answers": {
+        "correct": true,
+        "relevant": false,
+        "actionable": false
+      },
+      "reasons": {
+        "correct": "The cited evidence shows three identical console error messages exactly matching the finding's claim that the console reports repeated 'Permissions policy violation: unload is not allowed' errors.",
+        "relevant": "The evidence shows the browser is blocking the unload handler ('not allowed'), which means it is not actually delaying navigation as the finding claims. Console noise on a functional SaaS app is a developer concern, not a demonstrated customer impact, and nothing in the evidence shows visitors are affected or that real errors are being masked in a way that matters to this business.",
+        "actionable": "The fix instructs to 'replace the unload handlers' but does not identify which file, script, or component contains them, requiring the developer to search the codebase first rather than making a specific, located change."
+      },
+      "seconds": 256.0950136994943,
+      "tokens": {
+        "prompt_tokens": 1061,
+        "completion_tokens": 3944,
+        "total_tokens": 5005
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": false,
+        "actionable": false,
+        "useful": false
+      }
+    },
+    {
+      "key": "6efc04ffbd137b6c1c9ab3ff0c5ab4e09f665a61",
+      "id": "excalidraw-08",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence confirms title_length is 21 and meta_description_length is 127. The title 'Excalidraw Whiteboard' and the meta description both identify the product, with the meta description explicitly calling it a 'collaborative whiteboard tool', so the claim is supported.",
+        "relevant": "For a SaaS business like Excalidraw, the title and meta description shown in search results and shared links directly affect click-through rates and how clearly the product is understood, so maintaining them matters.",
+        "actionable": "The fix 'Keep it' is a specific instruction to preserve the current good practice, which the rubric explicitly counts as actionable for a strength."
+      },
+      "seconds": 125.75704586226493,
+      "tokens": {
+        "prompt_tokens": 1429,
+        "completion_tokens": 2056,
+        "total_tokens": 3485
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "1df156188442283aaf549df05fa8f10c4167cf44",
+      "id": "joes-pizza-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows h1_count: 0 and h1_visible_count: 0, confirming no H1 exists. It also shows a visible level-3 heading containing a long story-like paragraph about Joe's Pizza history, matching the claim that the only prominent heading is a long H3 rather than a short H1.",
+        "relevant": "For a restaurant, a clear H1 stating the business name and type (e.g., 'Joe's Pizza - Greenwich Village') is essential for both local SEO and immediate visitor comprehension. Without it, the homepage fails to quickly communicate what the business is, which directly affects how customers find and perceive the restaurant.",
+        "actionable": "The fix names specific changes: add one short H1 above the existing story text (specific element and location) and split the long story paragraph into shorter text (specific content edit). An owner or developer can implement this directly without searching for the problem."
+      },
+      "seconds": 64.87276256363839,
+      "tokens": {
+        "prompt_tokens": 1216,
+        "completion_tokens": 1678,
+        "total_tokens": 2894
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "3a6811e4f6d6f27f83ed36de5cba5a72ded11efc",
+      "id": "joes-pizza-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly supports the claim: seo.page.h1_count is 0 and h1_visible_count is 0, confirming no H1 exists. The home.facts.headings.0.level value of 3 shows the first (and only cited) heading is level-3, matching the claim that the page's heading structure lacks an H1 and relies on a lower-level heading.",
+        "relevant": "For a restaurant like Joe's Pizza, local search visibility is critical. A missing H1 weakens local SEO (e.g., 'pizza Greenwich Village') and harms screen-reader accessibility, both of which directly affect how customers find and use the site. This is not trivia; it impacts the business's ability to attract local diners.",
+        "actionable": "The fix names a specific, implementable change: add an H1 element containing the shop name, neighborhood, and signature slice. This gives the owner or developer a concrete instruction rather than a vague 'improve SEO' suggestion."
+      },
+      "seconds": 241.95909961685538,
+      "tokens": {
+        "prompt_tokens": 1166,
+        "completion_tokens": 3477,
+        "total_tokens": 4643
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "44c7645b298812a90184fee186881dc08df6f73b",
+      "id": "joes-pizza-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows the cart link text is '0' (a bare number, not a descriptive label) and the Instagram and locations links have empty text (''), which supports the claim that these links lack readable, descriptive text. The impact statement correctly notes the cart 'reads only as a number'.",
+        "relevant": "For a restaurant, customers rely on clear navigation to find locations, place orders (cart), and connect on social media. Screen-reader accessibility and scannable link text directly affect whether visitors can use the site, so this matters to this business.",
+        "actionable": "The fix names the specific elements (cart link, social links) and gives concrete examples of the labels to add ('Cart', \"Joe's Pizza on Instagram\"), which a developer can implement directly (e.g., via aria-label or visible text)."
+      },
+      "seconds": 166.73638981487602,
+      "tokens": {
+        "prompt_tokens": 1182,
+        "completion_tokens": 2081,
+        "total_tokens": 3263
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "cf5e33e4cfcf5824eaf4ac48a0137ec4eccf5d57",
+      "id": "joes-pizza-07",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited homepage text explicitly includes the address '7 Carmine Street' and an 'Open Menu' link, directly contradicting the claim that the page shows 'no menu... or location details'. The evidence shows location information is present and a menu is accessible.",
+        "relevant": "For a restaurant, customers need to know what food is offered, prices, opening hours, and where to find the shop to make a visit decision. These details directly impact whether a visitor becomes a customer.",
+        "actionable": "The fix names specific elements to add (menu highlight with prices, opening hours, address) and specifies the location (homepage), giving the owner or developer a concrete change to implement."
+      },
+      "seconds": 110.2159029589966,
+      "tokens": {
+        "prompt_tokens": 1710,
+        "completion_tokens": 1988,
+        "total_tokens": 3698
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "e4b72390ffd7c3624b1e5004985710466d421a30",
+      "id": "joes-pizza-08",
+      "answers": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited text ends mid-word ('street sli'), but per the rubric, text cut at a fixed length in the evidence is how the tool stores it, not proof that the page truncates the heading. The values do not show the page actually cuts the text off, so the claim is not supported.",
+        "relevant": "Since the truncation is a tool storage artifact rather than an actual page fault, the claimed impact (a visitor seeing a broken heading) does not follow. This is normal for how pages are measured, not a defect affecting the restaurant's customers.",
+        "actionable": "The fix names a specific change: shorten the heading and let it wrap so the whole sentence is readable at both sizes, which the owner or developer could implement."
+      },
+      "seconds": 222.10432241298258,
+      "tokens": {
+        "prompt_tokens": 1238,
+        "completion_tokens": 3837,
+        "total_tokens": 5075
+      },
+      "reference": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "690827da2e4e020277636248370482c70edbe257",
+      "id": "paul-graham-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the claim: seo.page.h1_count is 0 (and h1_visible_count is 0), and home.facts.headings is an empty array, confirming the homepage has no h1 and no detected headings.",
+        "relevant": "For a general/personal content site like paulgraham.com, heading structure matters for accessibility (screen reader navigation) and SEO (search engines understanding page hierarchy). The impact on screen readers and search engines getting a flat list instead of a clear page title is a real consequence for this type of site.",
+        "actionable": "The fix names a specific change: wrap the top line of the page (e.g., the 'Paul Graham' name or tagline) in a real h1 element and mark nav sections as headings. This tells the owner exactly which element to modify and what to put in it."
+      },
+      "seconds": 107.74351468216628,
+      "tokens": {
+        "prompt_tokens": 1102,
+        "completion_tokens": 1305,
+        "total_tokens": 2407
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "f4f727ff818556bd22c58c71bf9288872a812738",
+      "id": "paul-graham-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly shows meta_description: null and meta_description_length: 0, confirming the homepage has no meta description. It also shows title: \"Paul Graham\" with title_length: 11, supporting the claim about the short title. The causal link to search listings is a standard SEO consequence of the missing tag.",
+        "relevant": "Paul Graham's site is a well-known essay/personal site (general type) that relies on organic search traffic to surface essays and the author. A missing meta description affects how the site appears in Google/Bing results, impacting click-through rates for both branded and topic searches, which matters for this content-driven site.",
+        "actionable": "The fix names a specific, concrete change: write a one-sentence meta description describing the site's content and add it to the homepage <head>. This tells the owner exactly what to do and where, without requiring them to search for the problem."
+      },
+      "seconds": 95.28864233568311,
+      "tokens": {
+        "prompt_tokens": 1177,
+        "completion_tokens": 2215,
+        "total_tokens": 3392
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "76e3349b27f2f4a0535192b13f4fac98b7c91340",
+      "id": "paul-graham-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows cls: 0 and tbt_ms: 4, which exactly matches the claim of cumulative layout shift 0 and total blocking time 4 ms. The interpretation that this means text and links stay stable during load is accurate.",
+        "relevant": "Paul Graham's site is a text-heavy blog that readers access on mobile devices. A CLS of 0 prevents the specific harm of users tapping wrong links due to shifting content, which is a real UX benefit for this type of content site that should be preserved.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength finding."
+      },
+      "seconds": 23.585671924985945,
+      "tokens": {
+        "prompt_tokens": 1076,
+        "completion_tokens": 907,
+        "total_tokens": 1983
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "dcbc8a808e45ec70e8d317ca0df4ba55511ccb95",
+      "id": "paul-graham-08",
+      "answers": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited phone link (home.facts.links.6) is marked visible: false with text \"YC\", not \"Get funded by Y Combinator\", so the evidence does not show that phone visitors see or click a link to the general homepage; the impact claim is unsupported.",
+        "relevant": "The evidence shows the phone link is not visible (visible: false, box: null), so nothing indicates any visitor is affected; for a general personal site, this specific external conversion path is not shown to matter.",
+        "actionable": "The fix names a concrete change: point the phone version's YC link at http://ycombinator.com/apply.html (the same URL the desktop link uses), which a developer can implement directly."
+      },
+      "seconds": 271.6875447919592,
+      "tokens": {
+        "prompt_tokens": 1134,
+        "completion_tokens": 3612,
+        "total_tokens": 4746
+      },
+      "reference": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "151c5ec894cd58f92263e2e59cb8e5d32bba0667",
+      "id": "paul-graham-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the claim: links.counts.ok shows 40 links in the 'ok' state (meaning all checked links resolved successfully with no failed requests or error responses among them), and home.facts.images.broken: 0 confirms no broken images. The missing_alt count of 4 is unrelated to broken images and does not contradict the claim.",
+        "relevant": "For a general content site like an essay blog, functional links are critical for user experience—readers need to navigate between articles and external references without hitting dead ends. This is a strength the site should preserve, as broken links would directly frustrate visitors trying to consume content.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly designates as actionable for strength findings, as it instructs the owner to maintain the current working state rather than change anything."
+      },
+      "seconds": 174.7934484090656,
+      "tokens": {
+        "prompt_tokens": 1023,
+        "completion_tokens": 2374,
+        "total_tokens": 3397
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "a40afd6c126c71ce8563cd6c50a5ad1ffa51dfa8",
+      "id": "plausible-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence confirms h1_count: 1, h1_visible_count: 1, and the exact H1 text 'Easy to use and privacy-friendly Google Analytics alternative' (level 1, visible: true). The meta_description_length is 151, and the meta description text ('...Google Analytics alternative... privacy of your visitors is respected') does convey the same privacy-focused analytics-alternative offer as the H1.",
+        "relevant": "For a SaaS business like Plausible, a single clear H1 and matching meta description that immediately communicate the product's core value (privacy-friendly analytics alternative) directly affect visitor comprehension and search-result clarity. This is a strength worth preserving for this business type.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly accepts as actionable for a strength finding."
+      },
+      "seconds": 84.68683898448944,
+      "tokens": {
+        "prompt_tokens": 1443,
+        "completion_tokens": 1041,
+        "total_tokens": 2484
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "c000bc4f173835cb81d15a63e67aac35b3e5aef5",
+      "id": "plausible-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows two distinct 'Start free trial' links pointing to /register: one in home.facts (visible: false, consistent with a mobile footer placement) and one in home.desktop.facts (visible: true, above_fold: true, consistent with a header placement). The Login (/login) and My dashboard (/sites) links are also present as cited, confirming the claim that returning-user alternatives exist alongside the repeated trial CTA.",
+        "relevant": "For a SaaS business, conversion depends on exposing the trial offer to new visitors while keeping login/dashboard access obvious for existing customers. This dual-path pattern directly serves both acquisition and retention, making it a strength worth preserving for this business type.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly accepts as actionable for a strength finding."
+      },
+      "seconds": 123.120486269705,
+      "tokens": {
+        "prompt_tokens": 1239,
+        "completion_tokens": 1461,
+        "total_tokens": 2700
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "d85c70c5dc1d617747a2e9488708eed0c1f502f3",
+      "id": "plausible-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows home.facts.buttons.0.text is an empty string (\"\") for a button located in the above-fold header area (box [364, 32, 40, 40], typical of a mobile hamburger menu), which directly supports the claim that the button has no text label.",
+        "relevant": "For a SaaS business like Plausible.io, web accessibility is a legal and ethical requirement; an unnamed mobile menu button blocks screen-reader and voice-control users from navigating the site, directly affecting customers and prospects with disabilities.",
+        "actionable": "The fix names a specific, implementable change: add an accessible name to that exact button using aria-label=\"Open menu\" (or similar), which a developer can apply without further searching."
+      },
+      "seconds": 157.85453828331083,
+      "tokens": {
+        "prompt_tokens": 1021,
+        "completion_tokens": 2633,
+        "total_tokens": 3654
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b88d932247cecef995b8de3cc70842ef037a1103",
+      "id": "simon-willison-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows href https://10xn.link/simon-workos with internal:false (a third-party domain), text \"See how it works\", and above_fold:true, which directly supports the claim that a visible above-the-fold link points to an opaque third-party domain rather than the sponsor's site.",
+        "relevant": "For a personal blog (general), the author's trustworthiness is the primary asset; an above-the-fold sponsored link that hides its destination weakens reader trust in the ad placement, which directly matters to this site's audience and reputation.",
+        "actionable": "The fix names specific, concrete changes for the identified element: either change the href to point directly at workos.com or add the destination domain text next to the \"See how it works\" link."
+      },
+      "seconds": 241.31498091388494,
+      "tokens": {
+        "prompt_tokens": 1224,
+        "completion_tokens": 4250,
+        "total_tokens": 5474
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "77e299581a22efb3c3406229c3274f1ab0b323d4",
+      "id": "simon-willison-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows exactly 27 total images with 0 missing alt text and 0 broken, which directly supports the claim that all 27 images have alt text and none are broken.",
+        "relevant": "For a general blog, image accessibility (alt text for screen readers) and functioning images directly affect the reading experience for visitors using assistive technologies or on slow connections; this is a strength the site should not lose.",
+        "actionable": "The fix 'Keep it' is a specific instruction to maintain the current accessible state, which the rubric explicitly accepts as actionable for strengths."
+      },
+      "seconds": 59.47480960562825,
+      "tokens": {
+        "prompt_tokens": 989,
+        "completion_tokens": 952,
+        "total_tokens": 1941
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b3586b6e6cfe0d9a0cc662cf4953c48027029453",
+      "id": "simon-willison-04",
+      "answers": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence confirms the phone page height (30623 px) and shows a dated post heading at y=23305, but it never shows the position or even the existence of the 'Highlights block'. The claim that this block sits below every dated post is therefore not supported by the cited values.",
+        "relevant": "The site is a personal blog (general type). The rubric explicitly notes that a long homepage is normal for a blog; a dated-post archive taking up most of the page is expected behavior, and burying a secondary 'Highlights' block below the main archive does not by itself harm visitors or findability for this kind of site.",
+        "actionable": "The fix names specific elements (the Highlights and Monthly briefing blocks) and a concrete change (move them into the top screen, above the dated post list), which the owner or a developer could implement directly."
+      },
+      "seconds": 217.9893267005682,
+      "tokens": {
+        "prompt_tokens": 1143,
+        "completion_tokens": 3680,
+        "total_tokens": 4823
+      },
+      "reference": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "4f4e7989b9b8b6397abee15c98fe1365a9327f4c",
+      "id": "simon-willison-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence explicitly shows meta_description: null in both home.facts and seo.page (with meta_description_length: 0), and structured_data_types: [] in both locations, directly supporting the claim that the homepage lacks both a meta description and structured data.",
+        "relevant": "For a personal blog (general business type) that relies on organic search traffic, meta descriptions directly affect click-through rates from search results, and structured data helps search engines understand the content. The impact on search visibility is concrete and matters for how visitors find the site.",
+        "actionable": "The fix names specific, concrete changes: write a one-sentence meta description describing the blog's topics and audience, and add a Person/Blog schema block. This tells the owner exactly what to implement rather than giving vague advice like 'improve SEO'."
+      },
+      "seconds": 54.19158354960382,
+      "tokens": {
+        "prompt_tokens": 1291,
+        "completion_tokens": 1062,
+        "total_tokens": 2353
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b3963063ca66b61f728f1f4aa2cc7c0ed64753a4",
+      "id": "simon-willison-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly supports every claim: performance_score is 100, lcp_ms is 1498 (well under the 2.5s 'good' threshold), and missing_alt is 0 out of total 27 images. The impact statement accurately reflects these values—fast load for mobile readers and full alt-text coverage for screen readers.",
+        "relevant": "For a general/personal blog, fast mobile performance and image accessibility directly affect reader experience and inclusivity. These are strengths the site should not lose, so flagging them as 'Keep it' is relevant to maintaining the site's quality.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength finding. It names a clear directive (maintain current performance and accessibility standards) rather than a vague suggestion."
+      },
+      "seconds": 36.2240727506578,
+      "tokens": {
+        "prompt_tokens": 1115,
+        "completion_tokens": 1109,
+        "total_tokens": 2224
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    }
+  ]
+}

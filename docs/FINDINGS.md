@@ -184,6 +184,53 @@ Each entry: what was found, how it was detected, the cause, the fix, the evidenc
   blank and repeated keys ignored); disabling the switch fails 3 of them. All 182 tests pass.
 - **Status:** fixed and verified: one call through the adapter was answered by the second key, which has its own allowance, and all 79 model calls of `reply-cap-x3` used it with no fallback model.
 
+### 9. A usefulness judge: built, calibrated on dev, not yet trusted on held-out data
+
+The code checks above measure form, not usefulness. This entry adds an LLM judge for usefulness and checks the judge before
+trusting it.
+
+- **Rubric (`evals/rubric.md`):** three yes/no questions per finding. Correct (true and supported by the cited evidence),
+  relevant (matters to this kind of business), actionable (a specific, doable fix). Useful = all three.
+- **Gold set (`evals/gold.py`, `gold_set.json`):** 63 real findings sampled from `reply-cap-x3` (194 findings), 9 per site over 7
+  sites, near-duplicate titles dropped, seed 7. Each cited value is shown with the record it sits in (`links.3.above_fold` shows
+  which link), since a bare `false` cannot be checked.
+- **Reference labels: from a stronger model, not people.** All 63 were labelled by Claude Opus 5.5 at the user's choice
+  (`reference_labels_claude.json`, kept separate from the human file). A person labelled 3 (`gold_labels.json`); on those 3 the
+  two agree 9/9, all yes, which is weak evidence. Every number below is agreement with Claude's labels, not with people.
+- **Judge (`evals/judge.py`):** Mistral Large 4 on NVIDIA NIM, temperature 0, JSON schema output, one reason per question. A
+  different model family from the agent (DeepSeek), its own prompt written from the rubric, and no import from `app/` (a test
+  enforces this), so it does not reuse the agent's prompt or gate.
+- **Split:** the first random split left test with 3 "not useful" of 35 and no "not actionable". Kappa is unstable with so few
+  negatives, so the 63 were re-split by reference label pattern (`--stratify`): dev 31 / test 32, 7 "not useful" in each.
+  Criteria with fewer than 5 negatives (correct, actionable) are reported by raw agreement and counts, not kappa.
+- **Problems found while building it:** the model always reasons first and spent a 700-token budget on reasoning alone,
+  returning nothing ("none" effort is rejected, the thinking switch is ignored): fixed with an explicit effort and an 8,000
+  budget. A 180 s timeout cut off calls that took up to 504 s, and dropped connections were not retried: fixed, and one failed
+  finding is now skipped and counted instead of aborting the run.
+
+**Results** (medium reasoning effort; kappa with bootstrap 95% interval; n = findings):
+
+| Split | Rubric | Correct agree | Relevant kappa | Actionable agree | Useful agree | Useful kappa |
+|---|---|---|---|---|---|---|
+| dev, n=31 | v1 | 0.94 | 0.00 [0.00, 0.00] | 0.97 | 0.81 | 0.31 [-0.08, 0.71] |
+| dev, n=31 | v2 (tuned on dev) | 0.87 | 0.89 [0.60, 1.00] | 1.00 | 0.94 | 0.82 [0.51, 1.00] |
+| **test, n=32** | **v2, run once** | **0.91** | **0.35 [-0.11, 0.78]** | **0.97** | **0.84** | **0.57 [0.17, 0.89]** |
+
+- **v1 → v2:** with v1 the judge called every dev finding relevant. Rubric v2 says what "not relevant" looks like
+  (speculative impact, measurement artifacts such as a phone page being taller in pixels, by-design choices), that a simpler
+  reading of a value can undo a claim (an in-page anchor is not a broken link), and that "find the script" is not a fix.
+- **Held-out result:** useful kappa 0.57 is below the 0.6 bar set before the run, and the drop from 0.82 on dev shows the v2
+  rules partly fit the dev cases. With 7 negatives per split the intervals are wide; the test number is the honest one.
+- **The reference is noisy too.** In about 4 of the 9 test disagreements the judge looks right: joes-pizza-07 claims "no
+  location details" while the cited text includes the address, and two findings whose reference note says the claim is not
+  cited are still labelled correct. Re-labelling them now would be tuning on test, so they stand; it means agreement with this
+  reference understates the judge as much as it may overstate it.
+- **Cost:** median 142 s and about 3,600 tokens per finding on test (free NIM tier, shared key; runs were scheduled so they
+  did not overlap another project's).
+- **Status:** judge built and calibrated; **not trusted** for scoring the agent (useful kappa 0.57 < 0.6 on held-out data). The
+  planned baseline usefulness and before/after agent change are not done, since a score from an untrusted judge would not mean
+  much. Next: more labelled findings with more negatives (ideally some labelled by a person), then a fresh held-out test.
+
 ## Experiments
 
 All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-flash:free`, prompt hash `b3481a4c`).
@@ -212,7 +259,8 @@ All ran on dataset `glass-box-sites` (8 sites, quick tier, model `deepseek-v4.1-
 - **Naming:** a finished scan's outcome is `"incomplete"`, a leftover from the first commit (`fb59294`, "Later scan steps not
   built yet"). It is used by the UI, the corpus file, the baseline and tests, so a rename is one coordinated change.
 - **Eval limits:** the three finding checks only measure whether output is well formed (real evidence, no duplicates, digits).
-  They can all pass while the findings are useless. Measuring usefulness needs a rubric or an LLM judge.
+  They can all pass while the findings are useless. A rubric and an LLM judge for usefulness now exist (finding 9), but
+  the judge is not yet trusted on held-out data.
   `numbers_in_digits` is also circular by design: it imports the same pattern (`NUMBER_WORDS`) the gate now enforces, so
   1.00 after the gate change shows the gate works, not that the model got better.
 - **Step limit:** in `reply-cap-x3`, 16 of 21 scans still ended at the 12-call limit instead of finishing.
@@ -254,9 +302,12 @@ PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability py
 - **Sample size:** "My first breakdown, from 36 calls, ranked a 3% problem first. With 230 calls the real cause was clear. I now say how big the sample is before I act on it."
 - **Hidden cost:** "Quality scores did not show that half the tool budget went to rejected calls. I track rejections and steps
   next to quality."
-- **Limits:** "My code checks only measure well-formedness, not usefulness, and most scans still end at the step limit. My
-  digit score is 1.00 because the gate and the eval share one pattern, so it proves the gate works, not that the model
-  improved. Next I would hand-label a sample of findings and report precision, or add an LLM judge."
+- **Limits:** "My code checks only measure well-formedness, and most scans still end at the step limit. My digit score is
+  1.00 because the gate and the eval share one pattern, so it proves the gate works, not that the model improved."
+- **Judging the judge:** "I built an LLM judge for usefulness, then checked it against reference labels before using it. It
+  scored kappa 0.82 on the split I tuned the rubric on and 0.57 on the held-out split, below the 0.6 bar I set beforehand, so I
+  did not use it to score the agent. The references came from a stronger model with only 3 human spot checks, and some of
+  them look wrong; the next step is more labels, some by a person, and a fresh test set."
 
 ## Resume lines (each is backed by an entry above)
 
@@ -272,3 +323,6 @@ PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006 uv run --group observability py
 - Reduced rejected tool calls per scan from 5.5 to 2.4 (accepted calls 53% to 79%) by letting findings cite several evidence
   paths and raising a reply cap that was cutting off one reply in five. Cost: tokens per scan +84%, per accepted finding
   about +20%. Measured on 24 scans over 8 sites; "accepted" means well-formed and evidence-backed, not verified correct.
+- Built an LLM-judge usefulness eval (rubric, 63-finding gold set, a judge from a different model family) and validated it
+  against reference labels from a stronger model (Claude), spot-checked by a person on 3 findings: kappa 0.82 on the tuning
+  split, 0.57 on the held-out split, below the preset 0.6 bar, so it is documented as not yet trusted.
