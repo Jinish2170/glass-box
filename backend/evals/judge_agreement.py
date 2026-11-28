@@ -91,13 +91,14 @@ def main() -> None:
     report = {
         "split": args.split,
         "model": judge.model,
+        "reasoning_effort": judge.effort,
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "criteria": compare(human, verdicts),
         "latency_s": {"median": statistics.median(r["seconds"] for r in rows), "max": max(r["seconds"] for r in rows)},
         "tokens_per_finding": statistics.mean(sum(r["tokens"].get(k, 0) for k in ("prompt_tokens", "completion_tokens")) for r in rows),
         "rows": rows,
     }
-    out = HERE / "judge_results" / f"agreement-{args.split}-{datetime.now(UTC):%Y%m%d-%H%M%S}.json"
+    out = HERE / "judge_results" / f"agreement-{args.split}-{judge.effort}-{datetime.now(UTC):%Y%m%d-%H%M%S}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
     for c, m in report["criteria"].items():

@@ -32,7 +32,8 @@ def fake(answers: dict[str, bool]):
     return transport, sent
 
 
-def test_judge_parses_answers_and_reports_useful_only_when_all_three_yes():
+def test_judge_parses_answers_and_reports_useful_only_when_all_three_yes(monkeypatch):
+    monkeypatch.delenv("JUDGE_REASONING_EFFORT", raising=False)
     transport, sent = fake({"correct": True, "relevant": True, "actionable": False})
     verdict = Judge(transport=transport, model="test-model")(FINDING)
     assert verdict.answers == {"correct": True, "relevant": True, "actionable": False}
@@ -40,7 +41,7 @@ def test_judge_parses_answers_and_reports_useful_only_when_all_three_yes():
     assert verdict.tokens == {"prompt_tokens": 900, "completion_tokens": 120}
     body = sent[0]
     assert body["temperature"] == 0 and body["model"] == "test-model"
-    assert body["reasoning_effort"] == "low"
+    assert body["reasoning_effort"] == "medium" and body["max_tokens"] == 8000
     assert "business type: restaurant" in body["messages"][1]["content"]
     assert "home.contact.phone_links: []" in judge_prompt(FINDING)
 
