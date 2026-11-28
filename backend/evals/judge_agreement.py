@@ -114,11 +114,17 @@ def load_cache() -> dict[str, dict[str, Any]]:
     return {row["key"]: row for row in map(json.loads, CACHE.read_text().splitlines()) if row}
 
 
-def judged(judge: Judge, finding: dict[str, Any], cache: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def judged(judge: Judge, finding: dict[str, Any], cache: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
+    """The judge's verdict, from the cache when this exact question was asked before. None when the provider fails
+    even after retries: that finding is skipped and counted, rather than losing the whole run."""
     key = cache_key(judge, finding)
     if key in cache:
         return cache[key]
-    v: Verdict = judge(finding)
+    try:
+        v: Verdict = judge(finding)
+    except RuntimeError as error:
+        print(f"skipped {finding['id']}: {error}")
+        return None
     row = {"key": key, "id": finding["id"], "answers": v.answers, "reasons": v.reasons, "seconds": v.seconds, "tokens": v.tokens}
     with CACHE.open("a") as out:
         out.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -143,13 +149,19 @@ def main() -> None:
     judge = Judge()
     cache = load_cache()
     with ThreadPoolExecutor(max_workers=args.concurrency) as pool:
-        rows = list(pool.map(lambda f: judged(judge, f, cache), chosen))
+        answered = list(pool.map(lambda f: judged(judge, f, cache), chosen))
+    skipped = [f["id"] for f, r in zip(chosen, answered) if r is None]
+    chosen = [f for f, r in zip(chosen, answered) if r is not None]
+    rows = [r for r in answered if r is not None]
+    if skipped:
+        print(f"{len(skipped)} findings skipped after provider failures: {', '.join(skipped)} (re-run to retry them)")
     reference = [with_useful({c: labels[f["id"]][c] for c in CRITERIA}) for f in chosen]
     verdicts = [with_useful(r["answers"]) for r in rows]
     report = {
         "labels": args.labels.name,
         "split": args.split,
         "stratified": args.stratify,
+        "skipped": skipped,
         "split_ids": {k: v for k, v in split.items() if args.split == "all" or v == args.split},
         "model": judge.model,
         "reasoning_effort": judge.effort,

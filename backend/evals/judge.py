@@ -10,6 +10,7 @@ JUDGE_REASONING_EFFORT (low, medium or high; default medium).
 The key is only ever sent as a request header; it is never logged or written anywhere.
 """
 
+import http.client
 import json
 import os
 import time
@@ -85,7 +86,8 @@ def http_transport(base_url: str, key: str) -> Transport:
             data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
         )
-        with urllib.request.urlopen(request, timeout=180) as response:
+        # Reasoning at medium effort took up to ~8 minutes on a busy provider; a short timeout cut good answers off.
+        with urllib.request.urlopen(request, timeout=600) as response:
             return json.load(response)
 
     return send
@@ -135,7 +137,8 @@ class Judge:
             except urllib.error.HTTPError as error:
                 if error.code not in (429, 500, 502, 503, 504) or attempt == RETRIES:
                     raise RuntimeError(f"judge request failed with HTTP {error.code}") from None
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException):
+                # Includes a dropped connection (RemoteDisconnected), which NIM does under load.
                 if attempt == RETRIES:
                     raise RuntimeError("judge request failed: provider unreachable") from None
             time.sleep(2 * 2**attempt)

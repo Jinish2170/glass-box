@@ -1,0 +1,1115 @@
+{
+  "labels": "reference_labels_claude.json",
+  "split": "dev",
+  "stratified": true,
+  "skipped": [],
+  "split_ids": {
+    "dan-luu-06": "dev",
+    "simon-willison-02": "dev",
+    "plausible-04": "dev",
+    "paul-graham-06": "dev",
+    "excalidraw-02": "dev",
+    "plausible-08": "dev",
+    "simon-willison-05": "dev",
+    "basecamp-02": "dev",
+    "basecamp-05": "dev",
+    "basecamp-07": "dev",
+    "basecamp-09": "dev",
+    "dan-luu-02": "dev",
+    "dan-luu-05": "dev",
+    "dan-luu-08": "dev",
+    "excalidraw-01": "dev",
+    "excalidraw-04": "dev",
+    "excalidraw-07": "dev",
+    "excalidraw-09": "dev",
+    "joes-pizza-02": "dev",
+    "joes-pizza-04": "dev",
+    "joes-pizza-06": "dev",
+    "joes-pizza-09": "dev",
+    "paul-graham-02": "dev",
+    "paul-graham-04": "dev",
+    "paul-graham-07": "dev",
+    "plausible-01": "dev",
+    "plausible-03": "dev",
+    "plausible-06": "dev",
+    "plausible-09": "dev",
+    "simon-willison-06": "dev",
+    "simon-willison-08": "dev"
+  },
+  "model": "mistralai/mistral-large-4-1t-a52b",
+  "reasoning_effort": "medium",
+  "at": "2026-11-28T05:55:22+00:00",
+  "criteria": {
+    "correct": {
+      "n": 31,
+      "agreement": 0.9354838709677419,
+      "kappa": 0.6309523809523809,
+      "kappa_95": [
+        -0.04494382022471864,
+        1.0
+      ],
+      "counts": {
+        "both_yes": 27,
+        "both_no": 2,
+        "judge_yes_ref_no": 1,
+        "judge_no_ref_yes": 1
+      },
+      "reference_no": 3,
+      "kappa_reliable": false,
+      "trusted": false
+    },
+    "relevant": {
+      "n": 31,
+      "agreement": 0.8064516129032258,
+      "kappa": 0.0,
+      "kappa_95": [
+        0.0,
+        0.0
+      ],
+      "counts": {
+        "both_yes": 25,
+        "both_no": 0,
+        "judge_yes_ref_no": 6,
+        "judge_no_ref_yes": 0
+      },
+      "reference_no": 6,
+      "kappa_reliable": true,
+      "trusted": false
+    },
+    "actionable": {
+      "n": 31,
+      "agreement": 0.967741935483871,
+      "kappa": 0.0,
+      "kappa_95": [
+        0.0,
+        1.0
+      ],
+      "counts": {
+        "both_yes": 30,
+        "both_no": 0,
+        "judge_yes_ref_no": 1,
+        "judge_no_ref_yes": 0
+      },
+      "reference_no": 1,
+      "kappa_reliable": false,
+      "trusted": false
+    },
+    "useful": {
+      "n": 31,
+      "agreement": 0.8064516129032258,
+      "kappa": 0.3059701492537315,
+      "kappa_95": [
+        -0.08391608391608388,
+        0.7120743034055727
+      ],
+      "counts": {
+        "both_yes": 23,
+        "both_no": 2,
+        "judge_yes_ref_no": 5,
+        "judge_no_ref_yes": 1
+      },
+      "reference_no": 7,
+      "kappa_reliable": true,
+      "trusted": false
+    }
+  },
+  "latency_s": {
+    "median": 64.67111720703542,
+    "max": 1372.1720686750486
+  },
+  "tokens_per_finding": 2278.5806451612902,
+  "rows": [
+    {
+      "key": "cdca156ac56cef68dfcd81a6f264d0b9bf92903b",
+      "id": "basecamp-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence home.desktop.facts.links.3 shows the link text 'Want an account? Sign up free' with href 'https://basecamp.com/pricing', directly confirming the claim that this sign-up link points to the pricing page rather than an account-creation form.",
+        "relevant": "For a SaaS business, conversion friction at the moment of highest intent (clicking 'Sign up free') directly impacts trial signups and revenue; adding an extra click to a pricing page creates doubt and drop-off where it matters most.",
+        "actionable": "The fix names a specific change: repoint the 'Want an account? Sign up free' link to a real account-creation flow that states the free trial length, while keeping the pricing link as a separate element - a concrete action a developer can implement."
+      },
+      "seconds": 30.862500713206828,
+      "tokens": {
+        "prompt_tokens": 887,
+        "completion_tokens": 1045,
+        "total_tokens": 1932
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "fdabb18ce53c4c617a891e353a9d91463216ec89",
+      "id": "basecamp-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows performance_score: 61, lcp_ms: 3375, tbt_ms: 1013, and speed_index_ms: 8259, which exactly match the values claimed in the title.",
+        "relevant": "For a SaaS business like Basecamp, mobile page speed directly affects conversion and brand perception; slow LCP/TBT on mobile can cause abandonment before users see the product pitch, and contradicts the company's 'easy and reliable' positioning.",
+        "actionable": "The fix names specific elements to change (the long customer video and scrolling project list on the homepage) and a concrete verification step (re-test on PageSpeed Insights mobile until LCP is green), giving the developer clear direction."
+      },
+      "seconds": 28.04960861708969,
+      "tokens": {
+        "prompt_tokens": 955,
+        "completion_tokens": 1000,
+        "total_tokens": 1955
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "dcc7e2f09d9f8b5415ba2d95d8059440474f13a6",
+      "id": "basecamp-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows images_missing_alt: 0 alongside images_total: 69, confirming all 69 images have alt text. The empty arrays for home.problems.console_errors and home.problems.failed_requests directly support the claim of no console errors or failed requests.",
+        "relevant": "For a SaaS business like Basecamp, accessibility (alt text for screen-reader users) and technical reliability (no broken requests or console errors) are critical for legal compliance, inclusive user experience, and maintaining the brand's trust and reliability promise.",
+        "actionable": "The fix 'Keep it' explicitly instructs the owner to maintain the current accessible and error-free state, which the rubric counts as actionable for a strength."
+      },
+      "seconds": 41.577166728675365,
+      "tokens": {
+        "prompt_tokens": 986,
+        "completion_tokens": 1010,
+        "total_tokens": 1996
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "ae8a1a5ca44e46f036a30b9d9b833706126e8c08",
+      "id": "basecamp-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows performance_score: 62 and lcp_ms: 3965, which directly match the claim of a 62 score with a 3965 ms LCP. The impact statement that content takes 'seconds' to appear is supported by the 3965 ms value (nearly 4 seconds).",
+        "relevant": "For a SaaS business like Basecamp, mobile page speed directly affects conversion rates. If visitors abandon before seeing the pitch or call to action due to slow load times, the business loses potential customers, making this highly relevant.",
+        "actionable": "The fix names specific elements to change (trim the hero image, reduce script weight) and includes a verification step (re-run the mobile speed test). This gives the developer concrete direction on which components to optimize rather than a vague 'improve speed' instruction."
+      },
+      "seconds": 64.67111720703542,
+      "tokens": {
+        "prompt_tokens": 857,
+        "completion_tokens": 1604,
+        "total_tokens": 2461
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "d83bdb9ebe3cdebb9b1ff5cc2508ca61f0f6da63",
+      "id": "dan-luu-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly supports both parts of the claim: seo.sitemap.found is false (no sitemap found), and seo.sitemap.tried.0 shows the literal string '{{ site.url }}/sitemap.xml', confirming the check used a template placeholder rather than a resolved URL like 'https://danluu.com/sitemap.xml'.",
+        "relevant": "For a general website with a long archive of posts (as the impact notes), search engine findability directly affects whether readers discover content. A missing sitemap hinders crawling of older articles, which matters to this business type.",
+        "actionable": "The fix names concrete steps: create a working sitemap.xml, include every post in it, and add a reference to its real URL in robots.txt. This is a specific change the owner or developer can implement."
+      },
+      "seconds": 59.84895042795688,
+      "tokens": {
+        "prompt_tokens": 754,
+        "completion_tokens": 1251,
+        "total_tokens": 2005
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "463648cbb84bc582e6c876eb557b44112e9d349d",
+      "id": "dan-luu-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly shows ai_crawlers_allowed values of true for GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, and Applebot-Extended, which exactly supports the claim that robots.txt allows these AI crawlers.",
+        "relevant": "For a general content site (personal blog/writing), discoverability through search engines and AI assistants is essential for reaching new readers, so allowing these crawlers is a meaningful strength to preserve.",
+        "actionable": "The fix 'Keep it' is explicitly defined as actionable for strengths in the rubric, instructing the owner not to block these crawlers."
+      },
+      "seconds": 34.83861969318241,
+      "tokens": {
+        "prompt_tokens": 755,
+        "completion_tokens": 640,
+        "total_tokens": 1395
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "90f8dfbe576546f62b327996309b9d481c80fa88",
+      "id": "dan-luu-06",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited href 'https://danluu.com/#pt' confirms the 'Patreon posts' link points to an anchor on the same homepage, and the empty email_links and phone_links arrays confirm no email or phone contact is present.",
+        "relevant": "For a general/personal blog, a working support link (Patreon) and contact method matter to readers who want to follow or contribute to the writing, directly affecting conversion and audience retention.",
+        "actionable": "The fix names specific changes: repoint the existing link to the real external Patreon page and add a visible contact line or page in the header, both implementable without additional information."
+      },
+      "seconds": 36.06582838483155,
+      "tokens": {
+        "prompt_tokens": 821,
+        "completion_tokens": 1546,
+        "total_tokens": 2367
+      },
+      "reference": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b3febcfb1f2ffb70d5739993e1046ee2fbd5f178",
+      "id": "dan-luu-08",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows h1_count: 0, h1_visible_count: 0, and home.facts.headings: [], which directly confirms the claim that the homepage has no heading elements including no h1.",
+        "relevant": "For a general website/blog, headings are essential for accessibility (screen reader users navigating by headings) and for helping visitors skim and understand the page content, so this matters to the site's audience.",
+        "actionable": "The fix names a specific change: 'mark up one page heading' (add an h1 element) and optionally use subheadings for archive groups, which a developer can implement directly."
+      },
+      "seconds": 25.542449458502233,
+      "tokens": {
+        "prompt_tokens": 813,
+        "completion_tokens": 946,
+        "total_tokens": 1759
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "a17f6226e6393418a5e379dd54220683ef45913a",
+      "id": "excalidraw-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited home.facts.text explicitly contains the warning 'Browser storage can be cleared unexpectedly' and the instruction to save work to a file, directly confirming the claim that the site's own copy warns about potential data loss in browser storage.",
+        "relevant": "For a SaaS whiteboard tool, trust in data persistence is critical for conversion and retention; a prominent data-loss warning on the landing page directly affects a guest's decision to use the tool or sign up, making this highly relevant to the business.",
+        "actionable": "The fix names a specific, implementable change: modify the homepage copy to pair the existing warning with reassurance (privacy and account backup) in the same line, giving the owner exact wording and placement to update."
+      },
+      "seconds": 51.17396209388971,
+      "tokens": {
+        "prompt_tokens": 1059,
+        "completion_tokens": 1857,
+        "total_tokens": 2916
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "26d1ef589031d145a1299bd9af17ffa2aeeea62b",
+      "id": "excalidraw-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows seo.sitemap.entries: 1, which directly supports the claim that the sitemap lists only one entry. The inference that this leaves no sitemap entries for use cases, pricing, or comparisons is a logical consequence of having a single entry.",
+        "relevant": "For a SaaS business like Excalidraw, search visibility for commercial-intent keywords (pricing, features, use cases) is a primary channel for acquiring new users. A sitemap with only the app page severely limits the site's ability to rank for these queries, so the finding matters to this business type.",
+        "actionable": "The fix names concrete page types to create (features, pricing, common use cases) and the specific action of adding them to the sitemap, giving the owner a clear, implementable next step rather than a vague 'improve SEO' suggestion."
+      },
+      "seconds": 320.58032165747136,
+      "tokens": {
+        "prompt_tokens": 838,
+        "completion_tokens": 1624,
+        "total_tokens": 2462
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b9a86cf58307c56d376e94e4790a76c37466f3e9",
+      "id": "excalidraw-04",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the claim: home.facts.links contains only the 'Sign up' link, and both home.contact.email_links and home.contact.phone_links are empty arrays, confirming no privacy, terms, or contact links are present in the collected data.",
+        "relevant": "For a SaaS that stores user drawings and account data, privacy policies, terms of service, and contact information are essential trust signals and often legally required (e.g., GDPR); their absence directly undermines user confidence at the signup decision point.",
+        "actionable": "The fix names a specific, implementable change: add a footer or about link from the canvas pointing to privacy, terms, and a contact address, giving the developer clear direction on what to add and where."
+      },
+      "seconds": 66.76384006720036,
+      "tokens": {
+        "prompt_tokens": 822,
+        "completion_tokens": 1292,
+        "total_tokens": 2114
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "94eff53cc852384fc67482ca1abfd6c57408e1a2",
+      "id": "excalidraw-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows speed.lab.metrics.lcp_ms: 5581 and fcp_ms: 4325, which directly supports the claim that main content takes 5581 ms to appear and that the screen is blank for over 4 seconds first.",
+        "relevant": "For a SaaS product like Excalidraw, mobile load speed directly affects whether visitors see the product and convert; a 5.5 s blank screen is a significant barrier to acquisition.",
+        "actionable": "The fix names specific technical changes a developer can make: inline critical canvas code and CSS, and defer non-essential scripts until the canvas is interactive."
+      },
+      "seconds": 504.4267875952646,
+      "tokens": {
+        "prompt_tokens": 869,
+        "completion_tokens": 1053,
+        "total_tokens": 1922
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "d54c36ca116266c53c1dff5727908a77587de03b",
+      "id": "excalidraw-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited word counts (32 mobile, 83 desktop) match the claim exactly. The visible text evidence shows only the brand name 'Excalidraw' and a browser-storage notice, with no sentence explaining what the tool is; the explanatory sentence exists only in the meta description, not in the visible page content.",
+        "relevant": "For a SaaS product, first-time visitor clarity about what the tool does is critical for conversion and onboarding. A blank canvas with no explanation creates friction for exactly the audience the business needs to convert.",
+        "actionable": "The fix specifies exactly where to place the text (next to the canvas or Open button), what to write (one short line stating what Excalidraw is), and even suggests reusing the existing meta description wording, giving the developer a concrete, implementable change."
+      },
+      "seconds": 55.16788277588785,
+      "tokens": {
+        "prompt_tokens": 1358,
+        "completion_tokens": 1025,
+        "total_tokens": 2383
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "f120ec5f48beb241c58c574e6ea0228b312b94b6",
+      "id": "joes-pizza-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the claims: performance_score is 55 and lcp_ms (Largest Contentful Paint, when main content appears) is 6027 ms, exactly matching the title's numbers.",
+        "relevant": "For a restaurant, mobile page speed is critical because customers often search on phones while deciding where to eat; slow load times directly cause potential customers to leave before seeing the menu or location.",
+        "actionable": "The fix names specific technical changes: compress and correctly size hero images and defer non-critical scripts to improve LCP, which a developer can implement directly."
+      },
+      "seconds": 32.84910851158202,
+      "tokens": {
+        "prompt_tokens": 852,
+        "completion_tokens": 842,
+        "total_tokens": 1694
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "08f9c5f0cbb850b929f717a0ef1515158cb1e5e1",
+      "id": "joes-pizza-04",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows images_missing_alt: 0 out of images_total: 6, confirming all images have alt text, and links.counts.ok: 4, confirming none of the 4 checked links are broken. The claim that images 'load' is supported by the images_total count of 6 detected on the page.",
+        "relevant": "For a restaurant, accessible images (alt text for screen readers) and working links (so customers can find the menu, hours, and contact info) are important strengths that directly affect customer experience and accessibility.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly counts as actionable for a strength finding, instructing the owner to maintain the current good state."
+      },
+      "seconds": 162.47448340430856,
+      "tokens": {
+        "prompt_tokens": 912,
+        "completion_tokens": 2970,
+        "total_tokens": 3882
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "7b0b200631fb76fdadb4ac7263b8f653cd21941b",
+      "id": "joes-pizza-06",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows an 'ORDER NOW' link pointing to /locations and an empty forms array, but it does not show that this is the 'only' ordering path (only two specific links are cited, not the complete set of links on the page), nor does it show that the homepage lacks menu or prices (the evidence lists only links and forms, not the page's text or content). Additionally, the ORDER NOW link is marked visible: false, which does not support the claim that it is the primary visible ordering path.",
+        "relevant": "For a restaurant, displaying menu items and prices upfront and reducing friction in the ordering flow directly impacts conversion and customer decision-making, so this point is highly relevant to this business type.",
+        "actionable": "The fix names specific changes: add a menu-with-prices block or a direct menu link on the homepage next to the order button, and relabel the button to indicate it leads to the locations page. These are concrete actions a developer or owner can take."
+      },
+      "seconds": 167.15487198811024,
+      "tokens": {
+        "prompt_tokens": 897,
+        "completion_tokens": 2318,
+        "total_tokens": 3215
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "be86f0a94975fe9d9df8ab8362528098aca4a96e",
+      "id": "joes-pizza-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows empty arrays for both home.contact.phone_links and home.contact.email_links, which directly supports the claim that the homepage offers no phone number or email link to tap.",
+        "relevant": "For a restaurant, direct contact methods are essential for customers to place orders, make reservations, or check hours. The absence of tap-to-call phone or email links on the homepage significantly impacts customer ability to reach the business, making this highly relevant to a restaurant's operations and customer experience.",
+        "actionable": "The fix specifies exactly what to add (restaurant's phone number as a tap-to-call link) and where to place it (header and footer of the homepage), giving the owner or developer a clear, specific change to implement."
+      },
+      "seconds": 34.96602129004896,
+      "tokens": {
+        "prompt_tokens": 731,
+        "completion_tokens": 584,
+        "total_tokens": 1315
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "c574bf292c2fb7453a6326e62d828a2227fd3b54",
+      "id": "paul-graham-02",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence explicitly reports images_missing_alt: 4 and images_total: 9 for the homepage, which directly supports the claim that 4 of the 9 images lack alt text.",
+        "relevant": "Missing alt text affects accessibility for screen reader users and prevents search engines from indexing image content, both of which matter for a general website's visitors and discoverability.",
+        "actionable": "The fix names a specific change: add a short descriptive alt attribute (or empty alt if decorative) to each of the 4 images on the homepage that are missing them."
+      },
+      "seconds": 95.54929224867374,
+      "tokens": {
+        "prompt_tokens": 897,
+        "completion_tokens": 1348,
+        "total_tokens": 2245
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "12bd79365b8be37a207fc1f5541f50c0bd782d4e",
+      "id": "paul-graham-04",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows links.counts.ok: 40 with the object {\"ok\": 40}, which directly supports the claim that all 40 links checked return an OK status. The numbers match exactly.",
+        "relevant": "For a general content site like Paul Graham's essay archive, working links are essential for reader navigation and trust. Dead links would frustrate visitors trying to browse the archive, so maintaining link integrity matters to this business type.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength ('For a strength, \"Keep it\" counts as actionable'). This tells the owner to maintain the current state of working links."
+      },
+      "seconds": 48.24555469956249,
+      "tokens": {
+        "prompt_tokens": 717,
+        "completion_tokens": 668,
+        "total_tokens": 1385
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "2a796ddcca4eacf8280f26660cecadbe1f2b2c02",
+      "id": "paul-graham-06",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence (home.problems.console_errors.0) contains the exact error message quoted in the title, directly supporting the claim that the page logs this JavaScript error.",
+        "relevant": "For a general website (personal blog), a JavaScript error on the homepage can break page behaviour and reduce visitor trust, which matters to how the site functions for its audience.",
+        "actionable": "The fix names a specific change—locate the failing script via the browser console and fix or remove it—and specifies checking on both phone and laptop, giving the owner concrete steps to resolve the issue."
+      },
+      "seconds": 160.3144549820572,
+      "tokens": {
+        "prompt_tokens": 751,
+        "completion_tokens": 1903,
+        "total_tokens": 2654
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": false,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "e2dc6011f86bc1d801c752993cab4c884198b7af",
+      "id": "paul-graham-07",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "All claims match the cited evidence: meta_description is null, h1_count is 0, sitemap.found is false, and title_length is 11 with title 'Paul Graham'. The evidence directly supports every part of the title claim.",
+        "relevant": "For a general personal site/blog (Paul Graham's essays), search visibility and social previews matter for how readers discover content. Missing meta descriptions, H1s, and sitemaps directly affect click-through rates and crawler indexing of the essays.",
+        "actionable": "The fix names specific changes: write a one-sentence meta description and an H1 for the homepage, and publish a sitemap listing the essays. It identifies the target (homepage) and the specific elements to create, giving the owner clear steps to implement."
+      },
+      "seconds": 77.76475808490068,
+      "tokens": {
+        "prompt_tokens": 1027,
+        "completion_tokens": 847,
+        "total_tokens": 1874
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "1051a4b6f237bb4c67e1878fe84518b8fdf252a8",
+      "id": "plausible-01",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly shows GPTBot, ClaudeBot, PerplexityBot, Googlebot, and Bingbot all set to true in the robots.txt configuration, exactly matching the title's claim.",
+        "relevant": "Plausible.io is a SaaS analytics platform that sells AI-traffic reporting; allowing AI crawlers (GPTBot, ClaudeBot, PerplexityBot) and search bots is directly relevant to their business model of being discoverable by both search engines and AI assistants that drive their reported traffic.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength finding, as it tells the owner to maintain this beneficial configuration."
+      },
+      "seconds": 79.14425048511475,
+      "tokens": {
+        "prompt_tokens": 930,
+        "completion_tokens": 816,
+        "total_tokens": 1746
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b06b215997894d5b410b6352e4d283ea9f78a1b0",
+      "id": "plausible-03",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "All three claims are directly supported by the cited evidence: the robots.txt object shows Googlebot and Bingbot both set to true, the sitemap object shows entries: 170, and the indexing object shows canonical pointing to https://plausible.io/ with canonical_points_elsewhere: false.",
+        "relevant": "For a SaaS business like Plausible (an analytics product), search engine indexability and a healthy sitemap are critical for organic customer acquisition. The finding correctly identifies this as a strength the business should not lose.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly counts as actionable for a strength finding."
+      },
+      "seconds": 28.77073741517961,
+      "tokens": {
+        "prompt_tokens": 876,
+        "completion_tokens": 910,
+        "total_tokens": 1786
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "b9fb4769c3b87ac8a369afb4f5f825b5671f3e6b",
+      "id": "plausible-04",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence only shows two section headings ('People ❤️ Plausible' and 'It's time to ditch Google Analytics'); it does not show the actual named customer quotes, company names, or usage/uptime figures that the title and impact claim are present.",
+        "relevant": "For a SaaS analytics tool, third-party social proof from recognised companies is highly relevant to building trust and reassuring potential subscribers before signup.",
+        "actionable": "The fix 'Keep it' is a specific instruction to preserve the existing element, which counts as actionable for a strength."
+      },
+      "seconds": 114.11958777438849,
+      "tokens": {
+        "prompt_tokens": 800,
+        "completion_tokens": 1997,
+        "total_tokens": 2797
+      },
+      "reference": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "04e8b56ecd89f41b66f20d1de2dff893c3dbaea0",
+      "id": "plausible-06",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows performance_score: 99, lcp_ms: 1251, and cls: 0, which exactly match the values claimed in the title (99 performance, LCP 1251 ms, CLS 0).",
+        "relevant": "For a SaaS analytics tool like Plausible, fast mobile performance is directly relevant to credibility and user retention; a 99 score is a strength the business should not lose.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength finding."
+      },
+      "seconds": 86.428595921956,
+      "tokens": {
+        "prompt_tokens": 838,
+        "completion_tokens": 1184,
+        "total_tokens": 2022
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "38879ebe53ee395d321326c616dc80e2fad4b4c0",
+      "id": "plausible-08",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence directly supports the core claim: home.screenshots.full_height is 10420 px while home.desktop.facts.page_height is 6505 px, confirming the mobile page is substantially taller (≈1.6×). Although 'nearly twice' slightly overstates the ratio, the factual basis that the phone page is much longer than the laptop version is shown by the values.",
+        "relevant": "For a SaaS analytics product, mobile landing-page length directly affects conversion from ad traffic and thumb-scrolling UX, so this matters to how the business finds and converts customers.",
+        "actionable": "The fix names specific content to relocate (least essential feature blurbs, long quote wall) and a concrete mechanism ('see all features' section or tabs), which a developer can implement without additional information."
+      },
+      "seconds": 95.61954807117581,
+      "tokens": {
+        "prompt_tokens": 947,
+        "completion_tokens": 2105,
+        "total_tokens": 3052
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "0c8bd7cebc3048f1ef3c7e08ce3020e6b38853e1",
+      "id": "plausible-09",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows empty arrays for both home.contact.email_links and home.contact.phone_links, which directly supports the claim that the homepage has no email or phone contact links.",
+        "relevant": "For a SaaS business competing against larger incumbents, visible contact information matters for pre-sales trust and customer support, directly affecting buyer decisions.",
+        "actionable": "The fix names a specific change: add a contact link (support email or contact page) to the header or footer, giving the developer clear location and content to implement."
+      },
+      "seconds": 34.92093183659017,
+      "tokens": {
+        "prompt_tokens": 721,
+        "completion_tokens": 873,
+        "total_tokens": 1594
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "db88be86100476423e7c38ea0a45b8a8913bf2f3",
+      "id": "simon-willison-02",
+      "answers": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence confirms the extreme page height (30590 px mobile, 27542 px desktop) and word count, but it does not show whether a paging or \"older entries\" control is present or absent on the homepage; it only cites an \"Entries\" navigation link, so the specific claim that no such control is visible is not supported by the values provided.",
+        "relevant": "For a personal blog (general business type), archive accessibility matters to readers who want to find older posts; a 30,000 px homepage with no obvious pagination makes the archive effectively unreachable on a phone.",
+        "actionable": "The fix names a specific change: add a clear \"older entries\" link or pagination at the end of the homepage list (and optionally trim the number of entries shown), which a developer could implement directly."
+      },
+      "seconds": 1372.1720686750486,
+      "tokens": {
+        "prompt_tokens": 1237,
+        "completion_tokens": 3717,
+        "total_tokens": 4954
+      },
+      "reference": {
+        "correct": false,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": false,
+        "relevant": true,
+        "actionable": true,
+        "useful": false
+      }
+    },
+    {
+      "key": "f847986461a43ec774abd5466d1af6f705878a44",
+      "id": "simon-willison-05",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The cited evidence shows the above-the-fold link has href 'https://10xn.link/simon-workos' with text 'See how it works', confirming it points to a redirect domain (10xn.link) rather than the sponsor's own domain, and the link text does not reveal the destination.",
+        "relevant": "For a personal blog (general business type) that relies on reader trust and credibility, especially when displaying sponsored content, using opaque redirect domains next to editorial content is a trust issue that matters to the audience.",
+        "actionable": "The fix names specific changes: either point the link href directly to workos.com or modify the link text to display the destination domain, and the finding identifies the exact link (links.11, above-fold, 'See how it works')."
+      },
+      "seconds": 169.75128071848303,
+      "tokens": {
+        "prompt_tokens": 976,
+        "completion_tokens": 988,
+        "total_tokens": 1964
+      },
+      "reference": {
+        "correct": true,
+        "relevant": false,
+        "actionable": true,
+        "useful": false
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "0b032966385ec5fb725b91536efe9ccff6b0f4ef",
+      "id": "simon-willison-06",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence shows home.facts.forms contains only one form with a search field, supporting the claim that the only form is a search box. The link evidence shows the Newsletter link points to /newsletters/ (a separate page), and the Monthly briefing heading exists on the page, supporting the claim that subscribers must leave the homepage to sign up.",
+        "relevant": "For a general/personal blog, newsletter subscription is a primary conversion goal for building audience and engagement. Losing potential subscribers at the point of interest directly impacts this business objective.",
+        "actionable": "The fix specifies a concrete change: add an email input field near the top of the homepage (specific location and element) that submits to the existing newsletter list (specific destination), which a developer could implement directly."
+      },
+      "seconds": 1133.3374295691028,
+      "tokens": {
+        "prompt_tokens": 908,
+        "completion_tokens": 2197,
+        "total_tokens": 3105
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    },
+    {
+      "key": "1cf5dd8f37efefaf04894510279d10a4bae9780e",
+      "id": "simon-willison-08",
+      "answers": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true
+      },
+      "reasons": {
+        "correct": "The evidence directly supports every factual claim: sitemap.xml exists with exactly 17165 entries (not cut), and robots.txt explicitly allows Googlebot, Bingbot, and multiple AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.). The impact statement is a reasonable interpretation of these facts for an archive site.",
+        "relevant": "For a general/personal blog with a large archive (17k+ posts), maintaining search engine and AI crawler access is essential for ongoing discoverability of old content. This is a core strength that directly affects how the site finds readers.",
+        "actionable": "The fix is 'Keep it', which the rubric explicitly states counts as actionable for a strength finding. It names a clear directive to maintain the current configuration."
+      },
+      "seconds": 29.980030902661383,
+      "tokens": {
+        "prompt_tokens": 911,
+        "completion_tokens": 774,
+        "total_tokens": 1685
+      },
+      "reference": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      },
+      "judge": {
+        "correct": true,
+        "relevant": true,
+        "actionable": true,
+        "useful": true
+      }
+    }
+  ]
+}
