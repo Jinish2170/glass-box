@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { IncompleteResult, Job, StoppedResult } from "@/lib/api";
@@ -48,6 +49,24 @@ function Row({ label, value, tone = "neutral" }: { label: string; value: React.R
         {value}
       </dd>
     </div>
+  );
+}
+
+/** Copies this report's address, so it can be sent to someone (it stays valid while the demo server keeps the scan). */
+function CopyLink({ jobId }: { jobId: string }) {
+  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/?scan=${encodeURIComponent(jobId)}`);
+      setCopied("done");
+    } catch {
+      setCopied("failed");
+    }
+  }
+  return (
+    <button type="button" onClick={copy} data-testid="copy-report-link" className={buttonClass}>
+      {copied === "done" ? "Link copied" : copied === "failed" ? "Copy failed: use the address bar" : "Copy link to this report"}
+    </button>
   );
 }
 
@@ -307,7 +326,7 @@ function Complete({ jobId, result }: { jobId: string; result: FullResult }) {
 
       <div className="border-t border-[var(--line)] pt-6 pb-4">
         <Actions>
-          <Link href={`/report/${jobId}`} data-testid="full-report-link" className={buttonClass}>Open the full report</Link>
+          <CopyLink jobId={jobId} />
           <Link href="/" className={ghostClass}>Scan another site</Link>
         </Actions>
       </div>

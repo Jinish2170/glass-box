@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
-import ScanView from "@/components/glass-box/ScanView";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Scan report · Glass Box",
-};
-
+// The old report view is retired: its address now opens the scan in the main view, where the findings are.
 export default async function ReportPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;
-  return <ScanView jobId={jobId} />;
+  redirect(`/?scan=${encodeURIComponent(jobId)}`);
 }
